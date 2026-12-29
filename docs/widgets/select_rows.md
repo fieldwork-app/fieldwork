@@ -1,6 +1,6 @@
 # Select rows by value
 
-_Created 2026-10-26 · Updated 2026-12-18_
+_Created 2026-10-26 · Updated 2026-12-27_
 
 **A selection.** It keeps the rows whose chosen column holds one of the values you name, in the
 order you name them, and drops the rest.
@@ -96,6 +96,13 @@ It will not change what the rows mean. The unit, the value field and the key col
 table's, and they come back as they went in.
 
 ## History
+
+### 2026-12-27 · What it did is written for the reader of Methods (0.11.0)
+
+**Changed:** what the step did is written for someone reading the finished product, where its line is printed under
+Methods. It names the step, says how many rows were kept or left out of how many, quotes every value named, and says
+when a value named is in no row. A column somebody described is glossed beside its name. Before, the line read like
+*kept Y of Ill*.
 
 ### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.10.1)
 

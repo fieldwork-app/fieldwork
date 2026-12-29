@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-18_
+_Created 2026-10-26 · Updated 2026-12-28_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -134,6 +134,17 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-28 · Methods no longer says each row was its own group (0.15.1)
+
+**Fixed:** Where rows were totalled into fewer groups and no column was left out, **Methods** said *Each row was its own group*. It now says that only where no two rows were combined.
+
+### 2026-12-28 · Methods says what was totalled, in sentences (0.15.0)
+
+**Changed:** the line this step writes into **Methods** names the step, says the rows were totalled, counted or reduced
+within which columns and into how many groups, and says which columns are not in the result. Empty cells, other units,
+shares, blank names, names differing only in capitals or spaces, and rows kept each get a sentence of their own, where
+before they were joined by semicolons.
 
 ### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.14.1)
 

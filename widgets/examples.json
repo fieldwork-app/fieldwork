@@ -16,30 +16,30 @@
       "id": "urn:fieldwork:example:south-london-1854",
       "title": "Snow's South London water supply study, 1854",
       "repository": "https://github.com/digital-twin-ph/example-1855-cholera-south-london",
-      "commit": "37fb5715df900711da75428105ef6c0234b1a5b0",
+      "commit": "f38beb7c6e2678f1b5d7457d761c3ee94b849c99",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1855-cholera-south-london",
       "licence": {
         "data": "CC0-1.0, except geo/sub-districts-csds.geojson which is BSD-2-Clause and geo/thames-reaches.geojson and geo/thames-tidal-limit.geojson which are ODbL-1.0",
         "source": "Public domain. John Snow, On the Mode of Communication of Cholera, 1855.",
         "note": "Why this is recorded per example rather than assumed: the mechanism exists so an example may carry terms this project could not adopt. Here the terms are none, because the figures were transcribed from an 1855 publication rather than from HistData (GPL) or causaldata (MIT). One file is an exception and is named in the licence field: the sub-district polygons are redistributed under BSD-2-Clause, which asks for attribution and does not restrict who may receive a map derived from them. That is why this example can carry them where the UK Data Service's sub-district shapefile, whose licence reaches derived datasets, could not be carried by anyone. A second exception was added on 2026-10-28 and it is the first SHARE-ALIKE one: the two Thames files are derived from OpenStreetMap, so a Derivative Database of them must be offered under the ODbL and a Produced Work must credit the contributors. That reaches only those two files -- they are additions beside the CC0 content, neither derived from it nor it from them -- which is why this example can still be used by a project under any licence, as long as it carries OpenStreetMap’s notice with the river."
       },
-      "description": "An investigation and its questions. Deaths per 1,000 people across the 32 sub-districts behind Snow's Table IX, the boundaries themselves as a 33-part study area with every part named, and 1849 against 1854 across Lambeth moving its intake upstream. Four transcribed tables, a georeferenced plate and three traced supply zones, with the terms of each.",
+      "description": "An investigation, ten live workflows, and an eight-chapter Story Map. Deaths per 1,000 people across the 32 sub-districts behind Snow's Table IX, the boundaries themselves as a 33-part study area with every part named, 1849 against 1854 across Lambeth moving its intake upstream above the Teddington Lock tidal limit, and the three water-company supply zones traced from Snow's Map 2. Four transcribed tables, a georeferenced 600 dpi plate, the Thames reaches and tidal limit, and three traced supply zones, with the terms of each.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "The three traced supply zones in geo/ are still for other tools: nothing in Fieldwork reads map2-water-supply-zones.geojson onto a canvas. geo/thames-tidal-limit.geojson is unread for a different reason -- it is a LineString, and no widget takes a line as a layer, so the limit ships as a file and is drawn by nothing. Everything else is live: the figures, the boundaries, the choropleth -- the 32 rates land on the 33 named parts through join_table_to_area -- the two Thames reaches through polygon_input, and Snow's Map 2 through map_image_input, both as ground under the choropleth and as a figure of its own.",
+      "notYet": "All carried data, geography, plate, tidal limit, and supply zones are now live on the canvas.",
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "8d3780210fcdc3bcc38e9be203be9bca2ba6455ebd2830548461cce1ecce042e",
-          "bytes": 479356
+          "sha256": "7743ad64c56cb69584169401291577e98c655b3b9c77b3d70024b6b5de53a762",
+          "bytes": 544533
         },
         {
           "path": "README.md",
-          "sha256": "f2edc3f84a7e51383d32d4c8ff7a233f0abedc30558e2ed51a11b432980f0d10",
-          "bytes": 42906
+          "sha256": "d5c9a8c09db94e4a8a48119214492dcd077b5dbdaf23c7f2f962f8827913f54a",
+          "bytes": 44860
         },
         {
           "path": "NOTICE.txt",
@@ -142,14 +142,20 @@
           "date": "2026-10-31",
           "was": "The georeferenced plate and the three traced supply zones in geo/ are still for other tools: nothing in Fieldwork reads a raster plate or those zones onto a canvas.",
           "why": "The plate half was true when the pin was written and false from 2026-10-27, when map_image_input shipped and the bundle wired Map 2 as ground under the choropleth. This is the SECOND time this field has advertised the example as missing a workflow it ships, and the second time it was found by somebody working on the thing rather than by a check -- the bundle is verified byte for byte and this sentence is verified by nobody. Found 2026-10-31 while giving the plate a workflow of its own. The zones half is still true and stays."
+        },
+        {
+          "date": "2026-12-28",
+          "was": "The three traced supply zones in geo/ are still for other tools: nothing in Fieldwork reads map2-water-supply-zones.geojson onto a canvas. geo/thames-tidal-limit.geojson is unread for a different reason -- it is a LineString, and no widget takes a line as a layer, so the limit ships as a file and is drawn by nothing.",
+          "why": "Both gaps were closed on the canvas on 2026-12-28: geo/thames-tidal-limit.geojson is now wired into Workflow 8 through line_input, and geo/map2-water-supply-zones.geojson is wired into Workflow 10 through polygon_input alongside the intakes and tidal limit."
         }
       ],
-      "workflowCount": 9,
+      "workflowCount": 10,
       "uses": [
         "apply_ruleset",
         "chart_output",
         "group_table",
         "join_table_to_area",
+        "line_input",
         "map_image_input",
         "map_output",
         "point_input",
@@ -401,7 +407,7 @@
       "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
       "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
-      "commit": "862661f8d34e006d4e43709e570a93cc221e0d9e",
+      "commit": "3514922f38fd82b0017afc66538e4d0c2fdacbc8",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
       "licence": {
         "data": "Not redistributed",
@@ -452,8 +458,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "53e20977df517abb27130a8c969d0e40d5b6bec636bf8fb4e5aca56c4ee060e4",
-          "bytes": 46524
+          "sha256": "5a667009b65730f78e1519cb53ec3c93462bb07a2c86a5c9d60d9aa87ab29661",
+          "bytes": 46532
         }
       ],
       "workflowCount": 6
@@ -462,7 +468,7 @@
       "id": "urn:fieldwork:example:london-ozone-2002-2006",
       "title": "Ozone and deaths in London, 2002–2006",
       "repository": "https://github.com/digital-twin-ph/example-2002-london-ozone",
-      "commit": "00eeb8528383baca2e35cee641f9d1527950e354",
+      "commit": "8b5c9d19bdb6a00d5859ea8bf61ee6a3daf41387",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2002-london-ozone",
       "licence": {
         "data": "No licence stated; shared non-commercially with citation",
@@ -503,8 +509,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "6ef3fb0dc757761327aa67020f57a1ae4f2a03c08b00c4e0beca59d5d96c7912",
-          "bytes": 14291
+          "sha256": "75cbf9d8cb8c76ed93ef78412d08809f94cb6e1d30a95261c139520532089c88",
+          "bytes": 14307
         },
         {
           "path": "data/londondataset2002_2006.dta",
@@ -518,7 +524,7 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "5fb45d3df0b83e8bf3c89471d6c08786abbfad50",
+      "commit": "f133a8cfd5be6fc023c232eb569bd678008f8f0e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -595,8 +601,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "e6bce03dc9adf475e264303aa7d9007ec67ae7bd1561f8484348496a9729d379",
-          "bytes": 169041
+          "sha256": "0bd61b63a854387573cb88a08e0b9413cbdc031eb928c30450d98dc8246c5868",
+          "bytes": 168849
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -620,7 +626,7 @@
       "id": "urn:fieldwork:example:workflows-rulesets",
       "title": "Rules on synthetic data",
       "repository": "https://github.com/digital-twin-ph/example-workflows-rulesets",
-      "commit": "078b833c4b2c2f4b0893bd4f74c0ab7174e5c978",
+      "commit": "40a23c3145567ae5a3c0cdb809ee023f41e9806a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-workflows-rulesets",
       "licence": {
         "data": "CC0-1.0",
@@ -650,8 +656,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "911d9627deb75edfcf2977355524479130e21c7cad3c40f913e11a0436b41c49",
-          "bytes": 79473
+          "sha256": "d91ffae7487b3cacbc635ebdde70e9e363b57229efe6ab44445da06b456556e7",
+          "bytes": 79557
         },
         {
           "path": "data/clinic-visits.csv",
@@ -716,7 +722,7 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "ef62913165dcbd6f3af11b637f529e3f4543890d",
+      "commit": "7ba6ba82ea416167511fc229236b2fab9d24cba1",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -752,8 +758,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "1b713fdbad032b66111058e6de600333b07b4fa22fa63c3bd92f934c220eb238",
-          "bytes": 53396
+          "sha256": "7675f1a4ceb29533fbdffe90404159298b2f673eeed9407c3a9968a6faeb302b",
+          "bytes": 53305
         },
         {
           "path": "data/measles-sierra-leone-semisynthetic.csv",
@@ -798,11 +804,11 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "27ca0ed2e9af8160cfeea590da6367bc4d3a16a3",
+      "commit": "e94bb19cda1bc7c1ec503b9ceea7a4ace315eedd",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
-        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12",
+        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12; band 11 of Sentinel-2B L2A scene S2B_51PTS_20250106_0_L2A, read from Earth Search (earth-search.aws.element84.com/v1) on Amazon Web Services’ open data, under the Sentinel data legal notice: contains modified Copernicus Sentinel data 2025",
         "note": "Stated in the repository’s README and CITATION.cff."
       },
       "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health’s registry in coastal Manila (75) and Surigao (4): which gauge’s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each, and the rise at Manila every decade to 2150 under each of five scenarios, drawn as a middle line and its range. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
@@ -813,9 +819,11 @@
       },
       "uses": [
         "apply_ruleset",
+        "buffer_point",
         "chart_output",
         "clip_raster",
         "contour_lines",
+        "find_satellite_products",
         "group_table",
         "map_output",
         "measure_distance",
@@ -824,6 +832,7 @@
         "raster_input",
         "relate_table",
         "sample_raster",
+        "search_satellite_catalog",
         "select_rows",
         "study_area",
         "table_input",
@@ -832,18 +841,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "1a54168df1f2f7f5b630eb6fd94c944c713dadb10d6b5f02331e462e40d26aa1",
-          "bytes": 203820
+          "sha256": "397d617ad1e4736ec1240f95e5d4c104208bcc73b7fb976b5094513dc57365d9",
+          "bytes": 212280
         },
         {
           "path": "manual.json",
-          "sha256": "ce35b5f24928cb501f0dd9ff5a8635f1f6df64afbb695da47756d76cfacb44ff",
-          "bytes": 273554
+          "sha256": "937f8748eced858278432973da173db4f2aab5ed7b95f9543dfcda0c2affd9bd",
+          "bytes": 301171
         },
         {
           "path": "README.md",
-          "sha256": "007fd582229bee9645a69f5b391e47605e8a9c42609ee9c40c6be8170431a233",
-          "bytes": 22908
+          "sha256": "f26d93fd095885166afd69420415261e1b69e314ae419585da8f26fa000e814b",
+          "bytes": 26036
         },
         {
           "path": "CITATION.cff",
@@ -917,8 +926,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "08e98ac253356321f17cec6656307d6a2592e32880680577593e86c26f091957",
-          "bytes": 118287
+          "sha256": "67067db0af430687fdc34e062800db2776942263a0a9a15574705ea506621923",
+          "bytes": 134903
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -961,21 +970,21 @@
           "bytes": 620
         }
       ],
-      "workflowCount": 8,
+      "workflowCount": 9,
       "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
     },
     {
       "id": "urn:fieldwork:example:mers-korea-2015",
       "title": "MERS-CoV, South Korea, 2015",
       "repository": "https://github.com/digital-twin-ph/example-2015-mers-korea",
-      "commit": "daacaef42ebc37472627bf4defb6fcc17e4e738c",
+      "commit": "a2acf210ac2e1b376652abc5844c0b4e9cfaf65e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2015-mers-korea",
       "licence": {
         "data": "No licence stated for the data; used for teaching, as the outbreaks package describes it. The repository’s own files are CC0-1.0.",
         "source": "The R package outbreaks (reconverse), mers_korea_2015, compiled by ECDC’s Epidemic Intelligence from public information in the outbreak’s first weeks.",
         "note": "Decided 2026-11-11 by the practitioner: used in an example repository for teaching, attributed, never in the application."
       },
-      "description": "A line list of 162 cases, each case’s onset, diagnosis and report set against the 7-1-7 targets by a published ruleset and each verdict counted; and the 98 probable links, counted by source and by setting of exposure; and each hospital named for cases, placed and mapped over South Korea’s 17 provinces, coloured by its cases. Deaths by age class and by sex in a two-by-two; the days from exposure to onset, with its median by outcome, and from onset to death; and the secondary cases per source and the serial interval by setting; and how many each case infected, the offspring distribution; and each case its transmission chain, the epidemic curve by generation and the chains by size, and an inset over the hospitals at Pyeongtaek; and each hospital's deaths over those its cases' ages would give, standardized indirectly by age class.",
+      "description": "A line list of 162 cases, each case’s onset, diagnosis and report set against the 7-1-7 targets by a published ruleset and each verdict counted; and the 98 probable links, counted by source and by setting of exposure; and each hospital named for cases, placed and mapped over South Korea’s 17 provinces, coloured by its cases. Deaths by age class and by sex in a two-by-two; the days from exposure to onset, with its median by outcome, and from onset to death; and the secondary cases per source and the serial interval by setting; and how many each case infected, the offspring distribution; and each case its transmission chain, the epidemic curve by generation and the chains by size, and an inset over the hospitals at Pyeongtaek; and each hospital's deaths over those its cases' ages would give, standardized indirectly by age class; and the days from onset to death, one Kaplan–Meier curve per sex with the log-rank test between them.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -994,14 +1003,15 @@
         "study_area",
         "table_input",
         "table_output",
+        "time_to_event",
         "transmission_chains",
         "two_by_two"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ddbc8dab0429f2a47c3aa740a981650ef6f1374efe4fedf252359b0d7a2b0a7b",
-          "bytes": 160429
+          "sha256": "9e60809761c6f73c248f9b29eb09f78aabe37d8011f1adb7db2d9c2e86a6ee90",
+          "bytes": 164040
         },
         {
           "path": "data/mers_korea_2015_linelist.csv",
@@ -1030,8 +1040,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "3487c37f77367b685c886029f78d3bc5f8c6b1d6fac41346636920473f5e3287",
-          "bytes": 13122
+          "sha256": "a18c1720fad0dfa3b612ff4fe5796bbef7b45d2ae448d01e9fcb779e4472867d",
+          "bytes": 14323
         },
         {
           "path": "NOTICE.txt",
@@ -1064,7 +1074,7 @@
           "bytes": 3442
         }
       ],
-      "workflowCount": 11
+      "workflowCount": 12
     },
     {
       "id": "urn:fieldwork:example:population-models-census",
@@ -1311,32 +1321,37 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "4f88d0e0c5234699d58741f807f575387025f663",
+      "commit": "2bdb5fd21318551b9adaa18aed69e01284cf4b3c",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
         "data": "mixed: the project file holds OpenStreetMap data (DR Congo’s provinces and the health facilities), so it is distributed under ODbL 1.0",
-        "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); geoBoundaries, held in digital-twin-ph/boundaries; OpenStreetMap’s health facilities as the Humanitarian OpenStreetMap Team’s HDX exports, retrieved 2026-12-21",
-        "note": "OpenAlex’s data is CC0; Europe PMC’s and PubMed Central’s records keep their services’ terms (not reviewed); abstracts removed. DR Congo’s provinces and the facilities ODbL 1.0; South Sudan’s states CC BY 3.0 IGO. The repository’s own files CC0-1.0. Listed in NOTICE.txt."
+        "source": "OpenAlex, Europe PMC and PubMed Central (2026-12-06); geoBoundaries in digital-twin-ph/boundaries; OpenStreetMap health facilities via HOT/HDX (2026-12-21); IPIS Eastern DRC artisanal mining sites (ODC-By 1.0); Monadjem et al. 2024 African Bat Database V2 (CC BY 4.0); Pigott et al. 2016 Ebola human index cases (CC BY 4.0); HDX 2018–2020 DRC North Kivu and Ituri Ebola sitreps (CC BY-IGO)",
+        "note": "OpenAlex’s data is CC0; Europe PMC’s and PubMed Central’s records keep their services’ terms (not reviewed); abstracts removed. DR Congo’s provinces and the health facilities are ODbL 1.0; South Sudan’s states CC BY 3.0 IGO; IPIS artisanal mines ODC-By 1.0; African Bat Database V2 and Pigott et al. 2016 CC BY 4.0; HDX Ituri Ebola series CC BY-IGO. The repository’s own files are CC0-1.0. Listed in NOTICE.txt."
       },
-      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions. Seven works decided on their title and abstract and classed by what they are about, any number of classes a work, to show how. And the health facilities within 50 km of the border with South Sudan: the two countries’ border, a 50 km band around it, and each country’s named hospitals and clinics from OpenStreetMap kept inside it.",
+      "description": "Five workflows and an eight-part Story Map (with three Explore notes) on Ebola, artisanal mining and fruit bats in Upper Uele and Ituri (DR Congo): 1,283 literature works (2014–2024) screened through a full PRISMA 2020 bibliometric flow (13 provisionally included, marked as requiring human validation); health facilities within 50 km of the DR Congo–South Sudan border; 62 Pteropodidae fruit bat occurrence records clipped to Upper Uele and Ituri from 496 DR Congo records; 605 IPIS artisanal mining sites with a 10 km fruit-bat proximity map (95 nearby mines), distance summaries by province, and four ordered distance bands; and 2018–2020 Ituri Ebola health-zone burden alongside 31 historical African Ebola human index cases.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "The mining sites and bat records are not in the project yet. Only seven works have been read and decided, to show how.",
+      "notYet": "Automated bibliometric screening of the 1,276 non-demo works is preliminary (title/venue/open-access pass) and requires human validation.",
       "uses": [
+        "apply_ruleset",
         "appraise_works",
         "appraised_works_table",
         "buffer_point",
         "chart_output",
         "clip_points_to_area",
         "deduplicate_records",
+        "descriptive_statistics",
         "find_health_facilities",
         "find_literature_for_terms",
         "group_table",
         "line_input",
         "map_output",
+        "measure_distance",
+        "point_input",
+        "select_rows",
         "study_area",
         "table_input",
         "table_output"
@@ -1344,8 +1359,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "4085ff3353418cd9862092fe22b78f7df0981d1c5992bdc88b7c50b1d4bd03a2",
-          "bytes": 782450
+          "sha256": "0e167099a2fe1b657018f9723b4a42ccdef0090f2bdd9e0afcf3ef5b6abe10d4",
+          "bytes": 1591831
         },
         {
           "path": "data/terms.csv",
@@ -1363,37 +1378,58 @@
           "bytes": 323283
         },
         {
+          "path": "data/ipis-mines-ituri-haut-uele.csv",
+          "sha256": "e4d44e3fddb69fad5fea9f8c80dd7c1928cfbb5a6ed2d87d83e5d5e3829f8f0e",
+          "bytes": 63209
+        },
+        {
+          "path": "data/drc-fruit-bats-monadjem-v2.csv",
+          "sha256": "051e105cbf81a953803c640e28910dbfcb5cc64b9f264923807d7b99dd5e0ca7",
+          "bytes": 58506
+        },
+        {
+          "path": "data/ebola-index-cases-pigott-2016.csv",
+          "sha256": "35b0b85cd1a0ac545221d44a8d6e9eb337df2ba6d76c4e79f4fd97044e36911c",
+          "bytes": 14535
+        },
+        {
+          "path": "data/drc-ebola-ituri-2018-2020-hdx.csv",
+          "sha256": "80d0acc9425b344c688184cd302df923d50d28ab71c56ebaec53b91271c07dcc",
+          "bytes": 197020
+        },
+        {
           "path": "provenance.json",
-          "sha256": "9f7fa23d3765ef732905524c7f1b76e0136627bc329145ed764aa936062216be",
-          "bytes": 2727
+          "sha256": "75031585a7003901b2a35b63517147169cfc963c61f4611b72daa65d4833bfad",
+          "bytes": 5346
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "9bb06de5c4d0ee481ba13370dce10ad522e623b64541c8aba933bf129bab88c3",
-          "bytes": 2175
+          "sha256": "7e0d2055666a4d53f971e3e2456966e96b6bd29bd0c6d689fe0f9a5488a23ea6",
+          "bytes": 4196
         }
       ],
-      "workflowCount": 2
+      "workflowCount": 5
     },
     {
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
-      "title": "Endometrial cancer, Los Angeles: one case, one control",
+      "title": "Endometrial cancer, Los Angeles: one case, one or four controls",
       "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",
-      "commit": "70dcc1b552c97e8574cef83907c7eb9cf8de678b",
+      "commit": "9d6004122490344a28ef802d8409cb5f1ca4dc7c",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
       "licence": {
         "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository’s own files are CC0-1.0.",
-        "source": "The R package Epi 2.66 (Carstensen, Plummer, Laara, Hills), dataset bdendo11, from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.",
+        "source": "The R package Epi 2.66 (Carstensen, Plummer, Laara, Hills), datasets bdendo11 and bdendo, from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.",
         "note": "Created 2026-12-02 on the practitioner’s agreement; column meanings the package leaves out are taken from Breslow and Day, cited in the data dictionary."
       },
-      "description": "A matched case-control study of endometrial cancer: 63 cases, each with one control matched by date of birth, marital status and residence. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar’s test.",
+      "description": "A matched case-control study of endometrial cancer: 63 cases, each with four controls matched by date of birth, marital status and residence, and the package’s subset with one control each. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar’s test. In the whole study: the Mantel-Haenszel odds ratio over the sets, and conditional logistic regression, unadjusted and adjusted for gall bladder disease.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": false
       },
-      "notYet": "The 1:4 design, which needs conditional logistic regression; dose and duration of oestrogen use.",
+      "notYet": "Dose and duration of oestrogen use.",
       "uses": [
+        "regression",
         "study_design",
         "table_input",
         "table_output",
@@ -1402,13 +1438,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "384b3d20b7abcac01b375dfd1d16468b5266a024ee375907e4c4bcecc8203f22",
-          "bytes": 2579
+          "sha256": "96db1c9d84f929f0c45be8339659ad8889a3ca824c7f4d9acfd7ab0d03833114",
+          "bytes": 11689
         },
         {
           "path": "manual.json",
-          "sha256": "f6261b0875883183898d829d257a0f15bcb7c91495550bf271656ef274e93a5a",
-          "bytes": 6357
+          "sha256": "80b6ba24788aae69b8749b1ce60588fec0b5ce9fd4c35f36fab2e62754e74713",
+          "bytes": 16036
         },
         {
           "path": "data/bdendo11.csv",
@@ -1426,19 +1462,34 @@
           "bytes": 1773
         },
         {
+          "path": "data/bdendo.csv",
+          "sha256": "ab9b2acbdf17e027d3adaef08f9f67e382dd9def73eadb351bbe52d00ebd635e",
+          "bytes": 18909
+        },
+        {
+          "path": "data/bdendo_dictionary.csv",
+          "sha256": "93e491eee4b518bdbc21afdd5a281418a8de848af4b809bf61e73dd3961074d9",
+          "bytes": 1638
+        },
+        {
+          "path": "source/bdendo.rda",
+          "sha256": "c6faca97f8c9c7b6f3ac8a313477e7378564c9e482f2d2b39ad727baaffe7837",
+          "bytes": 3250
+        },
+        {
           "path": "provenance.json",
-          "sha256": "e11b2ceaa530dc241f59e3ed5108cad365263ce37eef4303666f700e00f82aa9",
-          "bytes": 2279
+          "sha256": "2832132e31699630e3a6018e536d3d93ef232e24e3feb7d332d0773670d371bd",
+          "bytes": 3444
         },
         {
           "path": "README.md",
-          "sha256": "90dfdd2cc1d19715c8710a94692c06c24f9d14e3c8ed316c9dff45cce2a5e7c0",
-          "bytes": 3122
+          "sha256": "6006b4314f67e28d78670dfa2cd62147e28dd6b2fbe3dcbebf1be09a91728df6",
+          "bytes": 5122
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "e825a756a7b92877e3a3723215e8239ea04ced43cb8a23beef7d25b570fa99bf",
-          "bytes": 1448
+          "sha256": "a7bc0e29fe14c695c1c5e25aa2c8ec6ac5e0fe3b56855f1f9466c2cbe701fcfd",
+          "bytes": 1977
         },
         {
           "path": "LICENSE",
@@ -1454,6 +1505,161 @@
           "path": "scripts/convert.R",
           "sha256": "fe77c86f6ced63cbf44d80cf8eb1ef80f6d9f97ea4c8d8f8ec17d9be7ac46e23",
           "bytes": 661
+        },
+        {
+          "path": "scripts/convert.py",
+          "sha256": "3d128edcf57c460004ab2d1f8268d7f9ab1d9d7845f60ddfc417019797efc1b0",
+          "bytes": 990
+        }
+      ],
+      "workflowCount": 2
+    },
+    {
+      "id": "urn:fieldwork:example:sri-lanka-leptospirosis-2016",
+      "title": "Leptospirosis in Sri Lanka: which febrile patients had it?",
+      "repository": "https://github.com/digital-twin-ph/example-2016-sri-lanka-leptospirosis",
+      "commit": "c0d2b77eef17c9b4498b68d1bead73a1806f819f",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2016-sri-lanka-leptospirosis",
+      "licence": {
+        "data": "CC-BY-4.0, as the study published the data. The repository’s own files are CC0-1.0.",
+        "source": "Agampodi S, Demographic, exposure, clinical, biochemical and diagnostic data of febrile patients recruited for the largest field study on leptospirosis in Sri Lanka, Mendeley Data v4 (doi:10.17632/zmxmp42g9p.4); the case definition from Warnasekara and others, PLoS Neglected Tropical Diseases 2022 (doi:10.1371/journal.pntd.0010331).",
+        "note": "Created 2026-12-25 on the practitioner’s agreement, for fepi-6: a lab register with a patient’s tests side by side."
+      },
+      "description": "1,734 febrile patients in eight hospitals in Sri Lanka, 2016 to 2019, each tested by qPCR on up to five specimens, culture and the microscopic agglutination test on paired samples. Query tables applies the study’s definition of a confirmed case across each patient’s test columns, counts it against the study’s own final diagnosis, and counts the cases by the first test that confirms them.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": false
+      },
+      "notYet": "The same register with one row per specimen, which needs a rollup within each patient.",
+      "uses": [
+        "query_tables",
+        "table_input",
+        "table_output"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "a65f9359f1afe901f4beae95a1bf6a55b4b2c044376ff704cff607cb695ae847",
+          "bytes": 903534
+        },
+        {
+          "path": "manual.json",
+          "sha256": "626880c77edd042de020300e674fd6446337d825cd2a1b3dec8337c52cd0e25b",
+          "bytes": 22995
+        },
+        {
+          "path": "data/leptospirosis_clinical_data.csv",
+          "sha256": "8f15e42cf808f6c342b868995633eedac86a7648cc73f553c852191424e7e880",
+          "bytes": 3841240
+        },
+        {
+          "path": "data/leptospirosis_dictionary.csv",
+          "sha256": "316a6e40b7eeb6c6e992465e1b7252f84fd4a70384b5fd7fb95043d4d670e14c",
+          "bytes": 91185
+        },
+        {
+          "path": "source/Leptospirosis clinical data.sav",
+          "sha256": "49e9a15efc197e8ac9de108c9ba3509d5917976f3b392063b7409eabad38b3a1",
+          "bytes": 2367362
+        },
+        {
+          "path": "source/Code book for csv data.xls",
+          "sha256": "996c7edc02ebfb0ecc22112c3d7d84c1c6a1e05adb81faa7f4006d0454c30c1a",
+          "bytes": 134656
+        },
+        {
+          "path": "scripts/dictionary.py",
+          "sha256": "2ff6ec906a26f4740ec24f7da200aa4aa03992a5be4f22fb7e2fbd92e18879d6",
+          "bytes": 5112
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "117d18f34f985dab75230568a0c1183f6270c3a58e54d9e7b37189d051f506e0",
+          "bytes": 3186
+        },
+        {
+          "path": "README.md",
+          "sha256": "6b550382f4ffe7c59542175c315465354c87298be66ae857c3d555d1ebd6a152",
+          "bytes": 4394
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "d510fe3087d646ce3fbb69e7a3aa2a8dc2290e84cd3dbd828f323d7b18ed81a2",
+          "bytes": 2021
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "bytes": 7048
+        }
+      ],
+      "workflowCount": 1
+    },
+    {
+      "id": "urn:fieldwork:example:brazil-chikungunya-2016",
+      "title": "Chikungunya in Brazil: in which week did each case begin?",
+      "repository": "https://github.com/digital-twin-ph/example-2016-brazil-chikungunya",
+      "commit": "7ee4807a52904933d3e415455edee343b74eecc2",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2016-brazil-chikungunya",
+      "licence": {
+        "data": "CC-BY-4.0, as the dataset is published. The repository’s own files are CC0-1.0.",
+        "source": "Tabosa T, Arbovirus clinical data, Brazil, 2013–2020, Mendeley Data v4 (doi:10.17632/2d3kr8zynf.4), from SINAN.",
+        "note": "Created 2026-12-25 on the practitioner’s agreement, for fepi-1: a line list whose dates are written in a declared form."
+      },
+      "description": "18,795 chikungunya notifications from SINAN, Brazil’s notifiable disease system, as it exported them; the date of onset is written year-month-day in 16,447 rows and day/month/year in 2,348. Describe columns says how the dates are written, Cases by period counts the cases by week of onset in weeks starting Sunday, and Query tables sets each of the 290 weeks beside SINAN’s own count for it.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": false
+      },
+      "notYet": "Weeks starting Saturday, and the date of notification, written the same two ways.",
+      "uses": [
+        "case_series",
+        "query_tables",
+        "table_input",
+        "table_output"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "9ba1fc09d9a934f805dc1be70aabba8300e0926596616dd2a934a21d3ca7e790",
+          "bytes": 937512
+        },
+        {
+          "path": "manual.json",
+          "sha256": "4f7be7db397200522d744bb6056f600a73dfcab45e85cf455e57a85965fd95f9",
+          "bytes": 9249
+        },
+        {
+          "path": "data/chikungunya.csv",
+          "sha256": "df1b5bf740037f7276a1bcc3646c3103b0ee0b2bffc2178afe91cd60dc8484e9",
+          "bytes": 6132054
+        },
+        {
+          "path": "source/attributes.csv",
+          "sha256": "13777831b1bd7513e373125a2c8c2bf53151a3024fd232268b5e1faba247033b",
+          "bytes": 3856
+        },
+        {
+          "path": "README.md",
+          "sha256": "64edee6e868587c03bd5d34d185dc18a2ef9881384b4dd7aa98cb82ea4ee0df0",
+          "bytes": 3212
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "3df1314b933817e98d8ce6e8ea66e18ac60b0c924f3022794c7c7c3b46b95c2a",
+          "bytes": 1308
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "cf08141e81630c39b997d5a7fe5a28260b0b8dd08613a080b871892ed549e4a1",
+          "bytes": 2108
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "bytes": 7048
         }
       ],
       "workflowCount": 1

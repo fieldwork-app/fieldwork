@@ -18,7 +18,7 @@ import {areaUnitOptions,NOT_MEASURED} from './area-measurement.js';
 import {measurementFault} from './area-overlap.js';
 import {calculateArea,formatArea} from './area-computation.js';
 import {METRIC_STEP_INSPECTORS,zoneFields,wireZone,zoneMismatch} from './metric-steps-ui.js';
-import {combinedArea,validateCombinedAreaNode} from './combined-area.js';
+import {combinedArea,validateCombinedAreaNode,numberOf} from './combined-area.js';
 import {fillInteriorGaps,validateFillNode} from './fill-interior-gaps.js';
 import {gridPoints} from './point-grid.js';
 import {errorMessage} from './guards.js';
@@ -154,7 +154,7 @@ function bufferPreview(kit:AreaStepKit,nodeId:string,d:{pointId:string;distanceM
   // because a tile server was slow is not.
   return `<svg viewBox="0 0 ${box} 180" width="100%" height="180" role="img" aria-label="The areas this step draws"`
     +` data-buffer-frame="${[xmin,ymin,xmax,ymax].join(',')}">`
-    +`<rect width="${box}" height="180" fill="var(--surface-raised-1)"/>`
+    +`<rect width="${box}" height="180" fill="var(--surface-raised)"/>`
     +'<g data-buffer-ground></g>'
     +`${drawn}${marks}</svg>`
     +`<p class="description">${kit.esc(said)} Drawn to scale<span data-buffer-ground-said>; the ground beneath is not shown</span>.</p>`;
@@ -477,6 +477,14 @@ function clipPreview(kit:AreaStepKit,n:WorkflowNode,keepBoundary:boolean):string
     +'.</p>';
 }
 
+/** THE POLYGON LAYER'S COLUMNS, before a run where the layer holds its features, else from the last run (gis-5). */
+function layerColumns(kit:AreaStepKit,n:WorkflowNode):string[]{
+  const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;if(!from)return [];
+  const node=kit.workflow().nodes.find(x=>x.id===from);
+  const held=(node?.params as {data?:{features?:{properties?:Record<string,unknown>}[]}}|undefined)?.data?.features
+    ??(kit.current()?(kit.output(from) as unknown as {features?:{properties?:Record<string,unknown>}[]}|undefined)?.features:undefined)??[];
+  return [...new Set(held.flatMap(f=>Object.keys(f.properties??{})))];
+}
 export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
   markup:(n,kit)=>{const p=n.params,keep=p.keepBoundary!==false;
     // WHICH MASK IS CONNECTED decides the sentence (2026-11-24). The step takes a study area OR a polygon layer, so
@@ -491,20 +499,27 @@ export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
         ?'A study area AND a polygon layer are connected, and a point inside one but outside the other would have no '
           +'single answer, so the run refuses them. Disconnect whichever is not the mask you mean.'
         :`Keeps the points inside ${mask}${keep?`, and those exactly on ${layer?'a polygon\u2019s':'its'} outline`:`; those exactly on ${layer?'a polygon\u2019s':'its'} outline are set aside`}. `
-        +(layer?`Each point kept records which polygon held it, in ${named}, because a layer is many masks. `:'')
-        +`Points outside, and records with no location, are counted apart${p.showExcluded!==false?', and those outside are drawn faint on a connected map':''}.`)+configure)
+        +(layer?`Each point kept records which polygon held it, in ${named}, because a layer is many masks${p.carryColumns?.length?`, and copies its ${p.carryColumns.join(', ')}`:''}. `:'')
+        +(layer&&p.keepOutside?'Points outside every polygon are kept too, with those columns empty, and counted. '
+          :`Points outside, and records with no location, are counted apart${p.showExcluded!==false?', and those outside are drawn faint on a connected map':''}.`))+configure)
       +kit.section('Result',ran(kit,n));},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;
       openConfigDialog({id:'clip-points-dialog',widget:'Keep points inside the area',step:node.params.label||'',
         draft:{keepBoundary:node.params.keepBoundary!==false,showExcluded:node.params.showExcluded!==false,
-          insideAttribute:node.params.insideAttribute??''},
+          insideAttribute:node.params.insideAttribute??'',carry:[...(node.params.carryColumns??[])],keepOutside:node.params.keepOutside===true},
         sections:d=>({preview:clipPreview(kit as AreaStepKit,n,d.keepBoundary)+showMe,
           settings:(kit.workflow().edges.some(e=>e.to===n.id&&e.port==='polygons')
             ?`<div class="field"><label class="field-label" for="clip-points-attribute">Column naming the polygon that kept each point</label>`
               +`<input id="clip-points-attribute" maxlength="60" value="${kit.esc(d.insideAttribute??'')}" placeholder="inside_polygon">`
               +'<p class="description">A polygon layer is many masks, so \u201cinside the buffer\u201d loses which one. A study area has one mask and writes nothing.</p></div>'
+              +(()=>{const cols=layerColumns(kit as AreaStepKit,n);
+                return `<fieldset class="field"><legend class="field-label">Copy these polygon columns onto each point</legend>`
+                  +(cols.length?cols.map(c=>`<label class="field-option"><input type="checkbox" data-clip-carry="${kit.esc(c)}"${d.carry.includes(c)?' checked':''}> ${kit.esc(c)}</label>`).join('')
+                    :'<p class="description">The layer\u2019s columns are listed once it holds its features, or after a run.</p>')
+                  +'<p class="description">Such as a health zone\u2019s code or a flood stratum, so each case carries it on to a table.</p></fieldset>'
+                  +`<label class="field-option"><input type="checkbox" id="clip-points-outside"${d.keepOutside?' checked':''}> Keep the points outside every polygon too, with those columns empty</label>`;})()
             :'')
           +`<label class="field-option"><input type="checkbox" id="clip-points-boundary"${d.keepBoundary?' checked':''}> Keep points that sit exactly on the outline</label>`
           +`<label class="field-option"><input type="checkbox" id="clip-points-excluded"${d.showExcluded?' checked':''}> Show the points set aside, faint, on a connected map</label>`}),
@@ -512,10 +527,15 @@ export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
           root2.querySelector<HTMLInputElement>('#clip-points-boundary')!.onchange=e=>{d.keepBoundary=(e.target as HTMLInputElement).checked;redraw();};
           root2.querySelector<HTMLInputElement>('#clip-points-excluded')!.onchange=e=>{d.showExcluded=(e.target as HTMLInputElement).checked;redraw();};
           root2.querySelector<HTMLInputElement>('#clip-points-attribute')?.addEventListener('change',e=>{d.insideAttribute=(e.target as HTMLInputElement).value.trim();redraw();});
+          root2.querySelectorAll<HTMLInputElement>('[data-clip-carry]').forEach(box=>box.addEventListener('change',()=>{const c=box.dataset.clipCarry!;
+            d.carry=box.checked?[...d.carry.filter(x=>x!==c),c]:d.carry.filter(x=>x!==c);redraw();}));
+          root2.querySelector<HTMLInputElement>('#clip-points-outside')?.addEventListener('change',e=>{d.keepOutside=(e.target as HTMLInputElement).checked;redraw();});
           showMeIn(root2,kit,()=>clipPointsWalkthrough(d.keepBoundary));},
         apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='clip_points_to_area'){
           t.params.keepBoundary=d.keepBoundary;t.params.showExcluded=d.showExcluded;
-          if(d.insideAttribute?.trim())t.params.insideAttribute=d.insideAttribute.trim();else delete t.params.insideAttribute;}}),
+          if(d.insideAttribute?.trim())t.params.insideAttribute=d.insideAttribute.trim();else delete t.params.insideAttribute;
+          if(d.carry.length)t.params.carryColumns=d.carry;else delete t.params.carryColumns;
+          if(d.keepOutside)t.params.keepOutside=true;else delete t.params.keepOutside;}}),
       },kit.esc);
     });
   },
@@ -558,7 +578,13 @@ export const summarizePointsInspector:OwnInspector<'summarize_points_to_polygon'
  *  using it. The revisit's answer was KEEP -- the audit is `docs/audits/three-widgets-outside-the-standard-2026-12-18.md`
  *  -- so by `standardize-widgets-when-touched` each takes the standard Inspector, a dialog through `openConfigDialog`,
  *  and its code out of `app.ts` in the same pass. Point grid also gains the `label` every other widget has. */
-function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_area'>,params:{zone:number;hemisphere:'north'|'south'}):string{
+/** THE COLUMNS OF THE POLYGONS ON THE PORT, and which of them hold numbers, for Combine by and the sums (gis-5). */
+function polygonColumns(kit:AreaStepKit,n:WorkflowNode):{all:string[];numbers:string[]}{
+  const layer=polygonsOn(kit,n.id) as {features?:{properties?:Record<string,unknown>}[]}|undefined,features=layer?.features??[];
+  const all=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
+  return {all,numbers:all.filter(c=>features.some(f=>typeof numberOf(f.properties?.[c])==='number'))};
+}
+function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_area'>,params:{zone:number;hemisphere:'north'|'south';groupBy?:string;sum?:string[]}):string{
   const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;
   if(n.params.yields==='area')
     return '<p class="muted">Two study areas become one. What they cover together is drawn by the Map, and measured by '
@@ -569,8 +595,24 @@ function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_
   const input=polygonsOn(kit,n.id) as {features?:{geometry?:Boundary}[]}|undefined;
   if(!input?.features?.length)return '<p class="muted">Connect a polygon layer, and what combining the polygons would leave is counted here.</p>';
   try{
-    const {value:made}=combinedArea(input as never,{...n,params:{...n.params,...params}},'preview',from);
+    const chosen:WorkflowNode<'summarize_combined_area'>={...n,params:{...n.params,...params}};
+    if(!chosen.params.groupBy)delete chosen.params.groupBy;
+    if(!chosen.params.sum?.length)delete chosen.params.sum;
+    const {value:made}=combinedArea(input as never,chosen,'preview',from);
     const parts=input.features.filter(f=>f.geometry).length;
+    if(chosen.params.groupBy){
+      const by=chosen.params.groupBy,sums=chosen.params.sum??[];
+      const rows=made.features.slice(0,12).map(f=>`<tr><td>${kit.esc(f.name)}</td><td>${Number(f.properties?.parts).toLocaleString('en')}</td>`
+        +sums.map(c=>`<td>${Number(f.properties?.[c]).toLocaleString('en')}</td>`).join('')+'</tr>').join('');
+      return `<p class="standard-result" data-combined-groups><strong>${made.features.length.toLocaleString('en')} `
+        +`${made.features.length===1?'polygon':'polygons'}</strong>, one per ${kit.esc(by)}, from ${parts.toLocaleString('en')} `
+        +`${parts===1?'polygon':'polygons'}.</p>`
+        +`<div class="table-scroll" tabindex="0" role="region" aria-label="The polygons this step would leave"><table class="table-standard"><thead><tr>`
+        +`<th scope="col">${kit.esc(by)}</th><th scope="col">parts</th>${sums.map(c=>`<th scope="col">${kit.esc(c)}</th>`).join('')}</tr></thead>`
+        +`<tbody>${rows}</tbody></table></div>`
+        +(made.features.length>12?`<p class="muted">The first 12 of ${made.features.length.toLocaleString('en')}.</p>`:'')
+        +made.notes.slice(1).filter(t=>/no |empty|not a number/.test(t)).map(t=>`<p class="notice">${kit.esc(t)}</p>`).join('');
+    }
     const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
     const drawing=previewDrawing(made.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,rings:rings(f.geometry as Boundary)})),
       'The one shape this step would leave');
@@ -594,7 +636,11 @@ export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
         ?'Two study areas become one area covering both. The outlines are carried through unchanged: touching borders '
           +'are not dissolved, because a published outline records where a boundary is. Nothing is measured here, and '
           +'the UTM zone below governs the polygons path only.'
-        :`Overlapping and touching polygons become one polygon, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}. `
+        :p.groupBy
+          ?`Polygons are combined by ${kit.esc(p.groupBy)}: one polygon per value, with how many parts it holds`
+            +(p.sum?.length?` and the sums of ${p.sum.map(c=>kit.esc(c)).join(', ')}`:'')
+            +`, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}.`
+          :`Overlapping and touching polygons become one polygon, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}. `
           +'What it gives back is what it was given: areas in, one area out; polygons in, polygons out.')
         +zoneMismatch(kit,p)+configure)
       +kit.section('Result',made?.pieces!==undefined
@@ -603,18 +649,36 @@ export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;
-      openConfigDialog<{zone:string;hemisphere:'north'|'south'}>({id:'combined-area-dialog',widget:'Combined area',
-        step:node.params.label||'',draft:{zone:String(node.params.zone),hemisphere:node.params.hemisphere},
+      openConfigDialog<{zone:string;hemisphere:'north'|'south';groupBy:string;sum:string[]}>({id:'combined-area-dialog',widget:'Combined area',
+        step:node.params.label||'',draft:{zone:String(node.params.zone),hemisphere:node.params.hemisphere,
+          groupBy:node.params.groupBy??'',sum:[...(node.params.sum??[])]},
         sections:d=>{
-          const chosen={zone:Number(d.zone),hemisphere:d.hemisphere};
+          const chosen={zone:Number(d.zone),hemisphere:d.hemisphere,groupBy:d.groupBy,sum:d.groupBy?d.sum:[]};
           let blocked:{blocked?:boolean;message?:{tone:'refusal';text:string}}={};
           try{validateCombinedAreaNode({...node,params:{...node.params,...chosen}});}
           catch(error){blocked={blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
-          return {settings:zoneFields(kit as AreaStepKit,d,'combined-area'),
+          // COMBINE BY A COLUMN (gis-5): offered on the polygons path only; two study areas have no columns.
+          const cols=node.params.yields==='area'?{all:[],numbers:[]}:polygonColumns(kit as AreaStepKit,node);
+          const by=node.params.yields==='area'?''
+            :`<div class="field"><label class="field-label" for="combined-area-group">Combine by</label>`
+              +`<select id="combined-area-group"><option value="">Nothing: every polygon into one</option>`
+              +cols.all.map(c=>`<option value="${kit.esc(c)}"${d.groupBy===c?' selected':''}>${kit.esc(c)}</option>`).join('')+'</select>'
+              +'<p class="description">One polygon per value of the column, such as each district from its health areas.</p></div>'
+              +(d.groupBy?`<fieldset class="field"><legend class="field-label">Sum these number columns</legend>`
+                +(cols.numbers.filter(c=>c!==d.groupBy).map(c=>`<label class="field-option"><input type="checkbox" data-combined-sum="${kit.esc(c)}"${d.sum.includes(c)?' checked':''}> ${kit.esc(c)}</label>`).join('')
+                  ||'<p class="description">No column of these polygons holds numbers.</p>')
+                +'<p class="description">Such as population, added up over the parts of each polygon.</p></fieldset>':'');
+          return {settings:by+zoneFields(kit as AreaStepKit,d,'combined-area'),
             preview:combinedAreaPreview(kit as AreaStepKit,node,chosen),...blocked};},
-        wire:(r,d,redraw)=>wireZone(r,d,redraw,'combined-area'),
+        wire:(r,d,redraw)=>{wireZone(r,d,redraw,'combined-area');
+          r.querySelector<HTMLSelectElement>('#combined-area-group')?.addEventListener('change',e=>{
+            d.groupBy=(e.target as HTMLSelectElement).value;d.sum=d.sum.filter(c=>c!==d.groupBy);redraw();});
+          r.querySelectorAll<HTMLInputElement>('[data-combined-sum]').forEach(box=>box.addEventListener('change',()=>{const c=box.dataset.combinedSum!;
+            d.sum=box.checked?[...d.sum.filter(x=>x!==c),c]:d.sum.filter(x=>x!==c);redraw();}));},
         apply:d=>kit.change(w=>{const x=w.nodes.find(y=>y.id===n.id);
-          if(x?.type==='summarize_combined_area')Object.assign(x.params,{zone:Number(d.zone),hemisphere:d.hemisphere});}),
+          if(x?.type==='summarize_combined_area'){Object.assign(x.params,{zone:Number(d.zone),hemisphere:d.hemisphere});
+            if(d.groupBy)x.params.groupBy=d.groupBy;else delete x.params.groupBy;
+            if(d.groupBy&&d.sum.length)x.params.sum=d.sum;else delete x.params.sum;}}),
       },kit.esc);
     });
   },

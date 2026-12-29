@@ -40,11 +40,17 @@ export function traceLevel(grid:ContourGrid,level:number):[number,number][][]{
   return lines.map(line=>line.map(at));
 }
 
+/** THE LEVEL AS THE CELLS HOLD IT (gis-2, 2026-12-25): cells held in 32 bits are compared with the level rounded to 32
+ *  bits, so a cell at the level is at it. Sentinel-2 band 11's stored 500 is reflectance −0.05; in 32 bits −0.0500000007,
+ *  which a level of −0.05 in 64 bits put below the level. Clip raster reads its level the same way. */
+export const levelAsHeld=(values:ArrayLike<number>,level:number):number=>values instanceof Float32Array?Math.fround(level):level;
+
 /** THE TRACING ITSELF, as edge numbers, with the position of each. With `noValueAbove`, a cell with no value counts as
  *  above the level, and a crossing between it and a cell with a value is put at that cell's centre: so every line
  *  closes, around a hole or along the raster's edge once the grid is padded (`areaBelow`). */
-function traceKeys(grid:ContourGrid,level:number,noValueAbove:boolean):{lines:number[][];at:(key:number)=>[number,number];snapped:(key:number)=>boolean}{
+function traceKeys(grid:ContourGrid,asked:number,noValueAbove:boolean):{lines:number[][];at:(key:number)=>[number,number];snapped:(key:number)=>boolean}{
   const {width:W,height:H,values:V}=grid,[ox,oy]=grid.origin,[rx,ry]=grid.resolution;
+  const level=levelAsHeld(V,asked);
   const ends=(key:number)=>{const cell=key>>1,r=Math.floor(cell/W),c=cell-r*W,down=key&1;return [r,c,down?r+1:r,down?c:c+1] as const;};
   const snapped=(key:number)=>{const [r,c,r1,c1]=ends(key);return !Number.isFinite(V[r*W+c]!)||!Number.isFinite(V[r1*W+c1]!);};
   if(W<2||H<2)return {lines:[],at:()=>[0,0],snapped};
@@ -240,9 +246,10 @@ export const metresPerDegree=(lat:number):[number,number]=>[111_320*Math.cos(lat
 export const CONTOUR_SHAPE:ContourShape='smoothed';
 export const CONTOUR_TOLERANCE_M=45;
 
-export function shapeLine(line:readonly [number,number][],shape:ContourShape,toleranceM:number,lat:number):[number,number][]{
+/** `lat` is where a line in degrees is scaled to metres; null for a line already in metres (a UTM grid, gis-2). */
+export function shapeLine(line:readonly [number,number][],shape:ContourShape,toleranceM:number,lat:number|null):[number,number][]{
   if(shape==='traced')return line.slice();
-  const [sx,sy]=metresPerDegree(lat);
+  const [sx,sy]=lat===null?[1,1]:metresPerDegree(lat);
   // SMOOTHED: corners cut once, THEN simplified. The other order, simplified then smoothed twice, was measured and
   // refused: on five Brazilian states it kept more positions than the traced line and strayed up to 294 m from it
   // (experiment 250).
@@ -258,7 +265,10 @@ export interface ContourOptions {interval:number; base?:number; levels?:number[]
   idPrefix?:string;
   /** Called once the first level is traced, with how long it took and how many are left: where tracing should not go on,
    *  it throws (2026-12-14). */
-  afterFirst?:(firstMs:number,left:number)=>void}
+  afterFirst?:(firstMs:number,left:number)=>void;
+  /** FOR A GRID IN METRES (a UTM raster, gis-2): its lines taken back to longitude and latitude, as every layer is held.
+   *  Tracing and the tolerance are in the grid's metres; the length is measured on the lines given back. */
+  toLonLat?:(line:[number,number][])=>[number,number][]}
 export interface ContourCounts {levels:number; lines:number; closed:number; vertices:number; tracedVertices:number;
   lengthKm:number; min:number|null; max:number|null}
 
@@ -273,7 +283,7 @@ export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:Lin
   const total=given?given.length:range?levelCount(range.min,range.max,options.interval,base):0;
   const levels:Iterable<number>=given??(range?eachLevel(range.min,range.max,options.interval,base):[]);
   const shape=options.shape??'traced',tolerance=options.toleranceM??0,unit=options.unit??'';
-  const lat=grid.origin[1]+grid.resolution[1]*grid.height/2;
+  const metric=!!options.toLonLat,lat=metric?null:grid.origin[1]+grid.resolution[1]*grid.height/2;
   const features:LineFeature[]=[];
   const counts:ContourCounts={levels:total,lines:0,closed:0,vertices:0,tracedVertices:0,lengthKm:0,min:own?.min??null,max:own?.max??null};
   let done=0;const started=performance.now();
@@ -282,10 +292,12 @@ export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:Lin
     const step=given?null:Math.round((level-base)/options.interval);
     const major=majorEvery>0&&step!==null&&step%majorEvery===0;
     traceLevel(grid,level).forEach((traced,i)=>{
-      const line=shapeLine(traced,shape,tolerance,lat);
+      const shaped=shapeLine(traced,shape,tolerance,lat),line=options.toLonLat?options.toLonLat(shaped):shaped;
       counts.lines++;counts.tracedVertices+=traced.length;counts.vertices+=line.length;
       const closed=traced.length>2&&traced[0]===traced[traced.length-1];if(closed)counts.closed++;
-      for(let k=1;k<traced.length;k++)counts.lengthKm+=kmBetween(traced[k-1]!,traced[k]!);
+      // THE LENGTH, AS TRACED: in metres on a UTM grid, the grid's own; in degrees, scaled where the line lies.
+      if(metric)for(let k=1;k<traced.length;k++)counts.lengthKm+=Math.hypot(traced[k]![0]-traced[k-1]![0],traced[k]![1]-traced[k-1]![1])/1000;
+      else for(let k=1;k<traced.length;k++)counts.lengthKm+=kmBetween(traced[k-1]!,traced[k]!);
       features.push({type:'Feature',id:`${options.idPrefix??''}${level}-${i+1}`,properties:{name:`${level}${unit?` ${unit}`:''}`,height:level,major:major?'yes':'no'},
         geometry:{type:'LineString',coordinates:line}});
     });

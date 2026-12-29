@@ -230,6 +230,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     // the result SAY which design and which unit of analysis, which is what the study-design audit
     // predicted a declaration would buy. Experiment 154.
     inputs:[['records','table'],['design','design']],output:'table'},
+  time_to_event:{title:'Time to event',group:'Epidemiology',icon:'⌐',color:'teal',description:'Follow each subject from a start date to the event or the end of follow-up: person-time, a Kaplan–Meier curve and the log-rank test between groups',inputs:[['records','table']],output:'table'},
   rate:{title:'Rate with a denominator',group:'Epidemiology',icon:'÷',color:'teal',description:'Divide counts by a declared population at risk, stating what the denominator counts',inputs:[['records','points']],output:'table'},
   detect_unusual_counts:{title:'Detect unusual counts',group:'Epidemiology',icon:'⚑',color:'teal',description:'Flag the periods whose count passes a threshold set from the series\' own past: EARS C1, C2 or C3, CUSUM, EWMA, Farrington flexible or historical limits',inputs:[['records','table']],output:'table'},
   case_series:{title:'Cases by period',group:'Epidemiology',icon:'▦',color:'teal',description:'Count cases by day, week, month, day of the week or month of the year, by a declared kind of date',inputs:[['points','points']],output:'table'},
@@ -709,7 +710,7 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   // The same shape, for the same reason: a rate's denominator usually arrives as a table.
   // The port keeps its name either way, because what it carries is the records to divide.
   // A REFERENCE TABLE, optional (fepi-3): one row per stratum, to standardize against.
-  if(node.type==='rate')return node.params.source==='table'?[['records','table'],['reference','table']]:[['records','points'],['reference','table']];
+  if(node.type==='rate')return [['records',node.params.source==='table'?'table':node.params.source==='polygons'?'polygons':'points'],['reference','table']];
   // A map takes every layer it can draw, always. Its ports used to change with its mode, so the
   // port a connection needed might not exist on the node -- the blocker
   // `output-mode-set-before-the-shape-arrives`, and the reason a practitioner had to answer a
@@ -1614,7 +1615,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
    *  holding the layer cost about 3 MB in the kept run (30.9 to 33.9 MB) and 2 MiB of heap (36.3 to 38.4 MiB), and the
    *  numbers a preview reads from it cost 39 ms. A picker's list is still capped where it is read, by
    *  POINT_CHOICE_LIMIT in app.ts, because a list of 10,000 names is not a choice. */
-  const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
+  const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number;columns?:string[]}>={};
   const remember=(node:WorkflowNode,value:unknown):void=>{
     const layer=value as {features?:({id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}|null}&Record<string,unknown>)[]}|undefined;
     const all=layer?.features;
@@ -1627,7 +1628,10 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       name:String(f.properties?.name??f.name??f.id??'').trim(),
       geometry:f.geometry as {type:string;coordinates:unknown},
       ...Object.fromEntries(MEASURES.filter(k=>typeof f[k]==='number'||typeof f[k]==='string').map(k=>[k,f[k]]))}));
-    if(features.length)computed[node.id]={features,total:all.length};
+    // THE NAMES OF THE COLUMNS EACH CARRIES, not their values (TODO item 42, 2026-12-26): a step below picks a column by
+    // name, Rate its numerator and land_km2, and the trimmed features above carry neither.
+    const columns=[...new Set(all.flatMap(f=>f?.properties?Object.keys(f.properties):[]))];
+    if(features.length)computed[node.id]={features,total:all.length,...(columns.length?{columns}:{})};
   };
   const joins:Record<string,import('./area-join.js').AreaJoinResult>={};
   const relateShifts:Record<string,ShiftColumn[]>={};
@@ -2029,10 +2033,14 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const tables=tablesOfRun(workflow,values);
   // A POINT LAYER'S COLUMNS, not the layer (experiment 192): a rules step after a computed one, such as Find health
   // facilities from a list, is offered the columns that step gave out. Bounded: names and kinds from 200 points.
+  // A POLYGON LAYER'S TOO (gis-2, 2026-12-25): Sample a raster over areas and a table joined to areas give a polygon
+  // layer, not a FeatureCollection, and a rules step after one was offered no column to read.
   const pointColumns:Record<string,{attribute:string;kind:'number'|'term'}[]>={};
   for(const [nodeId,value] of values){
-    const features=(value as {type?:string;features?:{properties?:Record<string,unknown>|null}[]})?.type==='FeatureCollection'
-      ?(value as {features:{properties?:Record<string,unknown>|null}[]}).features:null;
+    const held=value as {type?:string;features?:{properties?:Record<string,unknown>|null;geometry?:unknown}[]}|null;
+    const first=Array.isArray(held?.features)?held!.features![0]:undefined;
+    const layer=!!first&&typeof first.properties==='object'&&first.properties!==null&&typeof first.geometry==='object';
+    const features=held?.type==='FeatureCollection'||layer?held!.features!:null;
     if(!features?.length)continue;
     const kinds=new Map<string,Set<string>>();
     for(const f of features.slice(0,200))for(const [k,v] of Object.entries(f.properties??{}))

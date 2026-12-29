@@ -1,6 +1,6 @@
 # Voronoi catchments
 
-_Created 2026-11-22 · Updated 2026-12-13_
+_Created 2026-11-22 · Updated 2026-12-27_
 
 **A spatial operation.** It takes a study area and a set of sites, and gives back one polygon per site: the part of
 the area closer to that site than to any other, in a straight line.
@@ -43,7 +43,8 @@ Out come polygons, one per site. Count cases into them with **Summarize points t
 - **It does not follow the study area's outline.** The catchments fill a rectangle 100 m beyond the area's bounds;
   connect **Clip polygons** to cut them to the outline.
 - **It does not take two sites at the same place.** Merge them first; the run says which.
-- **It does not divide a large area.** The area must be under 50 km across.
+- **It does not reach past one UTM zone.** An area too wide for the zone you choose, or across the equator, is
+  refused; choose the zone the area is in.
 
 ## How it was checked
 
@@ -51,6 +52,11 @@ The lab's [Voronoi notebook](https://fieldwork-app.github.io/validation-lab/lab/
 to this widget's.
 
 ## History
+
+### 2026-12-27 · Any width one zone holds, any number of sites (0.9.0)
+
+**Changed:** the area no longer has to be under 50 km across, and there can be more than 100 sites. An area of a few
+hundred kilometres, with thousands of sites, divides in a second or so.
 
 ### 2026-11-27 · The Preview draws the catchments (0.8.0)
 

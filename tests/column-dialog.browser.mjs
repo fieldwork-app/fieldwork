@@ -26,7 +26,7 @@ test('twenty columns: a summary in the import dialog, the list in its own, chose
   await expect(page.locator('#table-keys-summary')).toHaveText('0 of 20 ticked');
   // Value columns are a wide read's, so a long read shows no summary for them.
   await expect(page.locator('#table-values-summary-row')).toBeHidden();
-  await expect(page.locator('dialog[open] #table-title').locator('xpath=..').locator('#table-keys input[type=checkbox]')).toHaveCount(0);
+  await expect(page.locator('#table-dialog #table-keys input[type=checkbox]')).toHaveCount(0);
 
   // "Include these columns", not "Choose key columns": the practitioner, 2026-12-08, *"I think "key" in "Choose key
   // columns" is confusing" because it may be interpreted as a primary key or secondary key."*
@@ -59,6 +59,7 @@ test('twenty columns: a summary in the import dialog, the list in its own, chose
   await expect(page.locator('#table-keys-summary')).toHaveCount(0);
   await expect(page.locator('dialog[open] #table-keys input[type=checkbox]')).toHaveCount(3);
   await expect(page.locator('#table-keys-dialog')).toHaveCount(1);
-  await page.locator('#table-cancel').click();
+  // A FILE WAS READ, SO CANCEL ASKS FIRST (cfg-2, 0.237).
+  await page.locator('#table-dialog #config-cancel').click();await page.locator('#config-discard').click();
   await expect(page.locator('#table-keys-dialog')).toHaveCount(0);
 });

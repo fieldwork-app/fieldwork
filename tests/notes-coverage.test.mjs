@@ -32,7 +32,7 @@ test('every step that ran says what it did in Methods, unless it wrote its own; 
   const run=await executeWorkflow(validateWorkflow(w),async()=>[]);
   const methods=(id)=>(run.machined?.[id]??[]).filter(n=>n.section==='Methods');
   assert.equal(methods('g').length,1,'Total within groups says what it totalled');
-  assert.match(methods('g')[0].text,/3 rows totalled/);
+  assert.match(methods('g')[0].text,/the 3 rows were totalled within g, into 2 groups\./);
   assert.equal(methods('o').length,0,'an output writes Results, not Methods');
   assert.equal(methods('t').filter(n=>n.fn==='method').length,0,'a source writes its source note, not a method note');
 });

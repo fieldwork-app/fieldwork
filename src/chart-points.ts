@@ -63,6 +63,9 @@ export interface PointSettings {
   /** band: the column whose values say which row is the low, the middle and the high of a point, and those three values.
    *  A file read wide is one row per value already, so its three columns are three values of the column that names them. */
   bandBy?:string; bandLow?:string; bandMid?:string; bandHigh?:string;
+  /** band: each value held until the next, as a Kaplan–Meier curve is drawn (data-1, 2026-12-26). A point with a middle
+   *  and no low or high, as a survival of 1 has no interval, keeps its place on the line, unshaded. */
+  steps?:boolean;
 }
 
 /** One drawn mark. `x` is a date or a category (dots, heatmap) or a number (xy); `y` the value. */
@@ -74,7 +77,8 @@ export interface PointChart {form:PointForm; rows:PointRow[]; xTitle:string; yTi
   /** The column shading the marks, and how many marks have no number in it (drawn grey). */
   shadeTitle?:string; unshaded?:number; ramp?:ShadeRamp; outline?:boolean;
   /** band: the column the three values are of, and the three, as the tooltip and the key name them. */
-  band?:{by:string;low:string;mid:string;high:string}}
+  band?:{by:string;low:string;mid:string;high:string;
+    /** The three are columns of a table read wide, named as themselves: its measure key is never shown. */ columns?:boolean}; steps?:boolean}
 
 /** The table's own limit, as panels have it (experiment 175). */
 export const POINT_LIMIT=250_000;
@@ -244,10 +248,11 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
       return written!==''&&(dated||Number.isFinite(Number(written)));};
     const rows:PointRow[]=[...groups.values()].map(({row,held})=>({x:dated?row.key[along]??'':Number(row.key[along]),y:held.y??null,lo:held.lo??null,hi:held.hi??null,
       ...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row),...(placed(row)?{}:{unplaced:true})}));
-    const kept=rows.filter(r=>!('unplaced' in r)&&r.y!==null&&r.lo!==null&&r.hi!==null&&r.lo!==undefined&&r.hi!==undefined);
+    const ranged=(r:PointRow)=>r.lo!==null&&r.hi!==null&&r.lo!==undefined&&r.hi!==undefined;
+    const kept=rows.filter(r=>!('unplaced' in r)&&r.y!==null&&(s.steps||ranged(r)));
     kept.sort((a,b)=>dated?String(a.x).localeCompare(String(b.x)):(a.x as number)-(b.x as number));
     points={form,rows:kept,xTitle:along,yTitle,...(unit?{unit}:{}),temporal:dated,...(colours?{colours,colourTitle:s.colourBy}:{}),
-      band:{by,low,mid,high},absent:rows.length-kept.length};
+      band:{by,low,mid,high,...(table.wide?.measureKey===by?{columns:true}:{})},...(s.steps?{steps:true}:{}),absent:rows.length-kept.length};
   }else{
     const colours=colourCheck(table,s.colourBy);
     if(s.pairBy){
@@ -284,7 +289,7 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
   const what=p.form==='dots'?`${value} by ${p.xTitle}, every row a dot${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :p.form==='strip'?`${value} for each ${p.rowsTitle}, every row a mark, ordered by each ${p.rowsTitle}'s median, highest first${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :p.form==='heatmap'?`${value} by ${p.rowsTitle} and ${p.xTitle}, a cell for each row, ${p.xOrder?'rows and columns in the table\u2019s order':`ordered by each ${p.rowsTitle}'s median, highest first`}${p.only?`, one ${p.only.title} at a time`:''}`
-    :p.form==='band'?`${value} by ${p.xTitle}: ${p.band!.by} ${p.band!.mid} as a line, shaded from ${p.band!.low} to ${p.band!.high}${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
+    :p.form==='band'?`${p.band!.columns?'':`${value} `}by ${p.xTitle}: ${bandName(p.band!,p.band!.mid)} as ${p.steps?'steps':'a line'}, shaded from ${p.band!.low} to ${p.band!.high}${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :`${value} against ${p.xTitle}`;
   return summary(table,p,picks,pickBy,what,s);
 }
@@ -292,13 +297,15 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
 function summary(table:DataTable,points:PointChart,picks:string[]|undefined,pickBy:string|undefined,what:string,settings:PointSettings={}):ChartSummary{
   const absent=points.absent;
   const caption=what+(points.shadeTitle?`, shaded by ${points.shadeTitle}`:'')
-    +(absent?` · ${absent.toLocaleString('en')} ${points.form==='band'?`point${absent===1?'':'s'} missing its low, middle or high, not drawn`:`row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`}`:'')
+    +(absent?` · ${absent.toLocaleString('en')} ${points.form==='band'?`point${absent===1?'':'s'} missing its ${points.steps?'middle':'low, middle or high'}, not drawn`:`row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`}`:'')
     +(points.unshaded?` · ${points.unshaded.toLocaleString('en')} with no ${points.shadeTitle}, drawn grey`:'');
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),caption,total:table.rows.length,bins:[],
     points:{...points,...(picks?{picks,pickTitle:pickBy}:{}),...(settings.ramp&&settings.ramp in SHADE_RAMPS?{ramp:settings.ramp}:{}),
       ...(settings.outline!==undefined?{outline:settings.outline}:{})}};
 }
 
+/** A band's value as a reader names it: the column itself in a table read wide, else the column and its value. */
+const bandName=(b:NonNullable<PointChart['band']>,v:string)=>b.columns?v:`${b.by} ${v}`;
 const wrap=(value:string,width:number)=>{const max=Math.max(24,Math.floor(width/7.3)),lines:string[]=[];let line='';
   for(const word of value.split(/\s+/)){if(!line)line=word;else if((line+' '+word).length<=max)line+=' '+word;else{lines.push(line);line=word;}}
   if(line)lines.push(line);return lines;};
@@ -340,12 +347,14 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     const at=[...new Set(p.rows.map(r=>r.x as number))].sort((a,b)=>a-b);
     const x=p.temporal?{...time('x'),title:xTitle}:{field:'x',type:'quantitative' as const,title:xTitle,scale:{zero:false,nice:false},
       axis:{format:'d',...(at.length<=15?{values:at}:{tickMinStep:1})}};
-    const bandTip=[...tip.filter(t=>t.field!=='y'),{field:'y',type:'quantitative' as const,title:`${b.by} ${b.mid}`,format:',.2f'},
-      {field:'lo',type:'quantitative' as const,title:`${b.by} ${b.low}`,format:',.2f'},{field:'hi',type:'quantitative' as const,title:`${b.by} ${b.high}`,format:',.2f'}];
+    const bandTip=[...tip.filter(t=>t.field!=='y'),{field:'y',type:'quantitative' as const,title:bandName(b,b.mid),format:',.2f'},
+      {field:'lo',type:'quantitative' as const,title:bandName(b,b.low),format:',.2f'},{field:'hi',type:'quantitative' as const,title:bandName(b,b.high),format:',.2f'}];
+    // AS STEPS, each value holds until the next: the line and its range step down where an event happens.
+    const step=p.steps?{interpolate:'step-after' as const}:{};
     body={height:360,layer:[
-      {mark:{type:'area' as const,opacity:0.2},encoding:{x,y:{field:'lo',type:'quantitative' as const,title:yTitle,scale:{zero:false}},y2:{field:'hi'},...colour,
+      {mark:{type:'area' as const,opacity:0.2,...step},encoding:{x,y:{field:'lo',type:'quantitative' as const,title:yTitle,scale:{zero:false}},y2:{field:'hi'},...colour,
         ...(p.picks?.length?{opacity:{condition:{param:'pick',empty:true,value:0.2},value:0.04}}:{})}},
-      {params:picked,mark:{type:'line' as const,strokeWidth:2.5,point:{filled:true,size:36}},
+      {params:picked,mark:{type:'line' as const,strokeWidth:2.5,...step,point:{filled:true,size:p.steps?16:36}},
         encoding:{x,y:{field:'y',type:'quantitative' as const,title:yTitle},...colour,...faded(1,0.15),tooltip:bandTip}}]};
   }else if(p.form==='dots'){
     body={height:360,layer:[

@@ -10,6 +10,8 @@ test('a chosen mark is drawn on the map and shown in the legend',async({page})=>
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch');
+  // READY BEFORE RUN: on WebKit a press before the page is ready was lost and the state stayed Ready to run (verify, 2026-12-26).
+  await page.waitForSelector('html[data-ready]');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
   await page.locator('[data-view="workflow"]').click();

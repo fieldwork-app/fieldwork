@@ -68,7 +68,7 @@ export interface DesignLicence {
 
 export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   'cohort':{rowProportion:'risk',
-    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
+    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs','odds ratio, matched sets'],
     unitOfAnalysis:'person',
     // UNIT-NEUTRAL WORDING, because the unit is declared and may not be a person. Read off the
     // screen on 2026-10-31: South London's water-company workflow is a cohort of HOUSES -- Snow
@@ -82,7 +82,7 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   // risk ratio and a risk difference built on it are not estimable at all. Only `ad/bc` survives,
   // because the cross-product is invariant to how the two groups were sampled.
   'case-control':{rowProportion:null,
-    estimates:['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
+    estimates:['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs','odds ratio, matched sets'],
     unitOfAnalysis:'person',
     because:'Case-control sampling fixes how many cases and controls there are, so a+b and c+d '
       +'are artefacts of the sampling and not populations at risk. The odds ratio survives '
@@ -92,12 +92,12 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
   // failures because nothing looks amiss: a prevalence ratio printed as "Risk Ratio (RR)" is
   // right to three decimals and wrong about what it measures.
   'cross-sectional':{rowProportion:'prevalence',
-    estimates:['prevalence ratio','prevalence odds ratio','prevalence difference','prevalence odds ratio, conditional MLE','prevalence ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel','prevalence odds ratio, matched pairs'],
+    estimates:['prevalence ratio','prevalence odds ratio','prevalence difference','prevalence odds ratio, conditional MLE','prevalence ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel','prevalence odds ratio, matched pairs','prevalence odds ratio, matched sets'],
     unitOfAnalysis:'person',
     because:'A cross-sectional study measures every subject at one time, so a/(a+b) is a '
       +'prevalence rather than a risk. The arithmetic is the same and the names are not.'},
   'ecological':{rowProportion:'group-level proportion',
-    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'],
+    estimates:['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs','odds ratio, matched sets'],
     unitOfAnalysis:'group',
     because:'Exposure is known only for GROUPS, even where the cells count people, so every '
       +'measure here is a group-level quantity. A relation between group-level measures need not '
@@ -125,10 +125,10 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
 const COMPUTED_AS:Record<string,string>={'prevalence ratio':'risk ratio',
   'prevalence odds ratio':'odds ratio','prevalence odds ratio, conditional MLE':'odds ratio, conditional MLE',
   'prevalence ratio, Mantel-Haenszel':'risk ratio, Mantel-Haenszel','prevalence odds ratio, Mantel-Haenszel':'odds ratio, Mantel-Haenszel',
-  'prevalence odds ratio, matched pairs':'odds ratio, matched pairs',
+  'prevalence odds ratio, matched pairs':'odds ratio, matched pairs','prevalence odds ratio, matched sets':'odds ratio, matched sets',
   'prevalence difference':'risk difference'};
 const computedAs=(measure:string):string=>COMPUTED_AS[measure]??measure;
-const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs'];
+const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditional MLE','risk ratio, Mantel-Haenszel','odds ratio, Mantel-Haenszel','odds ratio, matched pairs','odds ratio, matched sets'];
 
 /** What the practitioner kept of what the design licenses. An absent `computations` is everything
  *  licensed, so a workflow saved before the choice existed reads as it always did. A name the
@@ -139,10 +139,10 @@ const COMPUTED=['risk ratio','odds ratio','risk difference','odds ratio, conditi
  *  last two appear only where strata or matched sets are named, so a box of their own would offer nothing most of the
  *  time. */
 export const FOLLOWS:Record<string,string>={
-  'odds ratio, conditional MLE':'odds ratio','odds ratio, Mantel-Haenszel':'odds ratio','odds ratio, matched pairs':'odds ratio',
+  'odds ratio, conditional MLE':'odds ratio','odds ratio, Mantel-Haenszel':'odds ratio','odds ratio, matched pairs':'odds ratio','odds ratio, matched sets':'odds ratio',
   'risk ratio, Mantel-Haenszel':'risk ratio',
   'prevalence odds ratio, conditional MLE':'prevalence odds ratio','prevalence odds ratio, Mantel-Haenszel':'prevalence odds ratio',
-  'prevalence odds ratio, matched pairs':'prevalence odds ratio','prevalence ratio, Mantel-Haenszel':'prevalence ratio'};
+  'prevalence odds ratio, matched pairs':'prevalence odds ratio','prevalence odds ratio, matched sets':'prevalence odds ratio','prevalence ratio, Mantel-Haenszel':'prevalence ratio'};
 /** The measures a practitioner ticks or unticks: what the design licenses, less those that follow another. */
 type Answers=ParamsByType['study_design']['answers'];
 /** HOW PEOPLE WERE ENROLLED, where a diagnostic accuracy study says (DA1): consecutive, chosen by their reference
@@ -272,7 +272,7 @@ export function readUnderDesign(result:TwoByTwoResult,declared:DeclaredDesign):T
 const UNDECLARED_NAME:Record<string,string>={'risk ratio':'ratio of row proportions',
   'odds ratio':'cross-product ratio','odds ratio, conditional MLE':'cross-product ratio, conditional MLE',
   'risk ratio, Mantel-Haenszel':'ratio of row proportions, Mantel-Haenszel','odds ratio, Mantel-Haenszel':'cross-product ratio, Mantel-Haenszel',
-  'odds ratio, matched pairs':'ratio of discordant pairs',
+  'odds ratio, matched pairs':'ratio of discordant pairs','odds ratio, matched sets':'cross-product ratio over matched sets, Mantel-Haenszel',
   'risk difference':'difference of row proportions'};
 
 /** Every measure stays, because an undeclared workflow must keep working. Only the names move. */

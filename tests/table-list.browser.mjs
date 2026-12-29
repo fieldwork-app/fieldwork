@@ -19,8 +19,8 @@ test('a CSV of text columns only is imported as a list, and kept by the step',as
   await expect(page.locator('#table-wide-names')).toBeHidden();
   await expect(page.locator('#table-status')).toContainText('5 rows, read as a list');
   await expect(page.locator('#table-reconcile')).toContainText('read as a list');
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   await expect(page.locator('.inspector .standard-sentence')).toHaveText('Reads literature-terms.csv, a list: one row per concept and term.');
   // EDIT RECORDS SHOWS THE LIST'S OWN COLUMNS: no unnamed column of "not recorded" (2026-11-29).

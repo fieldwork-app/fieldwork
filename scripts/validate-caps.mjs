@@ -18,13 +18,17 @@
  *  Usage: node scripts/validate-caps.mjs
  */
 import {readFileSync} from 'node:fs';
+import {treeProblems} from './caps-in-place.mjs';
 
 const root=new URL('..',import.meta.url).pathname;
-const ledger=JSON.parse(readFileSync(`${root}/widgets/caps.json`,'utf8'));
+const ledger=JSON.parse(readFileSync(process.env.FIELDWORK_CAPS_LEDGER??`${root}/widgets/caps.json`,'utf8'));
 const ontology=readFileSync(`${root}/ontology/fieldwork.ttl`,'utf8');
 const BASIS=new Set(Object.keys(ledger.basisVocabulary));
 const KIND=new Set(Object.keys(ledger.kindVocabulary));
 const CONSTANT=/^export const ([A-Z][A-Z0-9_]*)\s*=\s*([0-9][0-9_.]*)\s*;/gm;
+// A KERNEL'S LIMIT, in a watched Rust file (2026-12-27): its `MAX_*` constants written as a number, as caps-in-place finds
+// them. One written as an expression of another, such as `MAX_ROWS * 32`, is not read here and stays on caps-in-place's list.
+const RUST_LIMIT=/^\s*(?:pub(?:\(crate\))?\s+)?const (MAX_[A-Z0-9_]+)\s*:\s*[a-z0-9]+\s*=\s*([0-9][0-9_.]*)\s*;/gm;
 
 const problems=[];
 const declared=new Map(ledger.caps.map(cap=>[cap.constant,cap]));
@@ -32,7 +36,7 @@ const seen=new Set();
 
 for(const file of ledger.watchedFiles){
   const source=readFileSync(`${root}/${file}`,'utf8');
-  for(const [,name,literal] of source.matchAll(CONSTANT)){
+  for(const [,name,literal] of source.matchAll(file.endsWith('.rs')?RUST_LIMIT:CONSTANT)){
     seen.add(name);
     const cap=declared.get(name);
     if(!cap){
@@ -77,11 +81,9 @@ for(const cap of ledger.caps){
       +`is not.`);
 }
 
-if(problems.length){
-  console.error(`\nCaps: ${problems.length} problem${problems.length===1?'':'s'}.\n`);
-  for(const p of problems)console.error(`  • ${p}\n`);
-  process.exit(1);
-}
+// NUMBERS WRITTEN IN PLACE (0.237 item 34): a refusal the exported-constant reading above cannot see. Every one is
+// declared, or listed in widgets/caps-in-place.json with its class (scripts/caps-in-place.mjs).
+problems.push(...treeProblems());
 // THE RATCHET, and it is deliberately not about caps in general. A limit on a drawing this
 // application makes is reasonable by construction; a limit on what a practitioner can find out
 // decides, in advance, the answer to a question this project exists to ask. Only the second kind
@@ -100,6 +102,13 @@ if(chosenDiscovery.length>ledger.chosenDiscoveryCeiling)
 if(chosenDiscovery.length<ledger.chosenDiscoveryCeiling)
   problems.push(`${chosenDiscovery.length} discovery caps rest on a number nobody measured here and the ceiling is `
     +`${ledger.chosenDiscoveryCeiling}. Lower it: a ceiling above the measurement is room to grow back into.`);
+// THE EXIT COMES AFTER THE CEILING (found 2026-12-27): it stood above the two checks just made, so a ceiling crossed
+// either way was pushed onto a list nobody read again. tests/the-caps-ceiling-fails-the-gate.test.mjs holds it here.
+if(problems.length){
+  console.error(`\nCaps: ${problems.length} problem${problems.length===1?'':'s'}.\n`);
+  for(const p of problems)console.error(`  • ${p}\n`);
+  process.exit(1);
+}
 const counts=Object.fromEntries([...BASIS].map(b=>[b,ledger.caps.filter(c=>c.basis===b).length]));
 const refusing=ledger.caps.filter(c=>!/^nothing/i.test(c.refuses)).length;
 const byKind=Object.fromEntries([...KIND].map(k=>[k,ledger.caps.filter(c=>c.kind===k).length]));
@@ -107,6 +116,9 @@ console.log(`Caps: ${ledger.caps.length} declared and in the ontology — `
   +Object.entries(byKind).map(([k,n])=>`${n} ${k}`).join(', ')+'; '
   +Object.entries(counts).map(([b,n])=>`${n} ${b}`).join(', ')
   +`. ${refusing} can refuse a practitioner's work.`);
+{const inPlace=JSON.parse(readFileSync(`${root}/widgets/caps-in-place.json`,'utf8'));
+  console.log(`  written in place and listed: ${inPlace.entries.length} expressions, ${inPlace.owedCeiling} of them owed a `
+    +'declaration (widgets/caps-in-place.json).');}
 for(const cap of chosenDiscovery)
   console.log(`  bounds discovery, unmeasured (ceiling ${ledger.chosenDiscoveryCeiling}): `
     +`${cap.id} = ${cap.value.toLocaleString('en')} ${cap.unit} — ${cap.liftTest}`);

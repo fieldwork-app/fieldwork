@@ -237,8 +237,9 @@ export const networkInspector:OwnInspector<'network_input'>={
             finally{busyWith=null;again();}
           });
           r.querySelector('#save-network')?.addEventListener('click',async()=>{
+            // READ WHATEVER ITS LENGTH (2026-12-27): the text is already in the box, and 33 MB parses in about 0.1 s in
+            // Chromium. Drawing the box is what costs, and JSON_EDITOR_ELEMENT_LIMIT decides whether it is offered.
             try{const text=r.querySelector<HTMLTextAreaElement>('#network-json')!.value;
-              if(text.length>2000000)throw new Error('Network JSON exceeds 2 MB.');
               await keep(JSON.parse(text) as Network,d,'edited here');}
             catch(error){actFailure=errorMessage(error);}
             again();

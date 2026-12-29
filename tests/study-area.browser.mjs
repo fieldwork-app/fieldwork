@@ -23,12 +23,12 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   try{await expect(page.locator('#area-map .leaflet-tile-loaded').first()).toBeVisible({timeout:20000});onlineTiles=true;}catch{}
   console.log('Online OpenStreetMap tiles loaded:',onlineTiles);
   await page.locator('#draw-bbox').click();await points([[.3,.3],[.65,.7]]);
-  await expect(page.locator('#area-apply')).toBeEnabled();await expect(page.locator('#area-n3')).toContainText('a geo:Feature');
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();await expect(page.locator('#area-n3')).toContainText('a geo:Feature');
   // THE DIALOG READS THE STEP'S NAME AND NO LONGER ASKS FOR IT (2026-12-21): a study area is named by the standard
   // Apply label form, below, and the map draws whatever the step is called -- here still its default.
   await expect(page.locator('.area-map-label')).toHaveText('My study area');
   await page.screenshot({path:'test-results/study-area-editor.png',fullPage:true});
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   const box=(await saved()).nodes[0].params.geometry;assert.equal(box.coordinates[0].length,5);
   const areaId=(await saved()).nodes[0].id,label='Old Naledi <pilot> & study';
   await page.locator('#study-area-label').fill(label);
@@ -50,14 +50,14 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   assert.equal(receipt.outputs[0].ready,true);assert.equal(receipt.receipts.length,1);
   // THE SHAPE BY REFERENCE (2026-11-20): its GeoJSON's format and SHA-256, not the coordinates written out.
   assert.ok(receipt.receipts[0].input.includes('"application/geo+json"'));assert.match(receipt.receipts[0].input,/<urn:fieldwork:sha256> "[0-9a-f]{64}"/);
-  await open();await page.locator('#area-clear').click();await expect(page.locator('#area-apply')).toBeDisabled();await page.locator('#area-cancel').click();
+  await open();await page.locator('#area-clear').click();await expect(page.locator('#area-dialog #config-apply')).toBeDisabled();await page.locator('#area-dialog #config-cancel').click();await page.locator('#config-discard').click();
   assert.deepEqual((await saved()).nodes[0].params.geometry,box);
   await open();await page.locator('#draw-polygon').click();await points([[.2,.2],[.7,.7],[.2,.7],[.7,.2]]);await page.locator('#area-finish').click();
-  await expect(page.locator('#area-apply')).toBeDisabled();await expect(page.locator('#area-feedback')).toContainText('cross');
+  await expect(page.locator('#area-dialog #config-apply')).toBeDisabled();await expect(page.locator('#area-feedback')).toContainText('cross');
   await page.locator('#draw-polygon').click();await points([[.25,.25],[.7,.3],[.6,.7],[.3,.65]]);await page.locator('#area-undo-point').click();await points([[.3,.6]]);await page.locator('#area-finish').click();
-  await expect(page.locator('#area-apply')).toBeEnabled();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
   const handle=await page.locator('.area-vertex').first().boundingBox();await page.mouse.move(handle.x+6,handle.y+6);await page.mouse.down();await page.mouse.move(handle.x+20,handle.y+16,{steps:5});await page.mouse.up();
-  await expect(page.locator('#area-apply')).toBeEnabled();await page.locator('#area-apply').click();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();await page.locator('#area-dialog #config-apply').click();
   const polygon=(await saved()).nodes[0].params.geometry;assert.notDeepEqual(polygon,box);assert.equal((await saved()).nodes[0].params.selectionMode,'polygon');
   await page.locator('#undo-button').click();assert.deepEqual((await saved()).nodes[0].params.geometry,box);
   await page.locator('#redo-button').click();assert.deepEqual((await saved()).nodes[0].params.geometry,polygon);
@@ -72,13 +72,13 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   await expect(page.locator('.area-map-label')).toHaveText(label);
   // navigator.onLine is advisory and can remain true after a cached navigation.
   assert.equal(await page.locator('#area-online').isChecked(),await page.evaluate(()=>navigator.onLine));
-  await page.locator('#area-online').uncheck();await expect(page.locator('#area-tile-status')).toContainText('Basemap off');await expect(page.locator('#area-apply')).toBeEnabled();
+  await page.locator('#area-online').uncheck();await expect(page.locator('#area-tile-status')).toContainText('Basemap off');await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
   await page.setViewportSize({width:390,height:844});
   await page.locator('#area-fit').click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.equal(await page.locator('#area-dialog').evaluate(e=>e.scrollWidth>e.clientWidth),false);
   await page.screenshot({path:'test-results/study-area-mobile.png',fullPage:true});
-  await page.locator('#area-cancel').click();await page.setViewportSize({width:1600,height:1100});await page.locator('[data-view="rules"]').click();
+  await page.locator('#area-dialog #config-cancel').click();await page.setViewportSize({width:1600,height:1100});await page.locator('[data-view="rules"]').click();
   await page.screenshot({path:'test-results/study-area-evidence.png',fullPage:true});
   assert.deepEqual(errors,[]);
   console.log('PASS: blank canvas, bbox and polygon drawing, invalid shape rejection, vertex correction, draft versus EYE inference, cancellation, undo/redo, export/import, offline geometry and inference, mobile layout.');

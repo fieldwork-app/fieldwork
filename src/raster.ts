@@ -47,7 +47,8 @@ export {MAX_RASTER_CELLS,MAX_DECODE_BYTES,rasterFileByteLimit} from './raster-li
 export {chooseOverview,overviewSuitsMeasure,overviewCellSize,levelMetadata,levelFactor,cellSaid,OVERVIEW_NONE,type OverviewChoice,type OverviewLevel} from './raster-overviews.js';
 import {levelMetadata,levelFactor,OVERVIEW_NONE,type OverviewLevel} from './raster-overviews.js';
 import {MAX_RASTER_CELLS,MAX_DECODE_BYTES} from './raster-limits.js';
-export interface RasterMetadata {width:number;height:number;bands:number;bounds:Bounds;origin:[number,number];resolution:[number,number];crs:'EPSG:4326';rasterType:'PixelIsArea';
+import {boundaryInGrid,geoKeysFor,gridProjection,utmOfCRS,type RasterCRS} from './raster-crs.js';
+export interface RasterMetadata {width:number;height:number;bands:number;bounds:Bounds;origin:[number,number];resolution:[number,number];crs:RasterCRS;rasterType:'PixelIsArea';
   /** The source's registration where its values sit at grid nodes, as a geoid grid's do. `origin` and `bounds` are
    *  then the cell corners around those nodes, half a cell out, and the window kept is written as area cells. */
   sourceRegistration?:'PixelIsPoint';
@@ -108,8 +109,12 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   check(h.samplesPerPixel===1,'Choose a single-band GeoTIFF. Multi-band selection is not implemented yet.');
   // WEB MERCATOR IS READ ONTO LATITUDE AND LONGITUDE (0.20.0, 2026-12-15): CHMv2 is published in it. Any other is refused.
   const mercator=keys.GTModelTypeGeoKey===1&&keys.ProjectedCSTypeGeoKey===3857;
-  check(mercator||keys.GeographicTypeGeoKey===4326&&keys.GTModelTypeGeoKey===2,
-    'Raster input reads a GeoTIFF in WGS84 (EPSG:4326) or Web Mercator (EPSG:3857). This one is in another coordinate system: reproject it to EPSG:4326 first.');
+  // WGS84 UTM IS READ IN ITS OWN GRID (gis-2, 2026-12-25): Sentinel-2, Landsat, drone and flood rasters, never resampled.
+  // What meets the raster is brought into its grid (src/raster-crs.ts).
+  const utmCRS:RasterCRS|undefined=keys.GTModelTypeGeoKey===1&&utmOfCRS(`EPSG:${Number(keys.ProjectedCSTypeGeoKey)}`)
+    ?`EPSG:${Number(keys.ProjectedCSTypeGeoKey)}`:undefined;
+  check(mercator||utmCRS||keys.GeographicTypeGeoKey===4326&&keys.GTModelTypeGeoKey===2,
+    'Raster input reads a GeoTIFF in WGS84 (EPSG:4326), WGS84 UTM (EPSG:32601 to 32660 and 32701 to 32760) or Web Mercator (EPSG:3857). This one is in another coordinate system: reproject it to one of these first.');
   check(keys.GTRasterTypeGeoKey===1||keys.GTRasterTypeGeoKey===2,
     'This GeoTIFF does not say whether its tie point is a cell centre or a cell corner, so its cells cannot be placed on the ground.');
   // WHAT THE FILE DOES NOT SAY IS SAID FIRST (PR #60 review, 2026-12-16): a Mercator GeoTIFF with no
@@ -155,9 +160,12 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   // more at the edges, as GHS-POP R2023A's does: 432,002 columns of 3 arc-seconds, from 180.0004° W to 180.0012° E
   // (2026-11-13: refused, reading Rwanda's window from JRC's copy). Two cells beyond the edge are allowed; more is refused.
   const slack=Math.max(resolution[0],-resolution[1])*2+1e-9;
-  check(origin.slice(0,2).every(Number.isFinite)&&resolution[0]>0&&resolution[1]<0&&bounds.every(Number.isFinite)&&bounds[0]>=-180-slack&&bounds[2]<=180+slack&&bounds[1]>=-90-slack&&bounds[3]<=90+slack,'Unsupported raster coordinates or resolution.');
+  // A UTM GRID IN METRES: its eastings and northings where a zone's can be, with room for a tile that runs into the next.
+  const placed=utmCRS?bounds[0]>=-1e6&&bounds[2]<=2e6&&bounds[1]>=-1e6&&bounds[3]<=11e6
+    :bounds[0]>=-180-slack&&bounds[2]<=180+slack&&bounds[1]>=-90-slack&&bounds[3]<=90+slack;
+  check(origin.slice(0,2).every(Number.isFinite)&&resolution[0]>0&&resolution[1]<0&&bounds.every(Number.isFinite)&&placed,'Unsupported raster coordinates or resolution.');
   check([1,2,3].includes(h.sampleFormat)&&[8,16,32,64].includes(h.bitsPerSample)&&(h.bitsPerSample!==64||h.sampleFormat===3),'Unsupported raster sample type.');
-  const result:RasterMetadata={width,height,bands:1,bounds:bounds as Bounds,origin:[origin[0]!,origin[1]!],resolution:[resolution[0],resolution[1]],crs:'EPSG:4326',rasterType:'PixelIsArea',...(point?{sourceRegistration:'PixelIsPoint' as const}:{}),...(read?{sourceProjection:read.source}:{}),noData:nodata===null?null:Number.isFinite(nodata)?nodata:'NaN',bits:h.bitsPerSample,sampleFormat:h.sampleFormat,compression:h.compression,blockWidth:h.blockWidth,blockHeight:h.blockHeight,bytesPerPixel:h.bytesPerPixel,geoKeys:JSON.parse(JSON.stringify(keys)),gdal:h.gdalMetadata(),band:h.gdalMetadata(0),description:h.description};
+  const result:RasterMetadata={width,height,bands:1,bounds:bounds as Bounds,origin:[origin[0]!,origin[1]!],resolution:[resolution[0],resolution[1]],crs:utmCRS??'EPSG:4326',rasterType:'PixelIsArea',...(point?{sourceRegistration:'PixelIsPoint' as const}:{}),...(read?{sourceProjection:read.source}:{}),noData:nodata===null?null:Number.isFinite(nodata)?nodata:'NaN',bits:h.bitsPerSample,sampleFormat:h.sampleFormat,compression:h.compression,blockWidth:h.blockWidth,blockHeight:h.blockHeight,bytesPerPixel:h.bytesPerPixel,geoKeys:JSON.parse(JSON.stringify(keys)),gdal:h.gdalMetadata(),band:h.gdalMetadata(0),description:h.description};
   check(JSON.stringify(result).length<=65536,'Raster metadata exceeds the 64 KB prototype limit.');return result;
 }
 /** A WINDOW'S EDGES IN WHOLE CELLS, past the drift of floating point (Gemini's review of PR #45, 2026-12-13): (120.3 −
@@ -167,7 +175,7 @@ const CELL_DRIFT=1e-9;
 export const cellFloor=(cells:number)=>Math.floor(cells+CELL_DRIFT),cellCeil=(cells:number)=>Math.ceil(cells-CELL_DRIFT);
 export function rasterWindow(metadata:RasterMetadata,boundary:Boundary,paddingPixels=0,limits=true):[number,number,number,number]{
   check(Number.isFinite(paddingPixels)&&paddingPixels>=0&&paddingPixels<=1.000000002,'Raster padding must be between 0 and 1 pixel.');
-  const b=geometryBounds(boundary),px=paddingPixels*metadata.resolution[0],py=paddingPixels*-metadata.resolution[1];
+  const b=geometryBounds(boundaryInGrid(boundary,metadata)),px=paddingPixels*metadata.resolution[0],py=paddingPixels*-metadata.resolution[1];
   const [west,south,east,north]=[b[0]-px,b[1]-py,b[2]+px,b[3]+py],[left,bottom,right,top]=metadata.bounds,tolerance=1e-9;
   // A STUDY AREA REACHING PAST THE RASTER IS SAID, NOT REFUSED (the practitioner, 2026-11-12: Botswana's provinces from
   // geoBoundaries against WorldPop's file for Botswana, two outlines of one country that differ at the border). The
@@ -274,6 +282,16 @@ export async function reduceWindow(blob:RasterSource,metadata:RasterMetadata,win
 }
 /** HOW FAR A STUDY AREA REACHES PAST THE RASTER, per edge, in degrees and roughly in kilometres; empty where it does not. */
 export function rasterOverhang(metadata:RasterMetadata,boundary:Boundary):{edge:'west'|'east'|'south'|'north';degrees:number;km:number}[]{
+  // IN A UTM GRID the edges are eastings and northings, so how far is read in metres as it stands.
+  if(gridProjection(metadata).units==='metre'){
+    const [west,south,east,north]=geometryBounds(boundaryInGrid(boundary,metadata)),[left,bottom,right,top]=metadata.bounds,cm=0.01;
+    const out:{edge:'west'|'east'|'south'|'north';degrees:number;km:number}[]=[];
+    if(west<left-cm)out.push({edge:'west',degrees:NaN,km:(left-west)/1000});
+    if(east>right+cm)out.push({edge:'east',degrees:NaN,km:(east-right)/1000});
+    if(south<bottom-cm)out.push({edge:'south',degrees:NaN,km:(bottom-south)/1000});
+    if(north>top+cm)out.push({edge:'north',degrees:NaN,km:(north-top)/1000});
+    return out;
+  }
   const [west,south,east,north]=geometryBounds(boundary),[left,bottom,right,top]=metadata.bounds,tolerance=1e-9;
   // ON WGS84 (earth-2, docs/audits/earth-measure-standards.md, 2026-12-04): this was 111.32 km a degree, a sphere's.
   const middle=(south+north)/2,kmEast=metresEast(middle)/1000,kmNorth=metresNorth(middle)/1000;
@@ -364,21 +382,21 @@ export function encodeRaster(grid:Pick<RasterGrid,'metadata'|'values'> & Partial
   else for(let i=0;i<cells.length;i++){const v=(grid.values as ArrayLike<number|null>)[i];cells[i]=v===null||v===undefined?NaN:v;}
   const description=!grid.asset?DERIVED_DESCRIPTION
     :JSON.stringify({schema:'fieldwork/raster-provenance/1',embeddedBy:'Fieldwork',sourceMetadataOrigin:'Workflow-author entry, separate from original TIFF tags',originalRasterMetadata:grid.asset.source.metadata,source:grid.asset.provenance||{},originalFile:grid.asset.source.filename,retainedInputSHA256:grid.asset.sha256,operation:grid.mask?grid.mask.method+' polygon clip':'native window',boundary:grid.boundary,mask:grid.mask});
-  return writeGeoTiff(cells,m.width,m.height,m.origin,m.resolution,description);
+  return writeGeoTiff(cells,m.width,m.height,m.origin,m.resolution,description,m.crs);
 }
 
 /** A SINGLE-BAND FLOAT GEOTIFF, WRITTEN DIRECTLY: classic little-endian TIFF, uncompressed strips of about 1 MiB, WGS84
- *  (EPSG:4326) and PixelIsArea, NoData NaN, the description in place. GeoTIFF.js's writer did the same through per-value
+ *  (EPSG:4326, or the window's own WGS84 UTM zone) and PixelIsArea, NoData NaN, the description in place. GeoTIFF.js's writer did the same through per-value
  *  arrays and took 2.7 s for 16.8 million cells and 32 s for Botswana's 123 million, all of it blocking the page
  *  (measured 2026-11-12); this copies the cells once. Read back by the same reader as every other raster. */
 const DERIVED_DESCRIPTION='Fieldwork derived raster; source metadata and provenance are retained in the project.';
 /** WHERE THE CELLS WILL LIE IN THE FILE, worked out before they are read (2026-11-17): a window read straight into this
  *  place is already saved, so the cells and the file are one copy, not two. DR Congo at 100 m is 2.07 GB a copy. */
-function tiffPlan(width:number,height:number,bytesPerCell:number,origin:readonly [number,number],resolution:readonly [number,number],description:string){
+function tiffPlan(width:number,height:number,bytesPerCell:number,origin:readonly [number,number],resolution:readonly [number,number],description:string,crs:string='EPSG:4326'){
   const ascii=description.replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))+'\0';
   check(ascii.length<=60000,'Raster export metadata exceeds 60 KB. Shorten the source notes or export the project package.');
   const rowBytes=width*bytesPerCell,rowsPerStrip=Math.max(1,Math.min(height,Math.floor((1<<20)/rowBytes))),strips=Math.ceil(height/rowsPerStrip);
-  const geoKeys=[1,1,0,3, 1024,0,1,2, 1025,0,1,1, 2048,0,1,4326],nodata='nan\0';
+  const geoKeys=geoKeysFor(crs),nodata='nan\0';
   // [tag, type, count, inline value or the bytes to place after the directory]. Types: 2 ASCII, 3 SHORT, 4 LONG, 12 DOUBLE.
   type Entry=[number,number,number,number|Uint8Array];
   const doubles=(values:number[])=>new Uint8Array(new Float64Array(values).buffer),shorts=(values:number[])=>new Uint8Array(new Uint16Array(values).buffer);
@@ -400,14 +418,14 @@ function tiffPlan(width:number,height:number,bytesPerCell:number,origin:readonly
 /** Cells for a window of `metadata` that Raster input will save: they lie where the saved file keeps them. */
 export function savedWindowCells(metadata:RasterMetadata,window:[number,number,number,number]):RasterValues{
   const width=window[2]-window[0],height=window[3]-window[1],wide=!(metadata.bytesPerPixel>0&&metadata.bytesPerPixel<=4),bytesPerCell=wide?8:4;
-  const {cellsAt,total}=tiffPlan(width,height,bytesPerCell,[0,0],[1,-1],DERIVED_DESCRIPTION),buffer=new ArrayBuffer(total);
+  const {cellsAt,total}=tiffPlan(width,height,bytesPerCell,[0,0],[1,-1],DERIVED_DESCRIPTION,metadata.crs),buffer=new ArrayBuffer(total);
   return wide?new Float64Array(buffer,cellsAt,width*height):new Float32Array(buffer,cellsAt,width*height);
 }
-export function writeGeoTiff(cells:Float32Array|Float64Array,width:number,height:number,origin:readonly [number,number],resolution:readonly [number,number],description:string):Uint8Array<ArrayBuffer>{
+export function writeGeoTiff(cells:Float32Array|Float64Array,width:number,height:number,origin:readonly [number,number],resolution:readonly [number,number],description:string,crs:string='EPSG:4326'):Uint8Array<ArrayBuffer>{
   check(new Uint8Array(new Uint16Array([1]).buffer)[0]===1,'Raster encoding expects a little-endian platform.');
   check(cells.length===width*height,'Invalid retained raster dimensions.');
   const longs=(values:number[])=>new Uint8Array(new Uint32Array(values).buffer);
-  const {entries,placed,offsetsAt,cellsAt,total,strips,rowsPerStrip,rowBytes,directory}=tiffPlan(width,height,cells.BYTES_PER_ELEMENT,origin,resolution,description);
+  const {entries,placed,offsetsAt,cellsAt,total,strips,rowsPerStrip,rowBytes,directory}=tiffPlan(width,height,cells.BYTES_PER_ELEMENT,origin,resolution,description,crs);
   // IN PLACE when the cells were read into the file's own buffer: only the header is written, into the bytes before them.
   const inPlace=cells.buffer instanceof ArrayBuffer&&cells.byteOffset===cellsAt&&cells.buffer.byteLength===total;
   if(inPlace)new Uint8Array(cells.buffer,0,cellsAt).fill(0);
@@ -429,7 +447,7 @@ export function clipRaster(grid:RasterGrid,boundary:Boundary,options:RasterClipO
   validateClipOptions(options);const method=options.method||'cell-center',marginPixels=options.marginPixels||0;
   const [x0,y0,x1,y1]=rasterWindow(grid.metadata,boundary,marginPixels),source=grid.metadata,width=x1-x0,height=y1-y0,origin:[number,number]=[source.origin[0]+x0*source.resolution[0],source.origin[1]+y0*source.resolution[1]];
   const m:RasterMetadata={...source,width,height,origin,bounds:[origin[0],origin[1]+height*source.resolution[1],origin[0]+width*source.resolution[0],origin[1]]};let inside=0,valid=0,outside=0;
-  const included=rasterCellPredicate(boundary,source.origin,source.resolution,{method,marginPixels});
+  const included=rasterCellPredicate(boundaryInGrid(boundary,source),source.origin,source.resolution,{method,marginPixels});
   const values=grid.values instanceof Float64Array?new Float64Array(width*height):new Float32Array(width*height);
   for(let i=0;i<values.length;i++){const column=i%width,row=Math.floor(i/width),value=grid.values[(row+y0)*source.width+column+x0]!;
     if(!included(column+x0,row+y0)){outside++;values[i]=NaN;continue;}inside++;

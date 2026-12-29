@@ -13,7 +13,8 @@ import {completenessSentence} from './reporting-completeness.js';
 export const DATE_KINDS=['onset','report','death','specimen-collection','other'] as const;
 export type DateKind=typeof DATE_KINDS[number];
 /** `week` begins on a Monday (ISO 8601). `week-sunday` begins on a Sunday: the epidemiological week of Brazil's
- *  notification system and of the United States, as Brazil's `data_iniSE` records it (experiment 187). */
+ *  notification system and of the United States, as Brazil's `data_iniSE` records it (experiment 187).
+ *  `week-saturday` begins on a Saturday and ends on a Friday, as DHIS2's WeeklySaturday period type does (fepi-1, 0.237). */
 /** `weekday` is the day of the week, Monday to Sunday as ISO 8601 numbers them (the practitioner, 2026-11-12, asking
  *  whether Hagelloch's onsets fall on some days more than others): a cycle, not a time axis, so all seven are kept. */
 /** `month-of-year` likewise: January to December, all twelve kept, for a season across years of data (the practitioner,
@@ -22,11 +23,10 @@ export type DateKind=typeof DATE_KINDS[number];
  *  of quarters against an axis that showed none). A time axis like `month`, not a cycle: 2014-Q4 and 2015-Q4 are apart. */
 /** `days`: periods of several days, how many stated (the practitioner, 2026-12-15: "can we add a 3-day Epi curve?"), the
  *  first beginning on the earliest dated record, so no period is cut short at the start of the outbreak. */
-export const PERIODS=['hour','day','days','week','week-sunday','month','quarter','weekday','month-of-year'] as const;
+export const PERIODS=['hour','day','days','week','week-sunday','week-saturday','month','quarter','weekday','month-of-year'] as const;
 export type Period=typeof PERIODS[number];
 /** Each period in words, for the axis, the caption and the method. */
-const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',days:'periods of several days',week:'weeks','week-sunday':'weeks starting Sunday',month:'months',quarter:'quarters'};
-export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',days:'period of several days',week:'week','week-sunday':'week starting Sunday',month:'month',quarter:'quarter',weekday:'day of the week','month-of-year':'month of the year'};
+export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',days:'period of several days',week:'week','week-sunday':'week starting Sunday','week-saturday':'week starting Saturday',month:'month',quarter:'quarter',weekday:'day of the week','month-of-year':'month of the year'};
 export const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'] as const;
 /** The cycles: a period that repeats, counted by its place in the cycle and not along time. */
@@ -37,6 +37,13 @@ const CYCLES:Partial<Record<Period,readonly string[]>>={weekday:WEEKDAYS,'month-
 export const isCyclicPeriod=(period:Period):boolean=>!!CYCLES[period];
 /** How many days a period of several days holds, where none is stated: three, the curve the practitioner asked for. */
 export const SEVERAL_DAYS=3;
+/** THE LONGEST SERIES A TAB HOLDS, measured 2026-12-27 in Chromium (scripts/probes/case-series-pushed.browser.mjs): by the
+ *  hour, 150,000 periods ran in 5.2 s and drew in 18 s with 1.1 GB of heap; 200,000 crashed the tab once, 450,000 left the
+ *  page unanswering after the run, and a century by the hour (876,577) hung and failed at the browser's longest string.
+ *  Before, 5,000 periods, chosen, which refused 14 years by the day and one year by the hour. */
+export const MAX_SERIES_PERIODS=150_000;
+const tooLong=(from:string,to:string,word:string)=>`${from} to ${to} is more than ${MAX_SERIES_PERIODS.toLocaleString('en')} ${word}s, `
+  +'the most a browser tab was measured to hold and draw. Check the earliest and latest dates: one may be mistyped. Or choose a longer period.';
 /** A series' period in words, its days counted: "3-day period", "week", "day of the week". */
 export const periodWord=(p:{period:Period;days?:number|null}):string=>p.period==='days'?`${p.days??SEVERAL_DAYS}-day period`:PERIOD_WORDS[p.period];
 /** How many days, as stated: a whole number of at least one, or the step says so. */
@@ -97,7 +104,7 @@ const utc=(d:{year:number;month:number;day:number})=>Date.UTC(d.year,d.month-1,d
 
 /** Where periods of several days begin and how long they are. */
 interface DaysFrom {from:number; days:number}
-function periodKey(parts:{year:number;month:number;day:number;hour?:number},period:Period,several?:DaysFrom):string{
+export function periodKey(parts:{year:number;month:number;day:number;hour?:number},period:Period,several?:DaysFrom):string{
   if(period==='days'){const {from,days}=several!,step=days*86_400_000;
     return new Date(from+Math.floor((utc(parts)-from)/step)*step).toISOString().slice(0,10);}
   if(period==='hour')return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour!)}`;
@@ -109,10 +116,25 @@ function periodKey(parts:{year:number;month:number;day:number;hour?:number},peri
   // 1 for Monday to 7 for Sunday, so the key's order is the week's.
   if(period==='weekday')return String((new Date(utc(parts)).getUTCDay()+6)%7+1);
   if(period==='month-of-year')return String(parts.month);
-  // A week keyed by its first day, so order is the key's order: the Monday before (ISO 8601), or the Sunday before.
+  // A week keyed by its first day, so order is the key's order: the Monday before (ISO 8601), the Sunday before, or the
+  // Saturday before.
   const date=new Date(utc(parts));
-  date.setUTCDate(date.getUTCDate()-(period==='week-sunday'?date.getUTCDay():(date.getUTCDay()+6)%7));
+  date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+7-WEEK_START[period as WeekPeriod])%7);
   return date.toISOString().slice(0,10);
+}
+type WeekPeriod='week'|'week-sunday'|'week-saturday';
+const isWeek=(period:Period):period is WeekPeriod=>period==='week'||period==='week-sunday'||period==='week-saturday';
+/** Each week's first day, as Date.getUTCDay counts them: Sunday 0. */
+const WEEK_START:Record<WeekPeriod,number>={week:1,'week-sunday':0,'week-saturday':6};
+/** DHIS2'S PERIOD ID FOR A WEEK (fepi-1, 0.237): 2024W12, 2024SunW12, 2024SatW12. Week 1 of a year is the first week
+ *  holding four or more of that year's days, so a week belongs to the year of its fourth day and is numbered from
+ *  there. DHIS2 applies the one rule to all three (WeeklyAbstractPeriodType, WeekFields.of(firstDay, 4)); it is ISO
+ *  8601's for Monday weeks and the MMWR's for Sunday weeks. */
+const WEEK_ID:Record<WeekPeriod,string>={week:'W','week-sunday':'SunW','week-saturday':'SatW'};
+export function weekId(key:string,period:WeekPeriod):string{
+  const fourth=new Date(key+'T00:00:00Z');fourth.setUTCDate(fourth.getUTCDate()+3);
+  const year=fourth.getUTCFullYear(),dayOfYear=(fourth.getTime()-Date.UTC(year,0,1))/86_400_000;
+  return `${year}${WEEK_ID[period]}${Math.floor(dayOfYear/7)+1}`;
 }
 const nextKey=(key:string,period:Period,days=1):string=>{
   if(period==='hour'){const date=new Date(key+':00:00Z');date.setUTCHours(date.getUTCHours()+1);return date.toISOString().slice(0,13);}
@@ -124,7 +146,7 @@ const nextKey=(key:string,period:Period,days=1):string=>{
 };
 const label=(key:string,period:Period,days=1)=>period==='hour'?`${key.slice(0,10)} ${key.slice(11)}:00`
   :period==='days'?`${days} day${days===1?'':'s'} beginning ${key}`
-  :period==='week'||period==='week-sunday'?`Week beginning ${key}`
+  :isWeek(period)?`Week beginning ${key}`
   :CYCLES[period]?CYCLES[period]![Number(key)-1]!:key;
 
 export interface SeriesOptions {dateField:string; dateKind:DateKind; period:Period; /** With `days`: how many. */ days?:number|null; weightField?:string|null; splitBy?:string|null;
@@ -255,13 +277,12 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
       last=periodKey(endParts,period,several);
     }
     const group=splitBy?String(properties[splitBy]??'').trim():'',held=splitBy?byGroup.get(group)??new Map<string,number>():null;
-    // One period for a date; every period from the date's to the end's for a span. A span past 5,000 periods is stopped
-    // at its record, before it is walked (Gemini's review of PR #38, 2026-12-08): the 5,000 below were reached only after
-    // a century by the hour had been counted.
+    // One period for a date; every period from the date's to the end's, up to the measured limit, stopped at its own record
+    // before a century is walked (Gemini's review of PR #38, 2026-12-08). The span is stated in the Methods line.
     let walked=0;
     for(let at=key;;at=nextKey(at,period,days)){
-      if(++walked>5000)throw new Error(`${String(properties.name??feature.id)}: ${dateField} ${String(properties[dateField])} to ${endField} `
-        +`${String(properties[endField!]??'').trim()||openText} is more than 5,000 ${days!==undefined?`${days}-day periods`:SPAN_PLURAL[period]??PERIOD_WORDS[period]}. Choose a longer period, or check the two dates: one may be a typing error.`);
+      if(++walked>MAX_SERIES_PERIODS)throw new Error(`${String(properties.name??feature.id)}: ${dateField} `
+        +tooLong(String(properties[dateField]),`${endField} ${String(properties[endField!]??'').trim()||openText}`,periodWord({period,days})));
       counts.set(at,(counts.get(at)??0)+weight);
       if(held)held.set(at,(held.get(at)??0)+weight);
       if(unitsIn&&unit){const here=unitsIn.get(at)??new Set<string>();here.add(unit);unitsIn.set(at,here);}
@@ -285,7 +306,7 @@ export function caseSeries(points:PointCollection,options:SeriesOptions):CaseSer
   // empty periods would compress the time axis and misstate the shape.
   for(let key=keys[0];key!==undefined&&key<=keys[keys.length-1];key=nextKey(key,period,days)){
     bins.push({key,label:label(key,period,days),count:counts.get(key)??0});
-    if(bins.length>5000)throw new Error(`This date range, ${keys[0]} to ${keys[keys.length-1]}, produces more than 5,000 periods. Choose a longer period, or check the earliest and latest dates: one may be a typing error.`);
+    if(bins.length>MAX_SERIES_PERIODS)throw new Error(`This date range, ${tooLong(keys[0]!,keys[keys.length-1]!,periodWord({period,days}))}`);
   }
   return {kind:'case-series',...splitBins(bins,splitBy,byGroup),total,period,...many,dateKind,dateField,weightField,
     datedRecords,undatedRecords:undated.length,undated:undated.slice(0,50),
@@ -328,12 +349,16 @@ export function latestPeriodReading(series:CaseSeries):{label:string;count:numbe
 
 /** The key column a case-series table carries. Named so an Inspector can offer it without a run. */
 export const SERIES_TABLE_KEYS=['period'] as const;
+/** The key columns for a period: a series by week also carries each week's number, as DHIS2 names it (fepi-1). */
+export const seriesTableKeys=(period:Period):string[]=>[...SERIES_TABLE_KEYS,...(isWeek(period)?['week']:[])];
 
 export function seriesTable(series:CaseSeries):SeriesTable&{sentence?:string}{
   // KEPT CLEAR OF THE KEYS (PR #59's review, 2026-12-15): records said to be "periods" are not counted under the period's own name.
-  const counted=clearOf(series.record?.many??'cases',[...SERIES_TABLE_KEYS,series.splitBy]);
-  return {kind:'data-table',keys:[...SERIES_TABLE_KEYS,...(series.splitBy?[series.splitBy]:[])],valueField:counted,
-    rows:series.bins.map(bin=>({key:{period:bin.key,...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
+  const keys=seriesTableKeys(series.period),period=series.period;
+  const counted=clearOf(series.record?.many??'cases',[...keys,series.splitBy]);
+  return {kind:'data-table',keys:[...keys,...(series.splitBy?[series.splitBy]:[])],valueField:counted,
+    rows:series.bins.map(bin=>({key:{period:bin.key,...(isWeek(period)?{week:weekId(bin.key,period)}:{}),
+      ...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
     rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),counts:[counted],series,
     // COMPLETENESS BESIDE THE COUNTS (fepi-4): the result screen shows a table's sentence beside it.
     ...(series.completeness?{sentence:completenessSentence(series.completeness,periodWord(series))}:{})};
@@ -399,10 +424,15 @@ export function seriesReceipt(node:{id:string},series:CaseSeries,runId:string,so
       +`fw:periodKey ${quote(p.key)}; fw:reportedUnitCount "${p.reported}"^^xsd:integer; fw:expectedUnitCount "${p.expected}"^^xsd:integer`
       +(p.completeness===null?'':`; fw:completenessPercent "${p.completeness}"^^xsd:decimal; fw:belowCompletenessTarget ${p.belowTarget}`)
       +(p.silent.length?`; fw:silentUnits ${quote(p.silent.join(', '))}`:'')+'.\n';
+  // THE SPAN, SAID (2026-12-27; the practitioner: "State the span, flag nothing"): a series is counted however long, so
+  // the Methods line states its first and last periods and how many, where a date typed a century early reads at once.
+  const periods=new Set(series.bins.map(b=>b.key)).size,word=periodWord(series);
+  const spanned=CYCLES[series.period]||!series.bins.length?''
+    :`, ${series.bins[0]!.label} to ${series.bins.at(-1)!.label}, ${periods.toLocaleString('en')} ${word}${periods===1?'':'s'}`;
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:series.endField?`Records per ${periodWord(series)}: ${spanWords(series)}`
+    method:series.endField?`Records per ${periodWord(series)}: ${spanWords(series)}${spanned}`
       +(series.undatedRecords?`: ${series.undatedRecords} of ${series.datedRecords+series.undatedRecords} without a usable date`:'')
-      :`Cases per ${periodWord(series)} by ${series.dateKind} date${series.weightField?`, weighted by ${series.weightField}`:series.caseId?`, each ${series.caseId} once (${series.rowsRead} rows read)`:', one case per record'}${series.splitBy?`, for each value of ${series.splitBy} (${(series.groups??[]).map(g=>g||'blank').join(', ')})`:''}. Zero-count periods are retained; records without an ISO 8601 date are excluded and counted, never redistributed`
+      :`Cases per ${periodWord(series)} by ${series.dateKind} date${series.weightField?`, weighted by ${series.weightField}`:series.caseId?`, each ${series.caseId} once (${series.rowsRead} rows read)`:', one case per record'}${series.splitBy?`, for each value of ${series.splitBy} (${(series.groups??[]).map(g=>g||'blank').join(', ')})`:''}${spanned}. Zero-count periods are retained; records without an ISO 8601 date are excluded and counted, never redistributed`
       // HOW MANY, AND WHAT THEY HELD (the table stress tests, 2026-11-22): "excluded and counted" gave no count.
       +(series.undatedRecords?`: ${series.undatedRecords} of ${series.datedRecords+series.undatedRecords} here, such as ${[...new Set(series.undated.map(u=>u.value))].slice(0,3).map(v=>`“${v||'empty'}”`).join(', ')}`:'')};
 }

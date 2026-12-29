@@ -14,6 +14,7 @@ const BUNDLE=fileURLToPath(new URL('../../example-2015-mers-korea/fieldwork-proj
 const LIST=fileURLToPath(new URL('../../example-2015-mers-korea/data/mers_korea_2015_linelist.csv',import.meta.url));
 const skip=existsSync(BUNDLE)&&existsSync(LIST)?false:'example-2015-mers-korea is not checked out beside this repository.';
 const ID='urn:fieldwork:example:mers-korea-2015';
+const PINNED=JSON.parse(readFileSync(fileURLToPath(new URL('../widgets/examples.json',import.meta.url)),'utf8')).examples.find(e=>e.id===ID).workflowCount;
 
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
 const idOf=async(page,type,nth=0)=>(await saved(page)).nodes.filter(n=>n.type===type)[nth].id;
@@ -91,7 +92,7 @@ test('MERS: each hospital\'s case fatality standardized indirectly by age class,
   await page.locator('#configure-step').click();await page.locator('#table-file').setInputFiles(LIST);await columnsOffered(page);
   await page.locator('#table-shape').selectOption('wide');
   await keepColumns(page,'table-keys',['id','loc_hosp','age_class','outcome']);
-  await expect(page.locator('#table-status')).toContainText('162 rows × 1 value column');await page.locator('#table-save').click();
+  await expect(page.locator('#table-status')).toContainText('162 rows × 1 value column');await page.locator('#table-dialog #config-apply').click();
   await label(page,list,'The line list: hospital, age class and outcome');
 
   // 2. EACH CASE COUNTED, AND COUNTED AS A DEATH OR NOT: cases is 1 for every case; died adds 1 where outcome is Dead.
@@ -200,7 +201,7 @@ test('MERS: each hospital\'s case fatality standardized indirectly by age class,
   await page.locator('[data-view="project"]').click();
   await page.locator('#storage-status').click();
   const block=page.locator('.project-view-block').filter({hasText:'MERS-CoV, South Korea, 2015'}).first();
-  await expect(block).toContainText('11 workflows');
+  await expect(block).toContainText(`${PINNED} workflows`);
   if(process.env.MERS_EXPORT){
     const download=page.waitForEvent('download');
     await block.locator('button[data-export-project]').click();

@@ -1,6 +1,6 @@
 # What a declared study design reaches, and which designs could be added
 
-_Created 2026-12-17 · Updated 2026-12-18_
+_Created 2026-12-17 · Updated 2026-12-27_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed or scheduled
 by this document. Every count in it was read from the code on 2026-12-17.
@@ -128,6 +128,10 @@ none should be built because it appears here.
 4. **A sampling design the analysis ignores (X6).** The question asks whether the
    analysis accounts for strata, PSU and weights. Nothing downstream weights anything,
    so answering "no" and answering "yes" produce identical numbers.
+   **Closed 2026-12-27** (Study design 0.15.0): since 0.237 a design declared in Describe
+   columns… changes what Two-by-two and Regression estimate, and X6 is read against the
+   steps it governs: Methods says how the design is accounted for, a step not under it is
+   a limitation where X6 says yes, and a no or not sure is not printed where a step is.
 5. **Retraction and preprint status unchecked (BIB6).** 261 already records that
    "not retracted" means only that OpenAlex did not mark it. The answer is stored; no
    step refuses to total a column of mixed citation counts.

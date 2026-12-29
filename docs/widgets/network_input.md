@@ -1,6 +1,6 @@
 # Street network
 
-_Created 2026-10-19 · Updated 2026-12-21_
+_Created 2026-10-19 · Updated 2026-12-27_
 
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
@@ -173,6 +173,11 @@ driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri
 the border.
 
 ## History
+
+### 2026-12-27 · An edited network of any size is used (0.19.2)
+
+**Changed:** **Use these edits** reads the network JSON whatever its length, where it stopped at 2 MB. The edit box is
+still offered only for a network of up to 20,000 junctions and streets.
 
 ### 2026-12-21 · Only a network that is fetched needs a connection (0.19.1)
 

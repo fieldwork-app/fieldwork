@@ -16,6 +16,9 @@ const mountInteractive=async page=>{
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=hagelloch');
+  // READY BEFORE RUN (verify 51883420503, WebKit, 2026-12-25): a click before the page was ready was not taken as a run,
+  // and the state stayed "Ready to run" for the whole 45 s.
+  await page.waitForSelector('html[data-ready]');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
   await page.locator('[data-view="workflow"]').click();

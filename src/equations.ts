@@ -408,6 +408,7 @@ const SYMBOL:Record<string,string>={'risk ratio':'RR','odds ratio':'OR','risk di
   'ratio of row proportions':'ratio','cross-product ratio':'cross\\ product',
   'odds ratio, Mantel-Haenszel':'OR_{MH}','risk ratio, Mantel-Haenszel':'RR_{MH}',
   'odds ratio, matched pairs':'OR_{pairs}','prevalence odds ratio, matched pairs':'POR_{pairs}','ratio of discordant pairs':'discordant\\ ratio',
+  'odds ratio, matched sets':'OR_{sets}','prevalence odds ratio, matched sets':'POR_{sets}',
   'prevalence odds ratio, Mantel-Haenszel':'POR_{MH}','prevalence ratio, Mantel-Haenszel':'PR_{MH}',
   'cross-product ratio, Mantel-Haenszel':'cross\\ product_{MH}','ratio of row proportions, Mantel-Haenszel':'ratio_{MH}',
   'odds ratio, conditional MLE':'OR_{\\mathrm{MLE}}','prevalence odds ratio, conditional MLE':'POR_{\\mathrm{MLE}}',
@@ -539,6 +540,17 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
 
   const used:string[]=[];
   for(const estimate of result.estimates){
+    // UNDER THE SURVEY'S DESIGN (data-2): no closed form in the cells, so the figure and its interval, and the design in
+    // one paragraph after the measures.
+    if(result.survey&&estimate.name.endsWith(', under the survey’s design')){
+      used.push('Taylor linearization');
+      const r=(v:number|null)=>v===null?'':round(v,estimate.name.startsWith('risk difference')?4:2);
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method}: `
+        +(estimate.unavailable?`not computed: ${estimate.unavailable}`
+          :`${r(estimate.value)}`+(estimate.lower!==null&&estimate.upper!==null?`, ${r(estimate.lower)} to ${r(estimate.upper)} (${estimate.level}%)`
+            :`. ${estimate.intervalUnavailable??'Its interval was not computed.'}`))+'.';
+      continue;
+    }
     used.push(estimate.method);
     const before=text.length;
     if(estimate.name==='risk ratio')
@@ -598,6 +610,17 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
               :`$$`+(estimate.lower!==null?` Lower bound ${round(estimate.lower,2)} (${estimate.level}%).`:'')
                 +(estimate.upper!==null?` Upper bound ${round(estimate.upper,2)} (${estimate.level}%).`:'')
                 +` ${estimate.intervalUnavailable??`Its ${estimate.level}% interval was not computed.`}`));
+    else if(estimate.name==='odds ratio, matched sets')
+      // OVER SETS OF ONE CASE AND SEVERAL CONTROLS (item 28): each set a stratum of its own.
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method}, over the sets of ${result.matched?.column??'the matched sets'}: `
+        +`in set $i$, of $n_i$ people, $a_i$ is 1 where the case was exposed, $b_i$ the controls exposed, $c_i = 1 - a_i$ and $d_i$ the `
+        +`controls not exposed:`
+        +`\n\n$$\\mathrm{OR_{sets}} = \\frac{\\sum_i a_i d_i / n_i}{\\sum_i b_i c_i / n_i}$$`
+        +(estimate.unavailable?`\n\nNot computed: ${estimate.unavailable}`
+          :`\n\n$$= ${round(estimate.value??0,2)}`
+            +(estimate.lower!==null&&estimate.upper!==null
+              ?`, \\quad ${round(estimate.lower,2)} \\text{ to } ${round(estimate.upper,2)} \\quad (${estimate.level}\\%)$$`
+              :`$$ ${estimate.intervalUnavailable??`Its ${estimate.level}% interval was not computed.`}`));
     else if(estimate.name in DIAGNOSTIC_FORMULA){
       // A TEST AGAINST ITS REFERENCE (2026-12-15): a proportion of one column or one row, and its interval.
       const f=DIAGNOSTIC_FORMULA[estimate.name as DiagnosticMeasure];
@@ -670,6 +693,8 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
   if(result.reading?.design===null)text+=`\n\nNo study design was connected, so these measures `
     +`are named by their arithmetic and not by what they measure.`;
   text+=impactLines(result);
+  if(result.survey)text+=`\n\n${result.survey.sentence}`;
+  else if(result.surveyNotEstimated)text+=`\n\n${result.surveyNotEstimated}`;
   if(result.strataLeftOut.length)
     text+=`\n\nThis table also holds `
       +`${result.strataLeftOut.map(v=>`"${v}"`).join(', ')} in ${exposureColumn}, which is in `

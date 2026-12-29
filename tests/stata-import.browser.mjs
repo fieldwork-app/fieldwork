@@ -24,7 +24,7 @@ test('a Stata file becomes a table: dates read as dates, and a missing value is 
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('numdeaths');
   for(const name of ['date','ozone'])await page.locator(`#table-keys input[value="${name}"]`).setChecked(name==='date');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   const stored=async()=>(await storedTable(page)).data;
   await expect.poll(async()=>(await stored()).rows.map(r=>[r.key.date,r.value])).toEqual([['2002-01-01',199],['2002-01-02',231]]);
   expect(errors).toEqual([]);

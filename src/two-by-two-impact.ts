@@ -155,21 +155,22 @@ export interface TwoByTwoTrend {
   unavailable:string|null;
 }
 
-/** The kernel holds this many levels; past it, the trend is said to be unavailable rather than cut short. */
-const KERNEL_ROWS=1024;
-
 /** THE LEVELS, IN THE ORDER OF THEIR SCORES, each read by the cell rule the four cells are: a missing row in a table of
  *  counts is not a zero. The reference is the lowest score. */
 export function trendOf(table:DataTable,request:TwoByTwoRequest,scores:readonly {value:string;score:number}[]):TwoByTwoTrend{
   const column=request.exposureColumn;
   for(const {value,score} of scores)if(!Number.isFinite(score))
     throw new Error(`The score for ${column} "${value}" is not a number. Each level in a trend needs one.`);
-  const levels=[...scores].sort((x,y)=>x.score-y.score).map(({value,score})=>({value,score,
-    cases:cellOf(table,request,value,request.caseValue),nonCases:cellOf(table,request,value,request.nonCaseValue),oddsRatio:null as number|null}));
+  // ONE PASS OVER THE TABLE, each row to its level (2026-12-27), as the strata are: a filter for each level's two cells
+  // read the table twice for every level, and 50,000 levels took 53 s in Chromium.
+  const byLevel=new Map<string,DataTable['rows']>();
+  for(const row of table.rows){const v=row.key[column];if(typeof v==='string')(byLevel.get(v)??byLevel.set(v,[]).get(v)!).push(row);}
+  const levels=[...scores].sort((x,y)=>x.score-y.score).map(({value,score})=>{const sub={...table,rows:byLevel.get(value)??[]};
+    return {value,score,cases:cellOf(sub,request,value,request.caseValue),nonCases:cellOf(sub,request,value,request.nonCaseValue),
+      oddsRatio:null as number|null};});
   const trend:TwoByTwoTrend={column,levels,chiSquare:null,p:null,unavailable:null};
   if(levels.length<2)return {...trend,unavailable:'A trend needs at least two scored levels.'};
   if(new Set(levels.map(l=>l.score)).size<2)return {...trend,unavailable:'Every level has the same score, so there is no gradient to test.'};
-  if(levels.length>KERNEL_ROWS)return {...trend,unavailable:`More than ${KERNEL_ROWS} levels, more than the trend test holds.`};
   kernel.trend_reset();
   levels.forEach((l,i)=>{if(!kernel.trend_set_row(i,l.score,l.cases,l.nonCases))throw new Error(`The level "${l.value}" could not be read into the trend.`);});
   for(const [i,l] of levels.entries()){const or=kernel.trend_odds_ratio(i,levels.length);l.oddsRatio=Number.isFinite(or)?or:null;}

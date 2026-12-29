@@ -183,3 +183,46 @@ export const firstSentence=(r:FirstRequest)=>{
     ?`Keeps the row with the ${r.order} ${r.by}${each}; rows tied for it are all kept.`
     :`Keeps the ${r.n} row${r.n===1?'':'s'} with the ${r.order} ${r.by}${each}; rows tied for the last place are all kept.`;
 };
+
+/** WHAT THE STEP DID, FOR THE READER OF A PRODUCT (0.237 item 33, the notes-audience read). The receipt's method line is
+ *  republished into Methods as written (`src/core.ts`), and it was written for the Inspector: "kept Y of Ill" printed
+ *  43 times across nine worked examples, with no subject, no verb and no full stop (notes-11 of
+ *  docs/audits/notes-audience-2026-12-17.md). This sentence names the step, counts the rows, quotes every value named
+ *  and glosses the column where somebody described it -- beside its name, never instead of it. Every value is listed:
+ *  a reader of Methods is owed all of them, and the Inspector's shorter sentence is `selectSentence`. */
+export interface SelectMethodParams {label?:string; keyColumn:string; values:string[]; leaveOut?:boolean; separator?:string;
+  range?:{from:string;to:string}; first?:FirstRequest}
+export function selectMethod(table:DataTable,p:SelectMethodParams,
+  r:{kept:number;dropped:number;absent:string[];noValue?:number}):string{
+  const many=table.record?.many??'rows',one=table.record?.one??'row',total=r.kept+r.dropped;
+  const count=(n:number)=>n.toLocaleString('en');
+  const said=table.columns?.[p.keyColumn],gloss=said?.label&&said.label!==p.keyColumn?said.label:said?.description;
+  const column=(name:string)=>name===p.keyColumn&&gloss?`${name} (${gloss})`:name;
+  const quoted=(values:string[])=>{const q=values.map(v=>`"${v}"`);
+    return q.length<2?q.join(''):`${q.slice(0,-1).join(', ')} or ${q.at(-1)}`;};
+  const which=(n:number)=>n===1?'the one':'those';
+  const were=(n:number)=>n===1?'was':'were';
+  const opening=(n:number,done:string)=>`In "${p.label||'Select rows by value'}", ${count(n)} of the ${count(total)} `
+    +`${total===1?one:many} ${were(n)} ${done}`;
+  if(p.first){
+    const f=p.first,within=(f.within??[]).filter(Boolean),each=within.length?` in each ${within.join(' and ')}`:'';
+    const lead=f.n===1?`the one with the ${f.order} ${f.by}${each}, rows tied for it all kept`
+      :`the ${count(f.n)} with the ${f.order} ${f.by}${each}, rows tied for the last place all kept`;
+    return `${opening(r.kept,'kept')}: ${lead}.`
+      +(r.noValue?` Of those left out, ${count(r.noValue)} had no ${f.by} to rank by.`:'');
+  }
+  if(p.range){
+    const from=p.range.from.trim(),to=p.range.to.trim(),dated=ISO_DATE.test(from||to);
+    const span=from&&to?`from ${from} to ${to}, both ends included`
+      :from?`${from} or ${dated?'later':'more'}`:`${to} or ${dated?'earlier':'less'}`;
+    return `${opening(r.kept,'kept')}: ${which(r.kept)} whose ${column(p.keyColumn)} is ${span}.`;
+  }
+  const values=p.values.map(v=>v.trim()).filter(Boolean),verb=p.separator?'lists':'is';
+  const list=p.separator?`, each cell read as a list separated by "${p.separator}"`:'';
+  const absent=r.absent.length?` ${quoted(r.absent)} ${r.absent.length===1?'was':'were'} named and no ${one} holds `
+    +`${r.absent.length===1?'it':'them'}.`:'';
+  if(p.leaveOut)
+    return `${opening(r.dropped,'left out')}: ${which(r.dropped)} whose ${column(p.keyColumn)} ${verb} ${quoted(values)}${list}.`
+      +` The other ${count(r.kept)} ${were(r.kept)} kept.${absent}`;
+  return `${opening(r.kept,'kept')}: ${which(r.kept)} whose ${column(p.keyColumn)} ${verb} ${quoted(values)}${list}.${absent}`;
+}

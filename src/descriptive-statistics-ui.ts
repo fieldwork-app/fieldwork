@@ -8,17 +8,20 @@ import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
 import type {DataTable} from './data-table.js';
 import {PREVIEW_ROWS} from './long-tables.js';
-import {declaredUpstream,scalesOf} from './column-metadata.js';
+import {declaredUpstream,scalesOf,designOf,DESIGN_ROLE_WORDS} from './column-metadata.js';
 import {describeTable,recordsOf} from './descriptive-statistics.js';
 
 type Params=WorkflowNode<'descriptive_statistics'>['params'];
 
-/** What the step will do, in one sentence. */
-export function describeSentence(p:Params):string{
-  const what=!p.columns?'every column':p.columns.length?p.columns.join(', '):'no column';
+/** What the step will do, in one sentence; with the survey's design where its sources declare one. */
+export function describeSentence(p:Params,design:{weight?:string;stratum?:string;cluster?:string}={}):string{
+  const designed=!!(design.weight||design.stratum||design.cluster);
+  const what=!p.columns?(designed?'every column but the design’s':'every column'):p.columns.length?p.columns.join(', '):'no column';
+  const parts=[design.weight&&`weight ${design.weight}`,design.stratum&&`stratum ${design.stratum}`,design.cluster&&`cluster ${design.cluster}`].filter(Boolean);
   return `Describes ${what}`+(p.by?`, by ${p.by}`:'')+(p.within?`, within ${p.within}`:'')
     +(p.by&&p.percentOf==='value'?', each value’s percent across the groups':'')
-    +(p.percentiles?.length?`, with the ${p.percentiles.join(', ')} percentiles`:'')+'.';
+    +(p.percentiles?.length?`, with the ${p.percentiles.join(', ')} percentiles`:'')
+    +(designed?`, and estimates each under the survey’s design (${parts.join(', ')})`:'')+'.';
 }
 
 /** The percentiles typed, as numbers: "90, 95" is [90, 95]. A word that is not a number is kept as NaN, so the preview
@@ -28,7 +31,10 @@ export const parsePercentiles=(typed:string):number[]=>typed.split(/[,;\s]+/).ma
 function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_statistics'>){
   const esc=kit.esc,table=kit.tableOn(node.id,'records');
   const columns=table?recordsOf(table).columns:Object.keys(kit.shape(node.id));
-  const w=kit.workflow(),scales=scalesOf(declaredUpstream(w.nodes,w.edges,node.id));
+  const w=kit.workflow(),declared=declaredUpstream(w.nodes,w.edges,node.id),scales=scalesOf(declared);
+  const design=designOf(declared),designColumns=new Set([design.weight,design.stratum,design.cluster].filter(Boolean) as string[]);
+  // UNSET, EVERY COLUMN BUT THE DESIGN'S: the same default describeTable takes.
+  const byDefault=(c:string,d:{by:string;within:string})=>c!==d.by&&c!==d.within&&!designColumns.has(c);
   // COLUMNS UNSET IS EVERY COLUMN; AN EMPTY LIST IS NONE TICKED, and blocks Apply (PR #59's review, 2026-12-15).
   type Draft={columns?:string[];by:string;within:string;percentOf:'group'|'value';percentiles:string};
   // THE TABLE PREVIEWED, so its page buttons turn its pages (PR #59's re-review, 2026-12-15: they did nothing).
@@ -40,11 +46,14 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
     draft:{...(node.params.columns?{columns:[...node.params.columns]}:{}),by:node.params.by??'',within:node.params.within??'',percentOf:node.params.percentOf??'group',
       percentiles:(node.params.percentiles??[]).join(', ')},
     sections:draft=>{
-      const ticked=(c:string)=>!draft.columns||draft.columns.includes(c);
+      const ticked=(c:string)=>draft.columns?draft.columns.includes(c):byDefault(c,draft);
       const settings=`<fieldset class="field"><legend class="field-label">The columns to describe</legend>`
         +columns.filter(c=>c!==draft.by&&c!==draft.within).map(c=>`<label class="check-row"><input type="checkbox" data-describe-column="${esc(c)}" ${ticked(c)?'checked':''}> ${esc(c)}`
-          +(scales[c]?.scale?` <small>${esc(scales[c]!.scale!)}</small>`:' <small>no scale declared</small>')+'</label>').join('')
+          +(scales[c]?.role?` <small>${esc(DESIGN_ROLE_WORDS[scales[c]!.role!].toLowerCase())}</small>`
+            :scales[c]?.scale?` <small>${esc(scales[c]!.scale!)}</small>`:' <small>no scale declared</small>')+'</label>').join('')
         +'<small>A column with no declared scale is read from its values. Say its scale in Describe columns… to be sure.</small></fieldset>'
+        +(designColumns.size?`<p class="field">Each column is also estimated under the survey’s design, as Describe columns… declares it: `
+          +esc([design.weight&&`${design.weight} the sampling weight`,design.stratum&&`${design.stratum} the stratum`,design.cluster&&`${design.cluster} the cluster`].filter(Boolean).join(', '))+'.</p>':'')
         +choose('describe-by','By: describe within each group of',draft.by,'Two columns compared: each described for each value of this one.')
         +choose('describe-within','Within: and within each stratum of',draft.within,'Three columns: the comparison repeated for each value of this one.')
         +(draft.by?`<fieldset class="field"><legend class="field-label">A category’s percent is of</legend>`
@@ -67,8 +76,9 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.describe-preview'),shown,esc,{pageSize:PREVIEW_ROWS});
       root.querySelectorAll<HTMLInputElement>('[data-describe-column]').forEach(box=>box.addEventListener('change',()=>{
         const all=[...root.querySelectorAll<HTMLInputElement>('[data-describe-column]')];
-        // EVERY COLUMN TICKED IS KEPT AS NONE NAMED, so a column the table gains later is described too.
-        if(all.every(b=>b.checked))delete draft.columns;else draft.columns=all.filter(b=>b.checked).map(b=>b.dataset.describeColumn!);redraw();}));
+        // THE DEFAULT TICKED IS KEPT AS NONE NAMED, so a column the table gains later is described too.
+        if(all.every(b=>b.checked===byDefault(b.dataset.describeColumn!,draft)))delete draft.columns;
+        else draft.columns=all.filter(b=>b.checked).map(b=>b.dataset.describeColumn!);redraw();}));
       root.querySelector<HTMLSelectElement>('#describe-by')?.addEventListener('change',e=>{draft.by=(e.target as HTMLSelectElement).value;
         if(draft.columns)draft.columns=draft.columns.filter(c=>c!==draft.by);redraw();});
       root.querySelector<HTMLSelectElement>('#describe-within')?.addEventListener('change',e=>{draft.within=(e.target as HTMLSelectElement).value;
@@ -91,7 +101,7 @@ export const describeInspector:OwnInspector<'descriptive_statistics'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params,why=k.unfinished(n.id),ran=k.receipt(n.id)?.method;
     return kit.section('Label',kit.name('describe-label',p.label||'Descriptive statistics'))
       +kit.section('Inputs',kit.inputs(n,{records:'Table whose columns to describe'}))
-      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(describeSentence(p))}</p>`+configure)
+      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(describeSentence(p,designOf(declaredUpstream(kit.workflow().nodes,kit.workflow().edges,n.id))))}</p>`+configure)
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
         +`${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p><div data-standard-result></div>`);},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>{

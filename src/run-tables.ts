@@ -6,10 +6,10 @@ import {dedupPointSettings} from './unread-settings.js';
 import {appendPort,appendSentence,appendTableCount,appendTables} from './append-rows.js';
 import {deduplicatePoints,deduplicateReceipt,type DeduplicateResult,deduplicateTableReceipt} from './deduplicate-points.js';
 import {deduplicateTable} from './deduplicate-table.js';
-import {groupTable,besideName} from './group-table.js';
+import {groupTable,groupMethod,besideName} from './group-table.js';
 import {keptSaid,machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {rangeSentence,selectRange,selectRows,selectFirst,firstSentence} from './select-rows.js';
+import {selectRange,selectRows,selectFirst,selectMethod} from './select-rows.js';
 import type {StepContext} from './core.js';
 import {TYPES,portSourceName} from './core.js';
 
@@ -181,40 +181,10 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
     // be the kind of stale sentence this project keeps finding.
     // WHAT A ROW IS, where the table says (2026-12-01): "25634 rows counted" over a table of works.
     // ONE ROW SAID AS ONE (Gemini on PR #59, carried to 0.232): "1 visits counted".
-    method:`${result.collapsedFrom} ${result.collapsedFrom===1?table.record?.one??'row':table.record?.many??'rows'} ${result.aggregate==='sum'?'totalled'
-      :result.aggregate==='minimum'?'reduced to their minimum'
-      :result.aggregate==='maximum'?'reduced to their maximum'
-      :result.aggregate==='mean'?'reduced to their mean'
-      :result.aggregate==='median'?'reduced to their median'
-      :'counted'} into ${result.groups} group${result.groups===1?'':'s'} within `
-
-      +`${node.params.by.join(' and ')}`+(result.eachColumn?`, each of its ${result.eachColumn} columns on its own`:'')
-      +(result.dropped.length?`, dropping ${result.dropped.join(' and ')}`
-        :`, each row its own group, ${node.params.total} as the value`)
-      // THE OVERRIDE IS IN THE RECEIPT'S OWN SENTENCE, not only in a field beside it. A
-      // reader checking how a total was reached meets the assumption here or not at all.
-      +(result.excluded
-        ?`; ${result.excluded.cells} empty cell`
-          +`${result.excluded.cells===1?'':'s'} excluded from `
-          +`${result.excluded.groups} group`
-          +`${result.excluded.groups===1?'':'s'}, as declared`
-        :result.gaps.length?`; ${result.gaps.length} group`
-        +`${result.gaps.length===1?'' :'s'} held an empty cell and total to nothing known`:'')
-      // VALUES IN ANOTHER UNIT (2026-12-08): not read, so their groups' totals are unknown, and never converted.
-      +(result.otherUnits?`; ${Object.values(result.otherUnits.values).reduce((x,y)=>x+y,0)} values of ${result.otherUnits.column} `
-        +`in another unit than ${result.otherUnits.unit} (${Object.entries(result.otherUnits.values).map(([u,n])=>`${n} ${u}`).join(', ')}) `
-        +'were not read and not converted':'')
-      // THE SHARES, AND OF WHAT (experiment 191), in the same sentence as the totals they are shares of.
-      +(result.shares?`; each group's share, ${result.shares.within.length?`of the total within ${result.shares.within.join(' and ')}`
-        :'of the whole table'}, as a percentage to one decimal place`
-        +(result.shares.unknownStrata?`, unknown in ${result.shares.unknownStrata} stratum${result.shares.unknownStrata===1?'':'s'} whose total is unknown`:'')
-        +(result.shares.zeroStrata?`, none in ${result.shares.zeroStrata} stratum${result.shares.zeroStrata===1?'':'s'} totalling zero`:''):'')
-      // WHAT THE KEYS HOLD THAT A TOTAL HIDES (the table stress tests, 2026-11-22): said, never merged or dropped.
-      +(result.blankKeys?`; ${result.blankKeys.rows} row${result.blankKeys.rows===1?'':'s'} with a blank ${node.params.by.join(' or ')}, totalled as a group of ${result.blankKeys.rows===1?'its':'their'} own`:'')
-      +(result.nearKeys?`; ${result.nearKeys.map(n=>n.map(x=>`“${x}”`).join(' and ')).join(', ')} differ only in capitals or spaces and were totalled apart`:'')
-      // EACH ROW KEPT (experiment 244): the groups' values put beside the rows they came from.
-      +(node.params.beside?`; every row kept, its group's value beside it in “${besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by,table.record?.many)}”`:'')
-      +(undescribed?`.${undescribed}`:''),
+    // FOR THE READER OF METHODS (0.237 item 33, notes-12): the step, its rows, what was done and into how many groups.
+    method:groupMethod(table,{label:node.params.label,by:node.params.by,total:node.params.total,aggregate:result.aggregate,
+      ...(node.params.beside?{beside:besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by,table.record?.many)}:{})},
+      result)+(undescribed?undescribed:''),
     groups:result.groups,collapsedFrom:result.collapsedFrom,
     dropped:result.dropped,gaps:result.gaps,
     ...(result.blankKeys?{blankKeys:result.blankKeys}:{}),...(result.nearKeys?{nearKeys:result.nearKeys}:{})} as unknown as Receipt);
@@ -276,7 +246,10 @@ export async function runDescriptiveStatistics(ctx:StepContext<'descriptive_stat
   const kinds=(k:string)=>result.described.filter(d=>d.kind===k).length;
   receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,records:result.records,
     numberColumns:kinds('numbers'),categoryColumns:kinds('categories'),noBy:result.noBy,noWithin:result.noWithin,quartileType:7,
-    described:result.described.map(d=>`${d.column}: ${d.kind}, ${d.read==='declared'?'as declared':'read from its values'}`)} as unknown as Receipt);
+    described:result.described.map(d=>`${d.column}: ${d.kind}, ${d.read==='declared'?'as declared':'read from its values'}`),
+    ...(result.design?{surveyDesign:{weight:result.design.weight??null,stratum:result.design.stratum??null,cluster:result.design.cluster??null,
+      variance:'Taylor linearization, clusters with replacement, no finite population correction',lonelyStratum:'centred on the overall mean',
+      proportionInterval:'Korn and Graubard',level:result.design.level,recordsLeftOut:result.design.leftOut,lonelyStrata:result.design.lonely}}:{})} as unknown as Receipt);
   return result.table as unknown as DisplayValue;
 }
 
@@ -307,8 +280,7 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
   if(first){
     const kept=selectFirst(table,first);
     receipts.push({nodeId:node.id,kind:'computation',
-      method:`${firstSentence(first)} ${kept.kept} kept, ${kept.dropped} left out`
-        +(kept.noValue?`, of which ${kept.noValue} had no ${first.by} to rank by`:''),
+      method:selectMethod(table,{...node.params,first},kept),
       kept:kept.kept,dropped:kept.dropped,absent:[]} as unknown as Receipt);
     return kept.table as unknown as DisplayValue;
   }
@@ -317,10 +289,8 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
     :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut,node.params.separator);
   value=result.table as unknown as DisplayValue;
   receipts.push({nodeId:node.id,kind:'computation',
-    method:range?`kept ${rangeSentence(node.params.keyColumn,range.from.trim(),range.to.trim())}, both ends included`
-      :node.params.leaveOut?`left out ${node.params.values.join(', ')} of ${node.params.keyColumn}, ${result.dropped} rows`
-      :`kept ${node.params.values.join(', ')} of ${node.params.keyColumn}`
-        +(node.params.separator&&!range?`, each cell read as a list separated by "${node.params.separator}"`:''),
+    // FOR THE READER OF METHODS (0.237 item 33): this line is republished into a product as written.
+    method:selectMethod(table,range?{...node.params,separator:undefined}:node.params,result),
     kept:result.kept,dropped:result.dropped,absent:result.absent} as unknown as Receipt);
   return value;
 }

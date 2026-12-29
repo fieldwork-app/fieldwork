@@ -23,7 +23,11 @@ pub(crate) fn fits(bytes: u128) -> bool {
     bytes + 65_535 < 1u128 << 32
 }
 
+/// Rows held between calls, in room that grows to the table.
+pub(crate) mod grown;
+
 pub mod glm;
+pub mod glm_survey;
 
 /// Negative binomial regression (NB2), alpha by maximum likelihood, strata as fixed effects profiled out.
 pub mod negbin;
@@ -62,6 +66,11 @@ pub mod geodesic;
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 
+/// How much of each cell an area covers, exactly, for the cells its edges cross (gis-4, 2026-12-25).
+pub mod coverage;
+/// WGS84 UTM each way, an outline's edges cut into it, and a UTM raster's drawn copy (gis-2, 2026-12-25).
+pub mod utm;
+
 /// A kernel density surface, points onto a grid: the reference for experiment 225's WebGPU spike.
 pub mod density;
 
@@ -98,6 +107,13 @@ pub mod nearest;
 pub mod sequence_align;
 pub mod genetic_distance;
 pub mod standardize;
+pub mod survival;
+
+/// Design-based means, proportions and totals with Taylor-linearized errors (stat-1, 0.237).
+pub mod survey;
+
+/// One case and one or more controls per matched set: the Mantel-Haenszel figures over the sets (item 28, 0.237).
+pub mod matched_sets;
 
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
@@ -367,8 +383,8 @@ pub extern "C" fn unmatched_case_control_sample_size(
     )
 }
 
-const MAX_TREND_ROWS: usize = 1_024;
-static mut TREND_ROWS: [[f64; 3]; MAX_TREND_ROWS] = [[0.0; 3]; MAX_TREND_ROWS];
+// The exposure levels, as many as the table has: the room grows (2026-12-27; it held 1,024 and refused more).
+static mut TREND_ROWS: grown::Grown<3> = grown::Grown::new();
 static mut TREND_LENGTH: usize = 0;
 #[cfg(test)]
 static TREND_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -385,7 +401,6 @@ pub extern "C" fn trend_set_row(index: u32, score: f64, cases: f64, controls: f6
     let index = index as usize;
     let length = unsafe { TREND_LENGTH };
     if index != length
-        || index >= MAX_TREND_ROWS
         || !score.is_finite()
         || !cases.is_finite()
         || !controls.is_finite()
@@ -394,11 +409,12 @@ pub extern "C" fn trend_set_row(index: u32, score: f64, cases: f64, controls: f6
     {
         return 0;
     }
-    let rows = core::ptr::addr_of_mut!(TREND_ROWS) as *mut [f64; 3];
-    unsafe {
-        *rows.add(index) = [score, cases, controls];
-        TREND_LENGTH = length + 1;
+    let rows = unsafe { &mut *core::ptr::addr_of_mut!(TREND_ROWS) };
+    if !rows.reserve(index + 1, length) {
+        return 0;
     }
+    rows.set(index, [score, cases, controls]);
+    unsafe { TREND_LENGTH = length + 1 };
     1
 }
 
@@ -407,14 +423,14 @@ fn trend_statistics(count: u32) -> Option<(f64, f64, f64, f64)> {
     if count < 2 || count != unsafe { TREND_LENGTH } {
         return None;
     }
-    let rows = core::ptr::addr_of!(TREND_ROWS) as *const [f64; 3];
+    let rows = unsafe { &*core::ptr::addr_of!(TREND_ROWS) };
     let mut t1 = 0.0;
     let mut t2 = 0.0;
     let mut t3 = 0.0;
     let mut cases_total = 0.0;
     let mut controls_total = 0.0;
     for index in 0..count {
-        let [score, cases, controls] = unsafe { *rows.add(index) };
+        let [score, cases, controls] = rows.at(index);
         let row_total = cases + controls;
         t1 += cases * score;
         t2 += row_total * score;
@@ -461,202 +477,13 @@ pub extern "C" fn trend_odds_ratio(index: u32, count: u32) -> f64 {
     if count < 2 || count != unsafe { TREND_LENGTH } || index >= count {
         return f64::NAN;
     }
-    let rows = core::ptr::addr_of!(TREND_ROWS) as *const [f64; 3];
-    let [_base_score, base_cases, base_controls] = unsafe { *rows };
-    let [_score, cases, controls] = unsafe { *rows.add(index) };
+    let rows = unsafe { &*core::ptr::addr_of!(TREND_ROWS) };
+    let [_base_score, base_cases, base_controls] = rows.at(0);
+    let [_score, cases, controls] = rows.at(index);
     if base_cases <= 0.0 || base_controls <= 0.0 || controls <= 0.0 {
         return f64::NAN;
     }
     cases * base_controls / (controls * base_cases)
-}
-
-const MAX_MEANS_VALUES: usize = 65_536;
-static mut MEANS_VALUES: [f64; MAX_MEANS_VALUES] = [0.0; MAX_MEANS_VALUES];
-static mut MEANS_LENGTH: usize = 0;
-#[cfg(test)]
-static MEANS_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_reset() {
-    unsafe { MEANS_LENGTH = 0 };
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_set_value(index: u32, value: f64) -> u32 {
-    let index = index as usize;
-    let length = unsafe { MEANS_LENGTH };
-    if !value.is_finite() || index != length || index >= MAX_MEANS_VALUES {
-        return 0;
-    }
-    let values = core::ptr::addr_of_mut!(MEANS_VALUES) as *mut f64;
-    unsafe {
-        *values.add(index) = value;
-        MEANS_LENGTH = length + 1;
-    }
-    1
-}
-
-fn means_sift_down(values: *mut f64, mut root: usize, end: usize) {
-    loop {
-        let child = root * 2 + 1;
-        if child >= end {
-            break;
-        }
-        let right = child + 1;
-        let largest = if right < end && unsafe { *values.add(right) > *values.add(child) } {
-            right
-        } else {
-            child
-        };
-        if unsafe { *values.add(root) >= *values.add(largest) } {
-            break;
-        }
-        unsafe { core::ptr::swap(values.add(root), values.add(largest)) };
-        root = largest;
-    }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_prepare(count: u32) -> u32 {
-    let count = count as usize;
-    if count == 0 || count != unsafe { MEANS_LENGTH } {
-        return 0;
-    }
-    let values = core::ptr::addr_of_mut!(MEANS_VALUES) as *mut f64;
-    let mut start = count / 2;
-    while start > 0 {
-        start -= 1;
-        means_sift_down(values, start, count);
-    }
-    let mut end = count;
-    while end > 1 {
-        unsafe { core::ptr::swap(values, values.add(end - 1)) };
-        end -= 1;
-        means_sift_down(values, 0, end);
-    }
-    1
-}
-
-fn valid_means_count(count: u32) -> Option<usize> {
-    let count = count as usize;
-    if count > 0 && count == unsafe { MEANS_LENGTH } {
-        Some(count)
-    } else {
-        None
-    }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_sum(count: u32) -> f64 {
-    let Some(count) = valid_means_count(count) else {
-        return f64::NAN;
-    };
-    let values = core::ptr::addr_of!(MEANS_VALUES) as *const f64;
-    let mut sum = 0.0;
-    for index in 0..count {
-        sum += unsafe { *values.add(index) };
-    }
-    sum
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_mean(count: u32) -> f64 {
-    means_sum(count) / count as f64
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_sample_variance(count: u32) -> f64 {
-    let Some(count) = valid_means_count(count) else {
-        return f64::NAN;
-    };
-    if count < 2 {
-        return f64::NAN;
-    }
-    let mean = means_mean(count as u32);
-    let values = core::ptr::addr_of!(MEANS_VALUES) as *const f64;
-    let mut squared_deviations = 0.0;
-    for index in 0..count {
-        let difference = unsafe { *values.add(index) } - mean;
-        squared_deviations += difference * difference;
-    }
-    squared_deviations / (count - 1) as f64
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_sample_std_dev(count: u32) -> f64 {
-    libm::sqrt(means_sample_variance(count))
-}
-
-fn means_order_statistic(count: u32, fraction: f64) -> f64 {
-    let Some(count) = valid_means_count(count) else {
-        return f64::NAN;
-    };
-    let position = count as f64 * fraction;
-    let values = core::ptr::addr_of!(MEANS_VALUES) as *const f64;
-    if position == libm::floor(position) {
-        let upper = position as usize;
-        0.5 * unsafe { *values.add(upper - 1) + *values.add(upper) }
-    } else {
-        unsafe { *values.add(libm::ceil(position) as usize - 1) }
-    }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_minimum(count: u32) -> f64 {
-    if valid_means_count(count).is_some() {
-        unsafe { *(core::ptr::addr_of!(MEANS_VALUES) as *const f64) }
-    } else {
-        f64::NAN
-    }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_quartile_25(count: u32) -> f64 {
-    means_order_statistic(count, 0.25)
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_median(count: u32) -> f64 {
-    means_order_statistic(count, 0.5)
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_quartile_75(count: u32) -> f64 {
-    means_order_statistic(count, 0.75)
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_maximum(count: u32) -> f64 {
-    let Some(count) = valid_means_count(count) else {
-        return f64::NAN;
-    };
-    let values = core::ptr::addr_of!(MEANS_VALUES) as *const f64;
-    unsafe { *values.add(count - 1) }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn means_mode(count: u32) -> f64 {
-    let Some(count) = valid_means_count(count) else {
-        return f64::NAN;
-    };
-    let values = core::ptr::addr_of!(MEANS_VALUES) as *const f64;
-    let mut mode = unsafe { *values };
-    let mut mode_count = 1;
-    let mut current_count = 1;
-    for index in 1..count {
-        let value = unsafe { *values.add(index) };
-        let previous = unsafe { *values.add(index - 1) };
-        if value == previous {
-            current_count += 1;
-        } else {
-            current_count = 1;
-        }
-        if current_count > mode_count {
-            mode = value;
-            mode_count = current_count;
-        }
-    }
-    mode
 }
 
 fn valid_frequency_counts(frequency: f64, total: f64) -> bool {
@@ -770,7 +597,6 @@ fn frequency_exact_limit(frequency: u32, total: u32, upper: bool) -> f64 {
     binomial_exact_limit(frequency, total, upper, 0.025)
 }
 
-const MAX_MATCHED_DISCORDANT_PAIRS: u32 = 100_000;
 
 fn matched_counts(case_exposed: f64, control_exposed: f64) -> Option<(u32, u32, u32)> {
     if !case_exposed.is_finite()
@@ -779,9 +605,7 @@ fn matched_counts(case_exposed: f64, control_exposed: f64) -> Option<(u32, u32, 
         || control_exposed < 0.0
         || case_exposed != libm::floor(case_exposed)
         || control_exposed != libm::floor(control_exposed)
-        || case_exposed > MAX_MATCHED_DISCORDANT_PAIRS as f64
-        || control_exposed > MAX_MATCHED_DISCORDANT_PAIRS as f64
-        || case_exposed + control_exposed > MAX_MATCHED_DISCORDANT_PAIRS as f64
+        || case_exposed + control_exposed > u32::MAX as f64
     {
         return None;
     }
@@ -938,16 +762,16 @@ pub extern "C" fn frequency_ci_upper(frequency: f64, total: f64) -> f64 {
     frequency_confidence_limit(frequency, total, true)
 }
 
-const MAX_EXACT_SUPPORT: f64 = 100_000.0;
 /// The largest whole number a double counts one by one, 2^53 - 1 (kernel-3): past it adding one changes nothing, and
 /// the exact tests, which step through the tables a whole number at a time, looped for ever. Every count is at least
 /// zero, so a total within it holds every margin within it too.
 const MAX_EXACT_COUNT: f64 = 9_007_199_254_740_991.0;
 const LEGACY_TWO_SIDED_TOLERANCE: f64 = 1.000_001;
-const MAX_STRATA: usize = 1_024;
 const MAX_STRATIFIED_EXACT_WIDTH: usize = 4_096;
-const MAX_STRATIFIED_EXACT_WORK: usize = 2_000_000;
-static mut STRATIFIED_TABLES: [[f64; 4]; MAX_STRATA] = [[0.0; 4]; MAX_STRATA];
+// The strata, as many as the table has: the room grows (2026-12-27; it held 1,024 and refused more). STRATA_SET is one
+// past the highest stratum set, so a count beyond it reads nothing that was never set.
+static mut STRATIFIED_TABLES: grown::Grown<4> = grown::Grown::new();
+static mut STRATA_SET: usize = 0;
 static mut STRATIFIED_EXACT_CURRENT: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
     [0.0; MAX_STRATIFIED_EXACT_WIDTH + 1];
 static mut STRATIFIED_EXACT_NEXT: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
@@ -967,15 +791,21 @@ fn valid_stratified_count(value: f64) -> bool {
 #[unsafe(no_mangle)]
 pub extern "C" fn stratified_set_table(index: u32, a: f64, b: f64, c: f64, d: f64) -> i32 {
     let index = index as usize;
-    if index >= MAX_STRATA
-        || ![a, b, c, d]
+    if ![a, b, c, d]
             .iter()
             .all(|value| valid_stratified_count(*value))
     {
         return 0;
     }
+    let set = unsafe { STRATA_SET };
+    let tables = unsafe { &mut *core::ptr::addr_of_mut!(STRATIFIED_TABLES) };
+    let Some(needed) = index.checked_add(1) else { return 0 };
+    if !tables.reserve(needed, set) {
+        return 0;
+    }
+    tables.set(index, [a, b, c, d]);
     unsafe {
-        STRATIFIED_TABLES[index] = [a, b, c, d];
+        STRATA_SET = set.max(needed);
         STRATIFIED_EXACT_HELD = None;
     }
     1
@@ -983,7 +813,7 @@ pub extern "C" fn stratified_set_table(index: u32, a: f64, b: f64, c: f64, d: f6
 
 fn stratified_fold(count: u32) -> Option<(f64, f64, f64, f64, f64, f64, f64)> {
     let count = count as usize;
-    if count == 0 || count > MAX_STRATA {
+    if count == 0 || count > unsafe { STRATA_SET } {
         return None;
     }
     let mut or_numerator = 0.0;
@@ -993,9 +823,9 @@ fn stratified_fold(count: u32) -> Option<(f64, f64, f64, f64, f64, f64, f64)> {
     let mut rr_variance_numerator = 0.0;
     let mut mh_numerator = 0.0;
     let mut mh_denominator = 0.0;
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     for index in 0..count {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let total = a + b + c + d;
         if total <= 0.0 {
             continue;
@@ -1040,9 +870,9 @@ fn stratified_mh_odds_ratio_interval(count: u32, z: f64, upper: bool) -> f64 {
     let mut p1 = 0.0;
     let mut p2 = 0.0;
     let mut p3 = 0.0;
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let total = a + b + c + d;
         if total <= 0.0 {
             continue;
@@ -1131,13 +961,13 @@ fn breslow_day_components(count: u32) -> Option<(f64, f64)> {
     if !common_odds.is_finite() || common_odds <= 0.0 {
         return None;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let mut statistic = 0.0;
     let mut observed_sum = 0.0;
     let mut expected_sum = 0.0;
     let mut variance_sum = 0.0;
     for index in 0..count as usize {
-        let [observed, b, c, d] = unsafe { *tables.add(index) };
+        let [observed, b, c, d] = tables.at(index);
         let cases = observed + c;
         let non_cases = b + d;
         let exposed = observed + b;
@@ -1191,14 +1021,14 @@ pub extern "C" fn stratified_breslow_day_tarone_odds_ratio(count: u32) -> f64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn stratified_legacy_woolf_odds_ratio(count: u32) -> f64 {
-    if count < 2 {
+    if count < 2 || count as usize > unsafe { STRATA_SET } {
         return f64::NAN;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let mut weighted_log_sum = 0.0;
     let mut weight_sum = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         if a <= 0.0 || b <= 0.0 || c <= 0.0 || d <= 0.0 {
             return f64::NAN;
         }
@@ -1212,7 +1042,7 @@ pub extern "C" fn stratified_legacy_woolf_odds_ratio(count: u32) -> f64 {
     let pooled_log_odds = weighted_log_sum / weight_sum;
     let mut statistic = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let weight = 1.0 / (1.0 / a + 1.0 / b + 1.0 / c + 1.0 / d);
         let difference = libm::log(a * d / (b * c)) - pooled_log_odds;
         statistic += difference * difference * weight;
@@ -1222,14 +1052,14 @@ pub extern "C" fn stratified_legacy_woolf_odds_ratio(count: u32) -> f64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn stratified_legacy_woolf_risk_ratio(count: u32) -> f64 {
-    if count < 2 {
+    if count < 2 || count as usize > unsafe { STRATA_SET } {
         return f64::NAN;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let mut weighted_log_sum = 0.0;
     let mut weight_sum = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         if a <= 0.0 || c <= 0.0 {
             return f64::NAN;
         }
@@ -1249,7 +1079,7 @@ pub extern "C" fn stratified_legacy_woolf_risk_ratio(count: u32) -> f64 {
     let pooled_log_risk = weighted_log_sum / weight_sum;
     let mut statistic = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let risk_ratio = (a / (a + b)) / (c / (c + d));
         let weight = 1.0 / (b / (a * (a + b)) + d / (c * (c + d)));
         let difference = libm::log(risk_ratio) - pooled_log_risk;
@@ -1260,10 +1090,10 @@ pub extern "C" fn stratified_legacy_woolf_risk_ratio(count: u32) -> f64 {
 
 fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
     let count = count as usize;
-    if count == 0 || count > MAX_STRATA {
+    if count == 0 || count > unsafe { STRATA_SET } {
         return None;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let current = core::ptr::addr_of_mut!(STRATIFIED_EXACT_CURRENT) as *mut f64;
     let next = core::ptr::addr_of_mut!(STRATIFIED_EXACT_NEXT) as *mut f64;
     let stratum = core::ptr::addr_of_mut!(STRATIFIED_EXACT_STRATUM) as *mut f64;
@@ -1272,9 +1102,8 @@ fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
     unsafe { *current = 0.0 };
     let mut current_width = 0usize;
     let mut observed_index = 0usize;
-    let mut work = 0usize;
     for table_index in 0..count {
-        let [a, b, c, d] = unsafe { *tables.add(table_index) };
+        let [a, b, c, d] = tables.at(table_index);
         if [a, b, c, d]
             .iter()
             .any(|value| !valid_stratified_count(*value) || *value > 999_999.0)
@@ -1288,10 +1117,6 @@ fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
         let upper = exposed.min(cases);
         let stratum_width = (upper - lower) as usize;
         if current_width + stratum_width > MAX_STRATIFIED_EXACT_WIDTH {
-            return None;
-        }
-        work = work.checked_add((current_width + 1) * (stratum_width + 1))?;
-        if work > MAX_STRATIFIED_EXACT_WORK {
             return None;
         }
         observed_index = observed_index.checked_add((a - lower) as usize)?;
@@ -1534,7 +1359,6 @@ fn exact_tails(a: f64, b: f64, c: f64, d: f64) -> ExactTails {
     if !lower.is_finite()
         || !upper.is_finite()
         || upper < lower
-        || upper - lower + 1.0 > MAX_EXACT_SUPPORT
     {
         return ExactTails::invalid();
     }
@@ -1626,7 +1450,6 @@ fn exact_support(a: f64, b: f64, c: f64, d: f64) -> Option<ExactSupport> {
         || !lower.is_finite()
         || !upper.is_finite()
         || upper < lower
-        || upper - lower + 1.0 > MAX_EXACT_SUPPORT
     {
         None
     } else {
@@ -2226,34 +2049,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn foodborne_age_means_matches_legacy_descriptive_contract() {
-        let _guard = MEANS_TEST_LOCK.lock().expect("means test lock");
-        let ages = [
-            5.0, 7.0, 8.0, 11.0, 12.0, 14.0, 15.0, 16.0, 16.0, 17.0, 18.0, 19.0, 19.0, 20.0, 21.0,
-            22.0, 23.0, 23.0, 24.0, 25.0, 26.0, 26.0, 27.0, 27.0, 28.0, 28.0, 29.0, 29.0, 30.0,
-            31.0, 31.0, 31.0, 32.0, 33.0, 33.0, 34.0, 34.0, 35.0, 35.0, 36.0, 37.0, 37.0, 38.0,
-            38.0, 38.0, 39.0, 39.0, 40.0, 41.0, 41.0, 42.0, 42.0, 42.0, 43.0, 44.0, 44.0, 45.0,
-            45.0, 46.0, 46.0, 47.0, 47.0, 48.0, 48.0, 49.0, 49.0, 50.0, 51.0, 52.0, 52.0, 53.0,
-            54.0, 55.0, 55.0, 56.0, 57.0, 58.0, 58.0, 59.0, 59.0, 61.0, 62.0, 63.0, 63.0, 64.0,
-            65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0,
-        ];
-        means_reset();
-        for (index, value) in ages.iter().enumerate() {
-            assert_eq!(means_set_value(index as u32, *value), 1);
-        }
-        assert_eq!(means_prepare(ages.len() as u32), 1);
-        assert_near(means_sum(96), 3917.0);
-        assert_near(means_mean(96), 40.802_083_333_333_336);
-        assert_near(means_sample_variance(96), 312.644_627_192_982_57);
-        assert_near(means_sample_std_dev(96), 17.681_759_731_231_01);
-        assert_eq!(means_minimum(96), 5.0);
-        assert_eq!(means_quartile_25(96), 27.5);
-        assert_eq!(means_median(96), 40.5);
-        assert_eq!(means_quartile_75(96), 54.5);
-        assert_eq!(means_maximum(96), 75.0);
-        assert_eq!(means_mode(96), 31.0);
-    }
 
     #[test]
     fn foodborne_confirmed_case_rate_matches_dashboard_contract() {
@@ -2411,18 +2206,6 @@ mod tests {
         assert!(trend_odds_ratio(1, 2).is_nan());
     }
 
-    #[test]
-    fn means_rejects_invalid_buffers_and_marks_singleton_variance_unavailable() {
-        let _guard = MEANS_TEST_LOCK.lock().expect("means test lock");
-        means_reset();
-        assert_eq!(means_set_value(1, 2.0), 0);
-        assert_eq!(means_set_value(0, f64::NAN), 0);
-        assert_eq!(means_set_value(0, 2.0), 1);
-        assert_eq!(means_prepare(2), 0);
-        assert_eq!(means_prepare(1), 1);
-        assert!(means_sample_variance(1).is_nan());
-        assert_eq!(means_median(1), 2.0);
-    }
 
     #[test]
     fn frequency_limits_preserve_boundaries_and_wilson_switch() {
@@ -2499,7 +2282,8 @@ mod tests {
         assert!(fisher_exact_left(-1.0, 1.0, 1.0, 1.0).is_nan());
         assert!(fisher_exact_left(0.5, 1.0, 1.0, 1.0).is_nan());
         assert!(fisher_exact_left(0.0, 0.0, 0.0, 0.0).is_nan());
-        assert!(fisher_exact_left(100_001.0, 100_001.0, 100_001.0, 100_001.0).is_nan());
+        let wide = fisher_exact_left(100_001.0, 100_001.0, 100_001.0, 100_001.0);
+        assert!(wide > 0.5 && wide <= 1.0, "{wide}");
         assert!(conditional_odds_ratio(-1.0, 1.0, 1.0, 1.0).is_nan());
         assert!(conditional_odds_ratio(1.0, 0.0, 0.0, 0.0).is_nan());
         assert!(conditional_odds_ratio_fisher_lower(1.0, 1.0, 1.0, 1.0, 1.0).is_nan());
@@ -2754,12 +2538,11 @@ mod tests {
         assert!(stratified_conditional_odds_ratio_fisher_lower(1, 0.95).is_nan());
         assert!(stratified_conditional_odds_ratio_fisher_upper(1, 0.95).is_nan());
 
-        for index in 0..MAX_STRATA {
+        for index in 0..1_024 {
             assert_eq!(stratified_set_table(index as u32, 1.0, 1.0, 1.0, 1.0), 1);
         }
-        assert_near(stratified_mh_odds_ratio(MAX_STRATA as u32), 1.0);
-        assert_near(stratified_mh_risk_ratio(MAX_STRATA as u32), 1.0);
-        assert!(stratified_conditional_odds_ratio(MAX_STRATA as u32).is_nan());
+        assert_near(stratified_mh_odds_ratio(1_024), 1.0);
+        assert_near(stratified_mh_risk_ratio(1_024), 1.0);
     }
 
     #[test]
@@ -2807,7 +2590,57 @@ mod tests {
         assert!(matched_odds_ratio(-1.0, 2.0).is_nan());
         assert!(matched_odds_ratio(1.5, 2.0).is_nan());
         assert!(matched_odds_ratio_exact_lower(3.0, 2.0, 0.90).is_nan());
-        assert!(matched_odds_ratio(100_000.0, 1.0).is_nan());
+        assert!(matched_odds_ratio(100_000.0, 1.0).is_finite());
+    }
+
+    // THE EXACT TESTS REACH AS FAR AS TIME TAKES THEM (the practitioner, 2026-12-27: "Remove all three"). Each of these
+    // was refused by a chosen work limit: 25 strata of 100 people, a table whose margins give 120,001 tables, and
+    // 120,001 discordant pairs. Only the fixed 4,097-wide buffer and the safe-integer guard still refuse.
+    #[test]
+    fn strata_and_trend_levels_reach_past_the_old_buffers() {
+        // The buffers held 1,024 strata and 1,024 trend levels; they now grow to the table (2026-12-27).
+        {
+            let _guard = STRATIFIED_TEST_LOCK.lock().unwrap();
+            for index in 0..100_000u32 {
+                assert_eq!(stratified_set_table(index, 1.0, 1.0, 1.0, 1.0), 1);
+            }
+            assert_near(stratified_mh_odds_ratio(100_000), 1.0);
+            assert_near(stratified_mh_risk_ratio(100_000), 1.0);
+            assert!(stratified_mh_odds_ratio(100_001).is_nan(), "a stratum never set is not read");
+            assert!(stratified_legacy_woolf_odds_ratio(100_001).is_nan());
+            assert!(stratified_legacy_woolf_risk_ratio(100_001).is_nan());
+        }
+        let _guard = TREND_TEST_LOCK.lock().unwrap();
+        trend_reset();
+        for index in 0..5_000u32 {
+            assert_eq!(trend_set_row(index, index as f64, 10.0, 10.0), 1);
+        }
+        assert_near(trend_chi_square(5_000), 0.0);
+        assert_near(trend_odds_ratio(4_999, 5_000), 1.0);
+    }
+
+    #[test]
+    fn the_exact_tests_reach_past_the_old_work_limits() {
+        let _guard = STRATIFIED_TEST_LOCK.lock().unwrap();
+        for index in 0..25 {
+            assert_eq!(stratified_set_table(index, 50.0, 50.0, 50.0, 50.0), 1);
+        }
+        assert!((stratified_conditional_odds_ratio(25) - 1.0).abs() < 1e-9);
+        let lower = stratified_conditional_odds_ratio_fisher_lower(25, 0.95);
+        assert!(lower > 0.8 && lower < 1.0, "{lower}");
+        for index in 0..1_024 {
+            assert_eq!(stratified_set_table(index as u32, 1.0, 1.0, 1.0, 1.0), 1);
+        }
+        assert!((stratified_conditional_odds_ratio(1_024) - 1.0).abs() < 1e-9);
+
+        let two = fisher_exact_two_tailed(60_000.0, 60_000.0, 60_000.0, 60_001.0);
+        assert!(two > 0.99 && two <= 1.0, "{two}");
+        let low = conditional_odds_ratio_fisher_lower(60_000.0, 60_000.0, 60_000.0, 60_001.0, 0.95);
+        assert!(low > 0.98 && low < 1.0, "{low}");
+
+        assert!(matched_exact_two_sided(60_000.0, 60_001.0) > 0.99);
+        let pairs = matched_odds_ratio_exact_lower(60_000.0, 60_001.0, 0.95);
+        assert!(pairs > 0.98 && pairs < 1.0, "{pairs}");
     }
 }
 

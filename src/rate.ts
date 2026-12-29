@@ -3,9 +3,12 @@ import {wideRecords,type DataTable} from './data-table.js';
 import type {ChartSummary,Receipt} from './results.js';
 import {sameYear,yearGap} from './reference-period.js';
 import {kernel} from './kernel.js';
+import {xsdDecimal} from './xsd-decimal.js';
 import {type ReferenceStratum,type StandardizeOptions,type StandardizedFigure,type StratumCounts,readReference,standardizedFacts,standardizedFigure,standardizedSentence,standardizedUnit,validateStandardizeOptions} from './rate-standardize.js';
 export {readReference};
 import {normalQuantile} from './sample-size.js';
+import {designDeclared,surveyRates,type RateDesign,type SurveyRate,type SurveyRates} from './rate-survey.js';
+export {designColumns,type RateDesign} from './rate-survey.js';
 
 /** Rates with a declared denominator: the person axis.
  *
@@ -20,7 +23,10 @@ import {normalQuantile} from './sample-size.js';
  *  under the choropleth. What is still true is narrower and is the part worth keeping: every one
  *  of those declares `people` or `houses`, so the other three units and the vintage refusals are
  *  exercised by unit tests and by no worked example. */
-export const DENOMINATOR_UNITS=['people','houses','households','person-time','other'] as const;
+/** KM², FOR A COUNT PER AREA (TODO item 42; the practitioner, 2026-12-26: land area per unit, then Rate): a unit's land_km2
+ *  from the boundaries list, divided into its cases. Only ever a ratio: an area holds no events as a part of itself. */
+export const DENOMINATOR_UNITS=['people','houses','households','person-time','km²','other'] as const;
+export const PER_AREA_IS_A_RATIO='A count per km² is a ratio, not a proportion: the cases are not part of the area. Choose ratio as the kind.';
 export type DenominatorUnit=typeof DENOMINATOR_UNITS[number];
 /** PER 1 PERSON, NOT "PER 1 PEOPLE" (the practitioner, 2026-12-08): one of a unit is said in the singular. */
 const ONE:Partial<Record<DenominatorUnit,string>>={people:'person',houses:'house',households:'household'};
@@ -60,6 +66,8 @@ export interface RateRow {
   resolved?:ResolvedFigure;
   /** Where standardization was asked (fepi-3): the group's standardized figure, or why there is none. */
   standardized?:StandardizedFigure;
+  /** Where the table declares a survey's design (data-2): the group's rate under it, or why there is none. */
+  survey?:SurveyRate;
 }
 /** THE KERNEL'S INTERVAL FOR A FREQUENCY, at 95%: exact (Clopper-Pearson) for a denominator below 300 and the Wilson score
  *  from 300, the rule of the program its tables are checked against. Reused rather than written again for Rate. */
@@ -109,6 +117,11 @@ export interface RateResult {
   resolvedOverall?:ResolvedFigure;
   /** Where standardization was asked: over every group, and the reference's strata. */
   standardizedOverall?:StandardizedFigure; referenceStrata?:number;
+  /** Where the table declares a survey's design and nothing standardized: the design, the figure over every record, and
+   *  what was left out or centred. */
+  survey?:SurveyRates;
+  /** Why a declared design gave no survey figures. */
+  surveyNotEstimated?:string;
 }
 
 const text=(value:unknown)=>typeof value==='string'?value.trim():'';
@@ -125,6 +138,7 @@ export function validateRateOptions(options:RateOptions):void{
     throw new Error(`State what the denominator counts: ${DENOMINATOR_UNITS.join(', ')}. A rate whose denominator is unstated is not interpretable, and deaths per house is not a mortality rate.`);
   if(!RATE_KINDS.includes(options.rateKind))
     throw new Error('State whether this is a proportion, where the numerator is part of the denominator, or a ratio of events per unit.');
+  if(options.denominatorUnit==='km²'&&options.rateKind==='proportion')throw new Error(PER_AREA_IS_A_RATIO);
   if(!(options.multiplier>0))throw new Error('Choose a multiplier, such as per 100 or per 1,000.');
   if(!(options.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
   // A STANDARDIZED FIGURE HAS ITS OWN INTERVAL (fepi-3), Fay and Feuer's or the exact Poisson, for a ratio as well.
@@ -155,7 +169,7 @@ function resolvedFigure(numerator:number,denominator:number,unresolved:number|nu
 const INTERVAL_FOR_PROPORTION='An interval is given for a proportion only: a ratio of events per unit is not a share of the units, and this interval assumes one.';
 const bandLabel=(lower:number,width:number)=>`${lower}–${lower+width}`;
 
-export function computeRate(records:{id:string;properties:Record<string,Scalar>}[],options:RateOptions,reference?:ReferenceStratum[]):RateResult{
+export function computeRate(records:{id:string;properties:Record<string,Scalar>}[],options:RateOptions,reference?:ReferenceStratum[],design?:RateDesign):RateResult{
   validateRateOptions(options);
   const {numeratorField,denominatorField,groupBy,bandWidth,minimumDenominator,multiplier,rateKind}=options;
   const unresolvedField=text(options.unresolvedField);
@@ -165,6 +179,8 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
     ?{value:null,reason:`${unstratified} record${unstratified===1?' has':'s have'} no ${stratumField}, so ${unstratified===1?'it has':'they have'} no stratum to be weighted in.`}
     :standardizedFigure(strata,reference!,options,options.interval?RATE_INTERVAL_LEVEL:undefined);
   const groups=new Map<string,{label:string;numerator:number;denominator:number;sort:number;unresolved:number|null;strata:StratumCounts;unstratified:number}>();
+  // EACH RECORD'S GROUP AND COUNTS, for the survey figures.
+  const keyOf:string[]=[],numerators:number[]=[],denominators:number[]=[];
   for(const record of records){
     const numerator=number(record.properties[numeratorField]);
     const denominator=number(record.properties[denominatorField]);
@@ -183,6 +199,7 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
         key=String(raw??'');labelText=key||'(blank)';sort=0;
       }
     }
+    keyOf.push(key);numerators.push(numerator);denominators.push(denominator);
     const bucket=groups.get(key)??{label:labelText,numerator:0,denominator:0,sort,unresolved:0,strata:new Map(),unstratified:0};
     bucket.numerator+=numerator;bucket.denominator+=denominator;
     // EACH RECORD IN ITS STRATUM (fepi-3); one with none is counted, and its group gets no standardized figure.
@@ -217,6 +234,17 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
       return {...row,lower:lower*multiplier,upper:upper*multiplier,intervalMethod:intervalMethodFor(denominator,numerator),...(exact?{exactQuantile:exact}:{})};
     });
   if(stratumField)for(const row of rows)if(row.rate===null)row.standardized={value:null,reason:row.reason??'No rate, so nothing to standardize.'};
+  // UNDER THE SURVEY'S DESIGN (data-2): each group, and every record together. A group with no plain rate has none here
+  // either, for the same reason. Standardized figures are not estimated under a design.
+  let survey:SurveyRates|undefined,surveyNotEstimated:string|undefined;
+  if(designDeclared(design)){
+    if(options.standardize)surveyNotEstimated='The table declares a survey’s design, and the standardized figures are not estimated under it: they weigh each record as 1.';
+    else{
+      const made=surveyRates(records,keyOf,numerators,denominators,rows.map(r=>r.group),options,design);
+      for(const row of rows)row.survey=row.rate===null?{rate:null,reason:row.reason??'No rate.'}:made.byGroup.get(row.group)!;
+      survey=made.survey;
+    }
+  }
   const totalNumerator=rows.reduce((sum,row)=>sum+row.numerator,0);
   const totalDenominator=rows.reduce((sum,row)=>sum+row.denominator,0);
   const unpopulated=rows.filter(row=>row.denominator===0&&row.numerator>0).map(row=>row.label);
@@ -235,6 +263,7 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
       for(const [k,c] of g.strata){const t=all.get(k)??{events:0,people:0};t.events+=c.events;t.people+=c.people;all.set(k,t);}}
     return standardizedOf(all,unstratified);})();
   return {kind:'rate',rows,options,totalNumerator,totalDenominator,
+    ...(survey?{survey}:{}),...(surveyNotEstimated?{surveyNotEstimated}:{}),
     ...(resolvedOverall?{resolvedOverall}:{}),
     ...(standardizedOverall?{standardizedOverall,referenceStrata:reference!.length}:{}),
     overall:totalDenominator&&!overallWithheld?totalNumerator/totalDenominator*multiplier:null,
@@ -348,6 +377,17 @@ export function resolvedSentence(result:RateResult):string|undefined{
     +'While outcomes are pending, neither is the final figure.';
 }
 
+/** WHAT THE SURVEY'S DESIGN GAVE (data-2): the design and the method, the figure over every record, and why a declared
+ *  design gave none; undefined where none is declared. */
+export function rateSurveySentence(result:RateResult):string|undefined{
+  if(result.surveyNotEstimated)return result.surveyNotEstimated;
+  const s=result.survey;if(!s)return undefined;
+  const per=perUnit(result.options.multiplier,result.options.denominatorUnit),o=s.overall;
+  const interval=result.options.interval&&o.lower!==undefined&&o.upper!==undefined?` (${s.level}% interval ${shown(o.lower)} to ${shown(o.upper)})`:'';
+  return s.sentence+(o.rate===null?'':` Over every record, ${shown(o.rate)} ${per} under the design${interval}`
+    +(result.overall===null?'.':`, against ${shown(result.overall)} unweighted.`));
+}
+
 /** WHAT STANDARDIZATION GAVE, in one sentence (fepi-3); undefined where none was asked. */
 export function rateStandardizedSentence(result:RateResult):string|undefined{
   const o=result.options;
@@ -358,7 +398,7 @@ export function rateStandardizedSentence(result:RateResult):string|undefined{
 
 export function rateTable(result:RateResult):DataTable&{rate:RateResult;sentence?:string}{
   const {multiplier,denominatorUnit}=result.options,key=rateKeyName(result.options);
-  const sentence=[resolvedSentence(result),rateStandardizedSentence(result)].filter(Boolean).join(' '),said=sentence?{sentence}:{};
+  const sentence=[resolvedSentence(result),rateStandardizedSentence(result),rateSurveySentence(result)].filter(Boolean).join(' '),said=sentence?{sentence}:{};
   // STANDARDIZED, THE TABLE CARRIES THE STANDARDIZED FIGURE (fepi-3), named as such, so a map or chart after it shows what
   // was asked for; the crude rate stays in the result, the sentence and the receipt.
   if(result.options.standardize){
@@ -373,6 +413,22 @@ export function rateTable(result:RateResult):DataTable&{rate:RateResult;sentence
     }
     const rows=result.rows.map(row=>({key:{[key]:row.label},value:f(row).value}));
     return {kind:'data-table',keys:[key],valueField:unit,unit,rows,rowCount:rows.length,
+      missingValueCount:rows.filter(r=>r.value===null).length,rate:result,...said};
+  }
+  // UNDER A SURVEY'S DESIGN, THE TABLE CARRIES THE SURVEY FIGURES (data-2), named as such, as it carries standardized
+  // ones; the unweighted rate stays in the result, the sentence and the receipt.
+  if(result.survey){
+    const estimate=`survey ${perUnit(multiplier,denominatorUnit)}`,s=(row:RateRow)=>row.survey??{rate:null};
+    if(result.options.interval){
+      const lower=`survey lower ${RATE_INTERVAL_LEVEL}%`,upper=`survey upper ${RATE_INTERVAL_LEVEL}%`;
+      const rows=result.rows.flatMap(row=>[[estimate,s(row).rate],[lower,s(row).lower??null],[upper,s(row).upper??null]]
+        .map(([statistic,value])=>({key:{[key]:row.label,statistic:statistic as string},value:value as number|null})));
+      return {kind:'data-table',keys:rateTableKeys(result.options),valueField:'value',unit:perUnit(multiplier,denominatorUnit),rows,rowCount:rows.length,
+        missingValueCount:rows.filter(r=>r.value===null).length,
+        interval:{column:'statistic',estimate,lower,upper,level:RATE_INTERVAL_LEVEL,ratio:false},rate:result,...said};
+    }
+    const rows=result.rows.map(row=>({key:{[key]:row.label},value:s(row).rate}));
+    return {kind:'data-table',keys:[key],valueField:estimate,unit:perUnit(multiplier,denominatorUnit),rows,rowCount:rows.length,
       missingValueCount:rows.filter(r=>r.value===null).length,rate:result,...said};
   }
   if(result.options.interval){
@@ -411,6 +467,14 @@ export function rateChart(result:RateResult):ChartSummary{
         ...(row.standardized!.lower!==undefined&&row.standardized!.upper!==undefined?{lower:row.standardized!.lower,upper:row.standardized!.upper}:{})})),
       ...(o.interval?{interval:{estimate:unit,level:RATE_INTERVAL_LEVEL,ratio:o.standardize==='indirect'}}:{})};
   }
+  if(result.survey){
+    const unit=`survey ${perUnit(multiplier,denominatorUnit)}`,without=result.rows.filter(r=>r.survey?.rate==null).length;
+    return {field:'value' as const,measure:'value' as const,unit,categoryTitle:rateKeyName(o),total:Math.round(result.totalNumerator),
+      caption:`${numeratorField} ${unit} (${rateKind}, under the declared design)`+(without?` · ${without} group(s) without a survey figure`:''),
+      bins:result.rows.filter(row=>row.survey?.rate!=null).map(row=>({key:row.group,label:row.label,count:row.survey!.rate!,
+        ...(o.interval&&row.survey!.lower!==undefined&&row.survey!.upper!==undefined?{lower:row.survey!.lower,upper:row.survey!.upper}:{})})),
+      ...(o.interval?{interval:{estimate:unit,level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
+  }
   return {field:'value' as const,measure:'value' as const,
     unit:perUnit(multiplier,denominatorUnit),
     // The column the bars are labelled by, so the receipt's `fw:groupingField` names a column of
@@ -435,12 +499,29 @@ export function rateChart(result:RateResult):ChartSummary{
     ...(result.options.interval?{interval:{estimate:perUnit(multiplier,denominatorUnit),level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
 }
 
+/** THE DESIGN, on the activity: its columns, the variance method and what was left out or centred. */
+function surveyDesignFacts(s:SurveyRates):string{
+  const q=JSON.stringify;
+  return (s.design.weight?`; fw:surveyWeightField ${q(s.design.weight)}`:'')+(s.design.stratum?`; fw:surveyStratumField ${q(s.design.stratum)}`:'')
+    +(s.design.cluster?`; fw:surveyClusterField ${q(s.design.cluster)}`:'')
+    +`; fw:surveyVarianceMethod ${q('Taylor linearization, clusters with replacement, no finite population correction')}`
+    +`; fw:surveyRecordsLeftOut "${s.leftOut}"^^xsd:integer; fw:surveyLonelyStratumCount "${s.lonely.length}"^^xsd:integer`;
+}
+/** A GROUP'S FIGURE UNDER THE DESIGN, or why it has none. */
+function surveyFacts(s:SurveyRate):string{
+  if(s.rate===null)return `; fw:surveyRateUnavailable ${JSON.stringify(s.reason??'')}`;
+  const d=(name:string,v:number|undefined)=>v===undefined?'':`; fw:${name} "${xsdDecimal(v)}"^^xsd:decimal`;
+  return d('surveyRateValue',s.rate)+d('surveyStandardError',s.se)+d('surveyIntervalLower',s.lower)+d('surveyIntervalUpper',s.upper)
+    +d('surveyDegreesOfFreedom',s.degreesOfFreedom)+d('surveyDesignEffect',s.designEffect)
+    +(s.intervalMethod?`; fw:surveyIntervalMethod ${JSON.stringify(s.intervalMethod)}`:'');
+}
+
 /** The unresolved count and the proportion among the outcomes known, as facts on a group or on the result. */
 function resolvedFacts(f:ResolvedFigure):string{
-  return (f.unresolved===null?'':`; fw:unresolvedCount "${f.unresolved}"^^xsd:decimal`)
-    +(f.known===null?'':`; fw:outcomeKnownCount "${f.known}"^^xsd:decimal`)
-    +(f.rate===null?`; fw:resolvedRateUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:resolvedRateValue "${f.rate}"^^xsd:decimal`)
-    +(f.lower===undefined||f.upper===undefined?'':`; fw:resolvedIntervalLower "${f.lower}"^^xsd:decimal; fw:resolvedIntervalUpper "${f.upper}"^^xsd:decimal`);
+  return (f.unresolved===null?'':`; fw:unresolvedCount "${xsdDecimal(f.unresolved)}"^^xsd:decimal`)
+    +(f.known===null?'':`; fw:outcomeKnownCount "${xsdDecimal(f.known)}"^^xsd:decimal`)
+    +(f.rate===null?`; fw:resolvedRateUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:resolvedRateValue "${xsdDecimal(f.rate)}"^^xsd:decimal`)
+    +(f.lower===undefined||f.upper===undefined?'':`; fw:resolvedIntervalLower "${xsdDecimal(f.lower)}"^^xsd:decimal; fw:resolvedIntervalUpper "${xsdDecimal(f.upper)}"^^xsd:decimal`);
 }
 export function rateReceipt(node:{id:string},result:RateResult,runId:string,source:string):Receipt{
   const base=`urn:fieldwork:run:${runId}:`,entity=`<${base}output:${node.id}>`,activity=`<${base}output:${node.id}:activity>`;
@@ -450,12 +531,13 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     +`${activity} a fw:RateComputation, prov:Activity; prov:used <${base}output:${source}>; `
     +`fw:numeratorField ${quote(o.numeratorField)}; fw:denominatorField ${quote(o.denominatorField)}; `
     +`fw:denominatorUnit ${quote(o.denominatorUnit)}; fw:rateKind ${quote(o.rateKind)}; `
-    +`fw:rateMultiplier "${o.multiplier}"^^xsd:decimal; fw:minimumDenominator "${o.minimumDenominator}"^^xsd:decimal; `
+    +`fw:rateMultiplier "${xsdDecimal(o.multiplier)}"^^xsd:decimal; fw:minimumDenominator "${xsdDecimal(o.minimumDenominator)}"^^xsd:decimal; `
     +`fw:numeratorPeriod ${quote(o.numeratorPeriod)}; fw:denominatorVintage ${quote(o.denominatorVintage)}`
     // WHERE THE INTERVAL CHANGES METHOD, as the method sentence says it (0.229).
-    +(o.interval?`; fw:exactIntervalBelow "${RATE_EXACT_BELOW}"^^xsd:decimal`:'')
+    +(o.interval?`; fw:exactIntervalBelow "${xsdDecimal(RATE_EXACT_BELOW)}"^^xsd:decimal`:'')
     +(o.unresolvedField?`; fw:unresolvedField ${quote(o.unresolvedField)}`:'')
-    +(o.standardize?`; fw:standardizationMethod ${quote(o.standardize)}; fw:stratumField ${quote(o.stratumField??'')}; fw:referenceStratumCount "${result.referenceStrata??0}"^^xsd:integer`:'')+'.\n'
+    +(o.standardize?`; fw:standardizationMethod ${quote(o.standardize)}; fw:stratumField ${quote(o.stratumField??'')}; fw:referenceStratumCount "${result.referenceStrata??0}"^^xsd:integer`:'')
+    +(result.survey?surveyDesignFacts(result.survey):'')+'.\n'
     +`${entity} a fw:RateResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:denominatorUnit ${quote(o.denominatorUnit)}; fw:rateKind ${quote(o.rateKind)}; `
     +`fw:suppressedGroupCount "${result.suppressed}"^^xsd:integer; fw:vintagesAgree ${result.vintagesAgree}`
@@ -464,21 +546,23 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     +(result.standardizedOverall?standardizedFacts(result.standardizedOverall):'')+'.\n';
   for(const [index,row] of result.rows.entries())
     facts+=`${entity} fw:rateGroup <${base}output:${node.id}:group:${index}>.\n<${base}output:${node.id}:group:${index}> a fw:RateGroup; `
-      +`fw:groupLabel ${quote(row.label)}; fw:numeratorCount "${row.numerator}"^^xsd:decimal; `
-      +`fw:denominatorCount "${row.denominator}"^^xsd:decimal`
-      +(row.rate===null?'':`; fw:rateValue "${row.rate}"^^xsd:decimal`)
-      +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${row.lower}"^^xsd:decimal; fw:intervalUpper "${row.upper}"^^xsd:decimal; `
-        +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`
-        +(row.exactQuantile?`; fw:intervalZ "${KERNEL_WILSON_Z}"^^xsd:decimal; fw:exactQuantileZ "${row.exactQuantile.z}"^^xsd:decimal; `
-          +`fw:exactQuantileLower "${row.exactQuantile.lower}"^^xsd:decimal; fw:exactQuantileUpper "${row.exactQuantile.upper}"^^xsd:decimal`:''))
+      +`fw:groupLabel ${quote(row.label)}; fw:numeratorCount "${xsdDecimal(row.numerator)}"^^xsd:decimal; `
+      +`fw:denominatorCount "${xsdDecimal(row.denominator)}"^^xsd:decimal`
+      +(row.rate===null?'':`; fw:rateValue "${xsdDecimal(row.rate)}"^^xsd:decimal`)
+      +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${xsdDecimal(row.lower)}"^^xsd:decimal; fw:intervalUpper "${xsdDecimal(row.upper)}"^^xsd:decimal; `
+        +`fw:intervalLevel "${xsdDecimal(RATE_INTERVAL_LEVEL)}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`
+        +(row.exactQuantile?`; fw:intervalZ "${xsdDecimal(KERNEL_WILSON_Z)}"^^xsd:decimal; fw:exactQuantileZ "${xsdDecimal(row.exactQuantile.z)}"^^xsd:decimal; `
+          +`fw:exactQuantileLower "${xsdDecimal(row.exactQuantile.lower)}"^^xsd:decimal; fw:exactQuantileUpper "${xsdDecimal(row.exactQuantile.upper)}"^^xsd:decimal`:''))
       +(row.resolved?resolvedFacts(row.resolved):'')
-      +(row.standardized?standardizedFacts(row.standardized):'')+'.\n';
+      +(row.standardized?standardizedFacts(row.standardized):'')
+      +(row.survey?surveyFacts(row.survey):'')+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, ${perUnit(o.multiplier,o.denominatorUnit)}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`
       +(o.interval?` Each proportion has a ${RATE_INTERVAL_LEVEL}% interval: exact (Clopper-Pearson) where its denominator is below ${RATE_EXACT_BELOW}, the Wilson score from ${RATE_EXACT_BELOW}.`:'')
       +(o.unresolvedField?` ${o.unresolvedField} counts the ${o.denominatorField} whose outcome is not yet known; each group also has its proportion among the rest, ${o.numeratorField} divided by ${o.denominatorField} less ${o.unresolvedField}${o.interval?', with its interval by the same rule':''}.`:'')
       +(o.standardize==='direct'?` Standardized directly by ${o.stratumField}: each stratum's rate weighted by the reference's people in it${o.interval?`, with Fay and Feuer's ${RATE_INTERVAL_LEVEL}% gamma interval`:''}.`
-        :o.standardize==='indirect'?` Standardized indirectly by ${o.stratumField}: the events observed over those the reference's stratum rates expect among these ${o.denominatorField}${o.interval?`, with the exact Poisson ${RATE_INTERVAL_LEVEL}% interval on the events observed`:''}.`:'')};
+        :o.standardize==='indirect'?` Standardized indirectly by ${o.stratumField}: the events observed over those the reference's stratum rates expect among these ${o.denominatorField}${o.interval?`, with the exact Poisson ${RATE_INTERVAL_LEVEL}% interval on the events observed`:''}.`:'')
+      +(result.survey?` ${result.survey.sentence}`:result.surveyNotEstimated?` ${result.surveyNotEstimated}`:'')};
 }
 
 /** WHAT A SAVED RATE MAY NOT HOLD: a kind, unit or number that is wrong. Not a field left empty: a node added from the

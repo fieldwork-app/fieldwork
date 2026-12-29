@@ -1,6 +1,6 @@
 # Study design
 
-_Created 2026-10-31 · Updated 2026-12-21_
+_Created 2026-10-31 · Updated 2026-12-27_
 
 **A workflow declares HOW as well as WHERE.** `study_area` says where a study is; nothing said what
 kind of study it is. This declares the design and the study period, and states which measures that
@@ -171,6 +171,12 @@ language.
 simple random, systematic, stratified, cluster, multistage, convenience, or not sure. After a stratified, cluster or
 multistage sample, **Does the analysis account for the sampling design?** follows.
 
+That answer is read against the steps the design is connected to. Where a Two-by-two table or Regression reads a
+table with a weight, stratum or cluster declared in **Describe columns…**, Methods says its estimates account for the
+design, and how, unless you wrote the method yourself. Where you answered yes and a step's intervals are not adjusted,
+Discussion names that step and why. Where a step estimates under the design, an answer of no or not sure is not
+printed.
+
 ## The checklist
 
 The last page of the dialog reads your workflow against your design, and the Inspector gives the counts.
@@ -225,6 +231,33 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-27 · The checklist reads the sampling design answer as the run does (0.15.1)
+
+**Fixed:** answered yes to *Does the analysis account for the sampling design?*, the checklist no longer asks you to
+fill in the method where the run writes it. Where a step estimates under the declared design, the item is done and
+says the run writes the method. Where no step does, it is to compare, and says what the run writes instead.
+
+### 2026-12-27 · The sampling design answer is read against the data (0.15.0)
+
+**Changed:** **Does the analysis account for the sampling design?** is read against the steps the design is connected
+to. Where a Two-by-two table or Regression reads a table with a weight, stratum or cluster declared in **Describe
+columns…**, Methods says its estimates account for the design by Taylor linearization and names the columns, unless
+the method was written in. Where the answer is yes and a step's intervals are not adjusted, Discussion names the step
+and why. Where a step estimates under the design, an answer of no or not sure, whose sentence and limitation would be
+false, is not printed. Before, the answer changed only the words, never the numbers.
+
+### 2026-12-26 · Survival curves are Time to event (0.14.1)
+
+**Membership fixed, follow-up varies** now names **Time to event** for survival curves and the risk at a named day. It
+said they had to be run elsewhere.
+
+### 2026-12-25 · Where each analysis runs (0.14.0)
+
+Three options now say where their analysis is done. **Membership fixed, follow-up varies**: a rate by person-time is
+**Rate with a denominator**; survival curves are not computed here and have to be run elsewhere. **Controls
+matched**, adjusted or not: **Two-by-two** with its matched sets, or **Regression**, logistic, with its matched sets,
+which is conditional logistic regression.
 
 ### 2026-12-21 · The basis you type is printed (0.13.2)
 

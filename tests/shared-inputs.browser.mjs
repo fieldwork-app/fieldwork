@@ -36,7 +36,7 @@ test('legacy point inputs use shared editors, preserve labels and save attribute
     await page.locator('#configure-step').click();
     // Every way in, named rather than only counted: a count alone says nothing about which one went missing.
     expect(await page.locator('#input-mode option').allInnerTexts()).toEqual(['Generate synthetic points','Import CSV',
-      'Import Excel','Import GeoPackage','Import GeoJSON','Import GPX from a GPS device','Import KML or KMZ','Place pushpins on map']);
+      'Import Excel','Import GeoPackage','Import GeoJSON','Import GPX from a GPS device','Import KML or KMZ','Import a zipped Shapefile','Place pushpins on map']);
     await page.locator('#input-mode').selectOption('pins');
     await page.locator('#pins-basemap').selectOption('none');
     await page.locator('#pin-record').selectOption(record);

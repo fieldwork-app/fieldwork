@@ -30,7 +30,7 @@ test('Draft as Gallery: the figures alone, two to a row, each captioned and nami
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('gallery');
   await expect(paper.locator('.pub-kicker')).toHaveText('Gallery');
@@ -121,15 +121,16 @@ test('Draft as Gallery: a picture put in a note is a figure, captioned by its no
   await page.locator('[data-open-example="urn:fieldwork:example:sea-level-rise-philippines"]').click();
   await expect(page.locator('[data-example-status="urn:fieldwork:example:sea-level-rise-philippines"]')).toContainText('digest matched',{timeout:30000});
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').first().click();
+  await page.locator('[data-publication-open="publication"]').click();
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('gallery');
   // EVERY PICTURE IN A NOTE, each a figure with its number: the cross-section and, since 2026-12-14, the five diagrams
   // the example's notes hold (the workflows, the ruler, the steps, the dot plot, the cards), and since 2026-12-15 the
-  // heights on a low coast, drawn at the story's width, and the photo of a tide gauge at Palm Cove.
+  // heights on a low coast, drawn at the story's width, and the photo of a tide gauge at Palm Cove; since 2026-12-25 the
+  // two Explore diagrams of the satellite chapter (what Sentinel-2 sees, how its files are found and read).
   const pictures=paper.locator('.pub-gallery > .pub-figure:has([data-note-image])');
-  await expect(pictures).toHaveCount(8);
-  await expect(pictures.locator('.pub-caption > strong:first-child')).toHaveText(Array(8).fill(/^Figure \d+\.$/));
+  await expect(pictures).toHaveCount(10);
+  await expect(pictures.locator('.pub-caption > strong:first-child')).toHaveText(Array(10).fill(/^Figure \d+\.$/));
   await expect(pictures.filter({has:page.locator('img[alt*="cone-shaped sensor"]')})).toHaveCount(1);
   // The Introduction's cross-section, read from the bottom up; the story's, at its width, is read from the top.
   const picture=pictures.filter({has:page.locator('img[alt*="cross-section of a low coast, not to scale. From the bottom"]')});

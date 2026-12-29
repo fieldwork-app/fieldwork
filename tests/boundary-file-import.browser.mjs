@@ -57,12 +57,12 @@ test('a boundary file becomes named units, and each part keeps its name',async({
 
   await page.locator('#area-boundary-pick').selectOption([{index:0},{index:1},{index:2}]);
   await page.locator('#area-boundary-use').click();
-  // WAIT FOR THE ASSEMBLY, not for the button. #area-apply is already enabled from the example's
+  // WAIT FOR THE ASSEMBLY, not for the button. #area-dialog #config-apply is already enabled from the example's
   // own study area, so clicking it on enablement alone races the async assembly and saves the
   // geometry that was there before -- which is how this test first "failed".
   await expect(page.locator('#area-boundary-terms')).toContainText('outlines as published');
-  await expect(page.locator('#area-apply')).toBeEnabled();
-  await page.locator('#area-apply').click();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
+  await page.locator('#area-dialog #config-apply').click();
 
   // An outline read from a file is acquired too, so it is kept in the payload store (2026-11-05).
   const saved=await storedArea(page);

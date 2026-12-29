@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-22_
+_Created 2026-11-08 · Updated 2026-12-28_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -95,6 +95,33 @@ as though they had the same age structure: the reference's.
   **Smallest denominator that gets a rate**, has no standardized figure either.
 - Repeated rows of one stratum in the reference are added together.
 
+## Under a survey's design
+
+Where the table's **Describe columns…** says which column is the sampling weight, the stratum or the cluster, Rate
+estimates each group under that design. Nothing is set in Rate itself.
+
+- Each group's figure is its weighted events over its weighted units.
+- Its standard error is by Taylor linearization, with clusters taken as drawn with replacement and no finite population
+  correction.
+- With **Give each proportion its 95% interval**, the interval is t on the degrees of freedom of the clusters and
+  strata holding the group. Where every record counts 0 or 1 out of 1, such as one row per person, it is Korn and
+  Graubard's, as **Descriptive statistics** gives a percent's.
+- Each group is estimated within the whole design.
+- A stratum with one cluster is centred on the overall mean, and named.
+
+What you see:
+
+- The table carries the survey figures, named as such: `survey per 100 people`, and with the interval `survey lower
+  95%` and `survey upper 95%`.
+- The unweighted rate stays in the preview, the sentence beside the table, the receipt and the Methods note.
+- The preview shows each group's survey figure, its interval and its design effect beside the unweighted rate.
+- The design effect compares with a simple random sample of the table's rows. A row per person and a row per cluster
+  give the same rate and standard error, and different design effects.
+- A record with no usable weight, stratum or cluster is in the unweighted rate and in no survey figure, and the
+  sentence counts it.
+- Standardized figures are not estimated under a design, and the sentence says so.
+- Records that arrive as points are read without a design.
+
 ## What it will not do
 
 - **It will not compute a rate from a value it cannot read.** A row without a number for the numerator or the
@@ -112,6 +139,29 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-28 · A design with no stratum (0.13.1)
+
+**Fixed:** A survey design that declares a cluster but no stratum, with one cluster in all, was said as *undefined has one cluster*. It is now said as *The design has one cluster, centred on the overall mean.*
+
+### 2026-12-27 · Rates under a survey's design (0.13.0)
+
+**Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, each group's
+rate is estimated under that design: its weighted events over its weighted units, with its standard error, its 95%
+interval and its design effect. The table carries the survey figures and the unweighted rate stays beside them.
+Standardized figures are not estimated under a design.
+
+### 2026-12-26 · Rates per km², from a polygon layer (0.12.0)
+
+**Added:** Records can arrive as polygons, one row per area with its columns. The denominator can count km², such as
+a district's `land_km2` from a Polygon layer, for cases per 1,000 km² of land. A rate per km² is a ratio; a
+proportion per km² is refused.
+
+### 2026-12-23 · A very small rate written as a decimal (0.11.1)
+
+**Fixed:** a rate below one in a million, such as 1 death among 20 million per person, was written in the receipt as
+5e-8, which the receipt's number type does not accept. Every number in the receipt is now written out in full,
+0.00000005. The figures in the table, the chart and the notes are unchanged.
 
 ### 2026-12-22 · Standardizing by age (0.11.0)
 

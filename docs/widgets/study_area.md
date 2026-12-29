@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-21_
+_Created 2026-10-19 · Updated 2026-12-28_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -55,7 +55,9 @@ country reads the list.
 3. Either draw — **Bounding box**, **Polygon** or **Point and radius** — or open **Use an
    administrative boundary**, enter a country, pick a level, press **Check this level**, and choose
    the units you need. Or open **Use a boundary file you already have**, name the property holding each boundary's
-   name, and choose a GeoJSON file.
+   name, and choose a boundary file: GeoJSON, a GeoPackage (`.gpkg`), KML, KMZ, or a zipped Shapefile with its `.prj`.
+   A GeoPackage or zip with more than one polygon layer offers **Which layer**; its first is read until you choose
+   another.
 
    **An area across a border.** Press **Use** for the first units. Then enter another country or level, choose its
    units, and press **Add to the area**. The area keeps what it had and adds them. Each part keeps its own boundary's
@@ -64,7 +66,7 @@ country reads the list.
    **Too big?** Each unit in the area is listed under **In the area**. Tick the ones to take out and press **Remove the
    ticked units**. A unit's every part goes with it. A boundary no unit is left from goes too, with its source and
    licence. At least one unit stays; to start again, use the units you want.
-4. Press **Apply study area**.
+4. Press **Apply**. Cancel, × and Escape ask before discarding a changed area.
 5. Name it in the panel's **Label** field and press **Apply label**. The name says what the area is, and it travels
    into the receipts and onto the map inside **Configure…**.
 
@@ -162,6 +164,33 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
 
 ## History
+
+### 2026-12-28 · Short Shapefile records (0.20.1)
+
+**Fixed:** A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record.
+
+### 2026-12-26 · Boundaries from a zipped Shapefile (0.20.0)
+
+**Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A zip of several layers asks which. The reader is the one every
+vector input uses, and the lab checks it against GDAL (check 95).
+
+### 2026-12-25 · Boundaries from a GeoPackage, KML or KMZ (0.19.0)
+
+**Added:** **Use a boundary file you already have** reads a GeoPackage, KML or KMZ as well as GeoJSON, as Polygon layer
+does. A GeoPackage's polygon layers are read in EPSG:4326 or a WGS84 UTM zone, and where it holds more than one,
+**Which layer** chooses. A KML polygon keeps its holes, and a placemark's name, description and extended data are its
+properties, so a district code kept there can name each boundary. A pin or a path in the file is counted as skipped.
+
+### 2026-12-25 · Area follows the outline’s straight edges (0.18.1)
+
+**Changed:** The share of the area each candidate country holds is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
+
+### 2026-12-24 · The map editor in the standard dialog (0.18.0)
+
+**Changed:** the map editor for the study area is the standard step dialog: its heading, a 44 px ×, and **Cancel** and
+**Apply** at its foot. **Apply** stays disabled until the shape is valid, and Cancel, × and Escape now ask before
+discarding a changed study area; before, Cancel discarded a drawn shape without asking.
 
 ### 2026-12-21 · One place to name a study area (0.17.5)
 

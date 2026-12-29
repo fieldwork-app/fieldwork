@@ -22,7 +22,7 @@ test('Tabular data imports a long-format extract, displays it and replays offlin
 
   await page.locator('#configure-step').click();
   await expect(page.locator('#table-dialog')).toBeVisible();
-  await expect(page.locator('#table-save')).toBeDisabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeDisabled();
 
   await page.locator('#table-file').setInputFiles({name:'ph-slr-psgc.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await expect(page.locator('#table-keys')).toBeVisible();
@@ -35,7 +35,7 @@ test('Tabular data imports a long-format extract, displays it and replays offlin
   await expect(page.locator('#table-shape-says')).toContainText('already be in LONG format');
   // ADVICE, NOT A BLOCK, since 2026-11-06 (experiment 180): read as wide, every row would be kept and each repeat
   // reported, so Save stays available. Taking the advice reads it as long.
-  await expect(page.locator('#table-save')).toBeEnabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
   await page.locator('#table-shape-accept').click();
   await expect(page.locator('#table-shape-alert')).toBeHidden();
 
@@ -64,15 +64,15 @@ test('Tabular data imports a long-format extract, displays it and replays offlin
   // because a file refused here could not be diagnosed. 164.
   await page.locator('#table-keys input[value="year"]').uncheck();
   await expect(page.locator('#table-error')).toBeHidden();
-  await expect(page.locator('#table-save')).toBeEnabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
   await page.locator('#table-keys input[value="year"]').check();
-  await expect(page.locator('#table-save')).toBeEnabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
 
   await page.locator('#table-unit').fill('metre');
   await page.locator('#table-unit').blur();
   await expect(page.locator('#table-reconcile')).toContainText('in metre, as you stated it');
 
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   await expect(page.locator('.inspector')).toContainText('ph-slr-psgc.csv');
   await expect(page.locator('.inspector')).toContainText('6 rows, 1 values absent and kept as unknown');
@@ -143,7 +143,7 @@ test('a wide table imports, and the refusals each shape can state still hold',as
   await expect(page.locator('#table-shape-alert')).toBeHidden();
   await expect(page.locator('#table-status')).toContainText('2 rows × 2 value columns');
   await expect(page.locator('#table-status')).toContainText('= 4 values');
-  await expect(page.locator('#table-save')).toBeEnabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
 
   // A column cannot be both the subject and a variable of it. Reflected in the controls -- the
   // value box for a key column is disabled -- and refused underneath either way.
@@ -157,7 +157,7 @@ test('a wide table imports, and the refusals each shape can state still hold',as
   await expect(page.locator('#table-value')).toBeVisible();
   await page.locator('#table-value').selectOption('psgc_code');
   await expect(page.locator('#table-error')).toContainText('cannot also be a key');
-  await expect(page.locator('#table-save')).toBeDisabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeDisabled();
 
   // A value that is not a number is not read as one, in either shape.
   await page.locator('#table-file').setInputFiles({name:'text.csv',mimeType:'text/csv',
@@ -169,7 +169,7 @@ test('a wide table imports, and the refusals each shape can state still hold',as
   for(const key of ['psgc_code','scenario'])await page.locator(`#table-keys input[value="${key}"]`).check();
   for(const other of ['value_m','value_b'])await page.locator(`#table-keys input[value="${other}"]`).uncheck();
   await expect(page.locator('#table-error')).toBeHidden();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('[data-table-findings]')).toContainText('Data quality:');
   await expect(page.locator('[data-table-findings]')).toContainText('1 value that is not a number');
   await page.locator('#table-quality').click();

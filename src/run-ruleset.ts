@@ -5,7 +5,7 @@ import {authoredConclusions,authoredDataIssues,authoredFacts,authoredProjection,
 import {authoredUnitProblems,compileAuthoredRuleset,evaluatedDirectly,fieldsRead} from './authored-rules.js';
 import {issueFacts} from './data-issues.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {evaluateAuthored,evaluatedTable,evaluationSentence,localName} from './rule-evaluation.js';
+import {evaluateAuthored,evaluatedTable,rulesetMethod,localName} from './rule-evaluation.js';
 import {bindParameters,publishedRuleset,resolveRuleset,rulesetCitation,sourceDeclarationGaps,tableContractFindings,type Ruleset} from './rulesets.js';
 import {provenanceOf,type InputProvenance} from './input-provenance.js';
 import type {PointCollection} from './types.js';
@@ -117,7 +117,10 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
       if(!records.length)throw new Error('Connect records to apply rules to. There is nothing to apply them to.');
       const evaluation=evaluateAuthored(records,authored.fields,authored.rules as never,bound,authored.order,authored.otherwise??[]);
       const dataIssues=[...contract,...authoredDataIssues(subjects,authored.fields.filter(f=>fieldsRead(authored.rules as never).has(f.predicate)))];
-      const method=evaluationSentence(evaluation,records.map(r=>r.label));
+      // FOR THE READER OF METHODS (0.237 item 33, notes-12): the step, each rule by what it gives, the records counted.
+      const noun=(subjects as unknown as import('./data-table.js').DataTable).record;
+      const method=rulesetMethod(evaluation,{label:node.params.label,rules:authored.rules as never,otherwise:authored.otherwise??[],
+        ...(noun?{one:noun.one,many:noun.many}:{})},records.map(r=>r.label));
       const table=(subjects as unknown as import('./data-table.js').DataTable).kind==='data-table'
         ?evaluatedTable(subjects as unknown as import('./data-table.js').DataTable,evaluation):null;
       // POLYGONS CARRY THEIR CLASS, the method and the layer's name (audit ruleset-7), as on the reasoner's path: the first

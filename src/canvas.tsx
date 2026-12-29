@@ -3,6 +3,28 @@ import type {Workflow,WorkflowNode,NodeDefinition,NodeType} from './types.js';
 import {PORT_ROLES,portBase,portRows,MORE_HANDLE} from './port-names.js';
 import {readyToFit,FIT_PADDING} from './canvas-fit.js';
 import {symbolOf,symbolShapes,sourceSymbol,SYMBOL_WORDS,type PortSymbol} from './port-symbols.js';
+
+/** ESCAPE DISMISSES A TIP (ui-5, WCAG 1.4.13): every description or output tip showing, on a hovered or focused step or
+ *  library tile, is hidden until the pointer or focus leaves the element showing it. Registered once for the page. */
+if(typeof document!=='undefined'&&!(globalThis as {__tipEscape?:boolean}).__tipEscape){
+  (globalThis as {__tipEscape?:boolean}).__tipEscape=true;
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const showing=[...document.querySelectorAll<HTMLElement>('.node:hover,.palette-node:hover,.palette-node:focus-visible,.react-flow__handle.node-output:hover')];
+    const focused=document.activeElement?.closest('.react-flow__node')?.querySelector<HTMLElement>(':scope>.node');
+    if(focused)showing.push(focused);
+    const fresh=showing.filter(el=>!el.hasAttribute('data-tip-dismissed'));
+    // ONE ESCAPE, ONE THING: dismissing a tip is all it does, so the step keeps its focus and its selection.
+    if(fresh.length)event.stopPropagation();
+    for(const el of fresh){
+      el.setAttribute('data-tip-dismissed','');
+      const host=el.closest('.react-flow__node')??el;
+      const clear=()=>{el.removeAttribute('data-tip-dismissed');host.removeEventListener('pointerleave',clear);host.removeEventListener('focusout',clear);};
+      host.addEventListener('pointerleave',clear);host.addEventListener('focusout',clear);
+    }
+  },true);
+}
+
 export interface NodeDescription extends Record<string,unknown> {definition:NodeDefinition;
   /** The node found something at the run. Separate from `alert`, which is the text on the badge:
    *  closing the badge takes the text away and must not take away the signal that there is
@@ -171,7 +193,7 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
           if(!r){r=portRows((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,graph.edges.filter(x=>x.to===e.to).map(x=>x.port));rows.set(e.to,r);}
           return r.get(e.port)??e.port;};
         setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:handleOf(e),type:'default',
-          selected:e.id===chosenEdge,style:e.id===chosenEdge?{stroke:'#0f4a3d',strokeWidth:4}:{stroke:'#9fb5a5',strokeWidth:1.7},interactionWidth:8})));
+          selected:e.id===chosenEdge,style:e.id===chosenEdge?{stroke:'var(--edge-selected)',strokeWidth:4}:{stroke:'var(--edge-stroke)',strokeWidth:2},interactionWidth:8})));
       };
       api.fit=()=>{fitsAsked.current++;setFitRequest(r=>r+1);};api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;
       // A NEW NODE IS PLACED WHERE IT CAN BE SEEN (2026-11-28): the visible area, so a free place is looked for there first,
@@ -226,12 +248,12 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
       onNodesDelete={ns=>callbacks.remove(ns.map(n=>n.id))} onEdgesDelete={es=>callbacks.removeEdges(es.map(e=>e.id))}
       onEdgeClick={(_,e)=>callbacks.selectEdge(e.id)} onMove={(_,v)=>callbacks.zoom(v.zoom)}
       proOptions={{hideAttribution:true}} nodesDraggable={!busy} nodesConnectable={!busy} deleteKeyCode={busy?null:['Backspace','Delete']} minZoom={.3} maxZoom={1.8}
-      connectionLineStyle={{stroke:'#176b59',strokeWidth:2}} fitViewOptions={{padding:FIT_PADDING}}
+      connectionLineStyle={{stroke:'var(--edge-drawing)',strokeWidth:2}} fitViewOptions={{padding:FIT_PADDING}}
       // THE CANVAS KEEPS ITS OWN COLOURS. React Flow 13 follows the system colour mode unless told not to, so a
       // practitioner whose machine is in dark mode would get a dark canvas under Fieldwork's own theme, which the
       // application never asked for and the Theme control does not know about. Opted out until the two are one choice.
       forceColorMode="light">
-      <Background color="#c8d3c1" gap={18} size={1}/>
+      <Background gap={18} size={1}/>
     </ReactFlow>;
   }
   /** THE CONNECTION UNDER A CLICK ON THE CANVAS (gate 230, 2026-11-20). xyflow marks every connection `nopan`, so a drag

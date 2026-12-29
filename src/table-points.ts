@@ -98,5 +98,7 @@ export function tablePointsFacts(entity:string,from:string,mapping:TableMapping,
     +`  fw:xAttribute ${q(mapping.x)};\n  fw:yAttribute ${q(mapping.y)};\n`
     +`  fw:placedRecordCount "${r.points.features.length-r.unplaced.length}"^^xsd:integer;\n`
     +`  fw:unplacedRecordCount "${r.unplaced.length}"^^xsd:integer;\n`
-    +`  fw:distinctPositionCount "${r.positions}"^^xsd:integer.\n`;
+    +`  fw:distinctPositionCount "${r.positions}"^^xsd:integer;\n`
+    // The rows the sentence says share a position (validate:sentence-numbers, 2026-12-28).
+    +`  fw:sharedPositionRecordCount "${r.sharedPosition}"^^xsd:integer.\n`;
 }

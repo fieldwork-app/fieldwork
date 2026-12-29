@@ -76,8 +76,8 @@ async function provinces(page,as,iso,names){
   await expect(page.locator('#area-boundary-units')).toBeVisible({timeout:120_000});
   await page.locator('#area-boundary-pick').selectOption(names.map(label=>({label})));
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
-  await expect.poll(()=>page.locator('#area-dialog').evaluate(d=>d.open),{timeout:120_000}).toBe(false);
+  await page.locator('#area-dialog #config-apply').click();
+  await expect(page.locator('#area-dialog')).toHaveCount(0,{timeout:120_000});
 }
 async function configure(page,as,dialog,fill){
   await node(page,as).dispatchEvent('click');
@@ -207,7 +207,7 @@ test('The Ebola example opens with its border workflow, and the band keeps 5 and
   await page.locator('[data-view="project"]').click();
   await page.locator(`[data-open-example="${id}"]`).click();
   await expect(page.locator(`[data-example-status="${id}"]`)).toContainText('digest matched',{timeout:120_000});
-  await expect(page.locator('#project-select option:checked')).toContainText('2 workflows');
+  await expect(page.locator('#project-select option:checked')).toContainText('5 workflows');
   expect(pin.uses).toEqual(expect.arrayContaining(['buffer_point','clip_points_to_area','line_input','find_health_facilities']));
   const value=await page.locator('#workflow-select option').evaluateAll(os=>os.find(o=>o.textContent.includes('health facilities'))?.value);
   expect(value,'the border workflow is in the project').toBeTruthy();

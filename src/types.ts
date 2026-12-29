@@ -226,7 +226,10 @@ export interface ParamsByType {
   mean_center:{label:string;zone:number;hemisphere:'north'|'south';weightField?:string};
   compare_point_sets:{label:string;zone:number;hemisphere:'north'|'south';centers?:boolean};
   comparison_map:{label:string};
-  donut_geomask:{label:string;innerM:number;outerM:number;seed:number;radialDraw?:'distance'|'area';drawMoves?:boolean};
+  donut_geomask:{label:string;innerM:number;outerM:number;seed:number;radialDraw?:'distance'|'area';drawMoves?:boolean;
+    /** False keeps the points out of no held water: the lakes the boundaries repository holds for a picked study area are
+     *  used unless this says not (TODO item 42). */
+    heldWater?:false};
   aggregate_points_to_h3_cell:{label:string;resolution:number;minOccupancy:number};
   buffer_area:{label:string;distanceM:number};
   table_input:{
@@ -323,7 +326,9 @@ export interface ParamsByType {
     offered?:{url?:string;from?:{example:string;path:string};filename:string;credit:string;width?:number;height?:number}};
   /** Retired 2026-11-05; the params a saved one held, so it can be named when refused. */
   rate_ratio:{label:string;compared:string;reference:string;level:90|95|99;method:'log-normal'};
-  rate:{label:string;source?:'points'|'table';
+  /** Time to event (data-1, experiment 265): the subjects' start, end and event, follow-up's end, groups and days. */
+  time_to_event:{label:string;startField?:string;endField?:string;eventField?:string;eventValues?:string[];followUpEnds?:string;groupBy?:string;riskAtDays?:number[]};
+  rate:{label:string;/** Polygons: one record per polygon, its columns, such as a unit's land_km2 (TODO item 42). */source?:'points'|'table'|'polygons';
     /** How a table holds the two numbers: one row per measure (`long`, the default), or both on one row (`wide`). */
     tableForm?:'long'|'wide';measureKey?:string;
     /** A 95% interval for each proportion (0.220): the table becomes one row per group and statistic. */
@@ -571,7 +576,9 @@ export interface ParamsByType {
     /** REPORTING COMPLETENESS (fepi-4, 0.236): the column naming each record's reporting unit; the register's column naming
      *  the units that should report, where a register is connected; and the target, a percentage (80, IDSR's, if unset). */
     unitField?:string; registerColumn?:string; completenessTarget?:number};
-  summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area'};
+  summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area';
+    /** Dissolve by a column (gis-5): one polygon per value, with its parts and the sums of `sum`. */
+    groupBy?:string;sum?:string[]};
   snap_to_network:{label:string;zone:number;hemisphere:'north'|'south';maxSnapM:number};
   /** `zone`, `hemisphere` and `maxSnapM` are OPTIONAL: they are needed only for origins this
    *  step has to attach to the network itself. Points arriving already snapped are used as
@@ -717,6 +724,11 @@ export interface ParamsByType {
     over?:'points'|'areas';
     /** Over areas, also each area's mean, smallest and largest cell value (2026-11-11). Off by default. */
     cellStatistics?:boolean;
+    /** Over areas, how a cell counts (gis-4, 2026-12-25): whole where its centre is inside or on the area (the default,
+     *  and every workflow saved before), or by the share of it the area covers. */
+    cellWeight?:'centre'|'covered';
+    /** THE VALUES WHOSE CELLS ARE COUNTED in each area (0.237): a `cells_<value>` and a `share_<value>` column each. */
+    countValues?:number[];
     /** For satellite files (experiment 180): the quality rule at points, the layer, the rule over areas, the place column
      *  and the temperature unit, as the satellite sampler held them. */
     qaOperator?:'>='|'>'; layer?:string; qualityRule?:import('./satellite-areas.js').ModisQualityRule; placeColumn?:string;
@@ -734,7 +746,10 @@ export interface ParamsByType {
     /** WHICH POLYGON KEPT A POINT, where the mask is a layer (2026-11-24). A layer is many masks, and "inside the
      *  buffer" loses what a border question is asking: WHICH stretch this facility is near. Unused with a study
      *  area, which has one mask and nothing to name. */
-    insideAttribute?:string};
+    insideAttribute?:string;
+    /** THE POLYGON'S COLUMNS COPIED ONTO EACH POINT, and the points outside kept with them empty (gis-5, 2026-12-26).
+     *  With a polygon layer only. */
+    carryColumns?:string[];keepOutside?:boolean};
   /** Record linkage across point layers. Every threshold is a knob and every knob reaches the
    *  receipt: the practitioner, 2026-10-21, *"Thresholds are knobs and settings should show up in
    *  N3 receipts."* `decisions` holds the review band's human answers, each pinned to a signature

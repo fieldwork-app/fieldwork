@@ -15,8 +15,8 @@ const importTable=async (page,name,csv)=>{
   await expect(page.locator('#table-dialog')).toBeVisible();
   await page.locator('#table-file').setInputFiles({name,mimeType:'text/csv',buffer:Buffer.from(csv)});
   await expect(page.locator('#table-keys')).toBeVisible();
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
 };
 

@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {unzipSync} from 'fflate';
 import {Parser,Store} from 'n3';
 import {parseCSV} from '../build/input-data.js';
-import {tablePoints,tablePointsSentence} from '../build/table-points.js';
+import {tablePoints,tablePointsSentence,tablePointsFacts} from '../build/table-points.js';
 import {groupTable} from '../build/group-table.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
 import {validateGraph} from '../scripts/validate-ontology.mjs';
@@ -17,6 +17,14 @@ const row=(key,value=1)=>({key,value});
 const table=rows=>({kind:'data-table',keys:['site','Latitude','Longitude'],valueField:'value',rowCount:rows.length,
   missingValueCount:0,rows});
 const mapping={x:'Longitude',y:'Latitude',id:'site',name:'site'};
+
+// EVERY NUMBER THE SENTENCE STATES IS IN THE RECEIPT (validate:sentence-numbers, 2026-12-28): the drc-ebola example's
+// bat records, 162 of 418 sharing a position, were the first to reach this branch, and 162 was in no result of the step.
+test('the rows that share a position are counted in the receipt as the sentence states them',()=>{
+  const r=tablePoints(table(Array.from({length:12},()=>row({site:'5-110',Latitude:'40.816',Longitude:'-73.902'}))),mapping);
+  assert.match(tablePointsSentence(r,mapping),/11 rows share a position/);
+  assert.match(tablePointsFacts('<urn:x>','<urn:y>',mapping,r),/fw:sharedPositionRecordCount "11"\^\^xsd:integer/);
+});
 
 test('one point per row, x the longitude and y the latitude, every column kept',()=>{
   const r=tablePoints(table([row({site:'5-110',Latitude:'40.816',Longitude:'-73.902'},3653),

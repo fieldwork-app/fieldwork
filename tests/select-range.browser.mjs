@@ -45,7 +45,7 @@ test('a range of dates is two fields, and a long list of values can be searched'
   await expect(page.locator('#table-keys')).toBeVisible();
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('visits');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await add(page,'select_rows');const days=await newest(page,'select_rows');
   await page.locator('#tidy-button').click();await page.waitForTimeout(400);
   await page.locator('.react-flow__controls-fitview, [aria-label="fit view"]').first().click().catch(()=>{});
@@ -106,7 +106,8 @@ test('a range of dates is two fields, and a long list of values can be searched'
   const download=page.waitForEvent('download');await page.locator('#download-evidence').click();
   const evidence=JSON.parse(await readFile(await (await download).path(),'utf8'));
   const receipt=evidence.receipts.find(r=>r.nodeId===days);
-  expect(receipt.method).toBe('kept date from 2023-06-01 to 2023-06-14, both ends included');
+  // For the reader of Methods (0.237 item 33), where this line is printed as written.
+  expect(receipt.method).toMatch(/^In ".+", 14 of the 60 \w+ were kept: those whose date is from 2023-06-01 to 2023-06-14, both ends included\.$/);
   expect([receipt.kept,receipt.dropped]).toEqual([14,46]);
   // The Inspector's Result says the same, in one line.
   await page.locator('[data-view="workflow"]').click();

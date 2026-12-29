@@ -33,7 +33,7 @@ test('a study area of 26 provinces and 195,000 vertices is drawn on a Map, with 
   await page.locator('#area-boundary-pick').selectOption(Array.from({length:all},(_,i)=>({index:i})));
   await page.locator('#area-boundary-use').click();
   await page.waitForTimeout(3000);
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect(page.locator('#area-dialog')).toBeHidden({timeout:120000});
   await page.locator('[data-add="map_output"]').click();
   const mid=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='map_output').id);

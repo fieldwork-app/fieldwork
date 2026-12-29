@@ -1,6 +1,6 @@
 # Sample a raster at points or over areas
 
-_Created 2026-11-09 · Updated 2026-12-21_
+_Created 2026-11-09 · Updated 2026-12-28_
 
 **A grid's value at each point, or its total over each area.** The ground's height at each clinic; the people a
 population grid places in each district; the satellite's NO₂ over each monitor, day by day.
@@ -65,9 +65,11 @@ population grid, such as WorldPop, GRID3 or GHS-POP, that total is the grid's es
 | --- | --- |
 | the attribute you name, `total` by default | the sum of the cells with a value; empty where no cell had one |
 | `cells` | how many cells were added |
+| `cells_covered` | only when each cell counts by its share: the cells with a value, in whole cells’ worth |
 | `cells_no_data` | cells inside the area the raster marks as no data: they add nothing, and are not zero |
 | `cells_outside_raster` | cells of the area beyond the raster's window: the window does not cover that part of the area |
 | `cell_mean`, `cell_min`, `cell_max` | only when asked for: the mean, smallest and largest of the cells with a value |
+| `cells_<value>`, `share_<value>` | only for the values you name: how many cells hold that value, and their share of the cells with a value |
 
 **Also the mean, smallest and largest cell.** Tick *Also give each area's mean, smallest and largest cell value* in
 **Configure…** and each area carries three more columns, `cell_mean`, `cell_min` and `cell_max`, of the cells with a
@@ -79,8 +81,20 @@ has none of the three.
 itself; widen the Raster input's window to cover it. Areas come from a **Polygon layer**, or from a **Study area**:
 its units, such as districts picked from an administrative boundary, or the whole boundary as one area.
 
-**A cell counts whole, or not at all.** It is not split by the area's edge. A 100 m cell matters little to a
-district and more to a ward of a few hectares.
+**A cell counts whole, or by its share.** By default a cell counts whole where its centre is inside or on the area,
+and not at all otherwise. A 100 m cell matters little to a district. On a coarse grid it matters a great deal: at
+0.25°, a small area can hold no cell centre at all and get no total.
+
+In **Configure…**, set **Each cell counts** to *by the share of it the area covers*. A cell the area's outline crosses
+then counts by how much of it lies inside, measured in longitude and latitude. Every area that covers part of a cell
+gets a total. With the zonal statistics, the mean and standard deviation weigh each cell by its share, and no median
+is given.
+
+**Count the cells of one kind.** On a raster of classes, such as land cover, a total means nothing. In **Configure…**,
+type the values to count in **Count the cells of these values in each area**, separated by commas, for example
+`6, 4`. Each area then gets `cells_6` and `share_6`, `cells_4` and `share_4`. A cell is counted by the same rule as the
+total: whole by its centre, or by the share the area covers. The share is out of the cells with a value, so no-data
+cells are left out of it. An area with no cell holding a value has an empty share.
 
 ## From satellite files
 
@@ -191,7 +205,10 @@ manual's table *at or above*. The Inspector lets you choose, and the result and 
   pixel, not a surface concentration a monitor measures.
 - **It will not read other products yet.** Sentinel-5P NO₂ (at points), MODIS land surface temperature and MODIS
   vegetation (at points or over areas), all on Planetary Computer, have readers. Ozone and aerosols say so when connected.
-- **It will not weight by population or by how much of a cell lies in an area.** A cell counts whole, or not.
+  Satellite files in a UTM zone, such as Sentinel-2's band 11, are read by **Raster input** from the satellite files;
+  connect that raster here.
+- **It will not weight by population.** Over areas, a cell counts whole by its centre, or by the share of it the area
+  covers where **Each cell counts** says so.
 
 ### What it costs
 
@@ -222,6 +239,33 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-28 · Memory refused for cell shares (0.15.1)
+
+**Fixed:** Where the kernel could not have the memory for crossed cells, it kept the sizes it had been asked for; it now keeps them only once the memory is had.
+
+### 2026-12-27 · The cells of named values, counted over areas (0.15.0)
+
+**Added:** over areas, from a raster, the values named in **Configure…** are counted in each area, in `cells_<value>`,
+with each one's share of the cells with a value in `share_<value>`. The count follows the rule the total uses, whole
+by the centre or by the share the area covers. The Methods sentence names the values counted.
+
+### 2026-12-25 · A raster in UTM, sampled in its own grid (0.14.0)
+
+**Added:** a raster in WGS84 UTM, from Raster input or Clip raster, is sampled in its own grid: each point, and each
+area's outline, is taken into the zone first. An outline's edges, straight in longitude and latitude, are cut until each
+piece lies within a millimetre of the edge as it falls in the zone. Totals and counts are the same as for a raster in
+longitude and latitude; the receipt says the cells were read in eastings and northings. Checked against GDAL and shapely
+in the lab (check 94).
+
+**Changed:** satellite files in a UTM zone connected here stop the step and say to read them with Raster input from the
+satellite files, then connect that raster here.
+
+### 2026-12-25 · Each cell by the share an area covers (0.13.0)
+
+**Added:** over areas, **Each cell counts** in Configure…: whole where its centre is inside or on the area, as before, or by the share of it the area covers. By share, a small area on a coarse grid gets the cells it covers instead of no total, and each area carries `cells_covered`. Saved workflows keep counting whole.
+
+**Changed:** `area_km2`, and so `density_km2`, are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
 
 ### 2026-12-21 · Named by the shared form, whichever source it reads (0.12.2)
 

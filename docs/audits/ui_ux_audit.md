@@ -1,6 +1,6 @@
 # UI, UX, and low-vision accessibility audit of Fieldwork: workspace, Configure dialogs, and identity & credentials
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-24_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every layout
 measurement, CSS rule, contrast ratio, keyboard path, dialog contract, and identity/credential flow cited below was
@@ -197,6 +197,7 @@ RStudio), Fieldwork solves several notoriously difficult UI problems unusually w
 - **Recommendation:** Migrate the remaining `#inspector-content` inputs into `openConfigDialog` (locked by a read-only
   Inspector DOM test) and add `validate:theme-tokens` banning unthemed hex literals in `flow.css`, `study-area.css`, and
   `src/*.tsx`.
+- **Done 2026-12-24 (0.237):** the Inspector rules styled elements that no longer exist and are removed; the 217 numbered tokens are one value per family in every theme, with the canvas role, port and halo colours named; `validate:theme-tokens` bans numbered colour tokens everywhere and colour literals outside custom properties in `flow.css`, `study-area.css` and `src/*.tsx`. Recorded in TODO under `ui-9`.
 
 ---
 

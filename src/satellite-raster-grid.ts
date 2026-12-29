@@ -15,7 +15,7 @@ export async function satelliteGrid(read:SatelliteRaster,reader:GridReader,layer
   area:Boundary):Promise<RasterGrid>{
   const layer=reader.layers[layerKey]!;
   const metadata:RasterMetadata={width:read.width,height:read.height,bands:1,bounds:read.bounds,origin:read.origin,
-    resolution:read.resolution,crs:'EPSG:4326',rasterType:'PixelIsArea',noData:null,bits:32,sampleFormat:3,compression:1,
+    resolution:read.resolution,crs:read.crs,rasterType:'PixelIsArea',noData:null,bits:32,sampleFormat:3,compression:1,
     blockWidth:read.width,blockHeight:1,bytesPerPixel:4,geoKeys:{},gdal:null,band:null,
     description:`${layer.label} from ${product.route.label}`};
   const sha256=hex(await crypto.subtle.digest('SHA-256',read.values.slice().buffer as ArrayBuffer));
@@ -36,7 +36,7 @@ export async function satelliteGrid(read:SatelliteRaster,reader:GridReader,layer
 
 /** What the run read, said: how many files, the window, the cell size, and how many cells hold no value. */
 export function satelliteRasterSentence(c:SatelliteRasterCounts,layerLabel:string,product:SatelliteProduct):string{
-  const arcsec=(v:number)=>`${+(Math.abs(v)*3600).toFixed(2)}″`;
+  const arcsec=(v:number)=>c.metres?`${+Math.abs(v).toFixed(2)} m`:`${+(Math.abs(v)*3600).toFixed(2)}″`;
   return `${layerLabel} read from ${c.filesReaching} of ${c.files} file${c.files===1?'':'s'} of ${product.route.label} over the study area's `
     +`bounding window: ${c.width.toLocaleString('en')} by ${c.height.toLocaleString('en')} cells of ${arcsec(c.resolution[0])} by ${arcsec(c.resolution[1])}, `
     +`at the files' own cells, nothing resampled. ${c.noData?`${c.noData.toLocaleString('en')} cells have no value.`:'Every cell has a value.'}`;
@@ -50,7 +50,7 @@ export function satelliteRasterReceipt(node:WorkflowNode<'raster_input'>,grid:Ra
   const facts='@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix dcat: <http://www.w3.org/ns/dcat#>.\n@prefix dct: <http://purl.org/dc/terms/>.\n'
     +`${activity} a fw:RasterInputReading, prov:Activity; prov:used <${area.areaId}>; fw:rasterMaskMethod "bounding-window"; fw:filesRead ${c.filesReaching}; fw:filesFound ${c.files}.\n`
     +`${result} a fw:RasterDataset, dcat:Dataset, prov:Entity; prov:wasGeneratedBy ${activity}; fw:rasterWidth ${c.width}; fw:rasterHeight ${c.height}; `
-    +`fw:rasterCRS <http://www.opengis.net/def/crs/EPSG/0/4326>; fw:pixelSizeX ${c.resolution[0]}; fw:pixelSizeY ${c.resolution[1]}; fw:cellsWithoutValue ${c.noData}; `
+    +`fw:rasterCRS <http://www.opengis.net/def/crs/EPSG/0/${grid.metadata.crs.slice(5)}>; fw:pixelSizeX ${c.resolution[0]}; fw:pixelSizeY ${c.resolution[1]}; fw:cellsWithoutValue ${c.noData}; `
     +`fw:sha256 "${grid.asset.sha256}"; dct:source ${JSON.stringify(product.route.label)}${product.route.collection_url?`; prov:wasDerivedFrom <${product.route.collection_url}>`:''}.\n`
     +`<${area.areaId}> geo:hasGeometry <${area.geometryId}>.\n<${area.geometryId}> a geo:Geometry; geo:asWKT ${JSON.stringify('<'+CRS84+'> '+geometryWKT(area.boundary))}^^geo:wktLiteral.\n`;
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method} as unknown as Receipt;

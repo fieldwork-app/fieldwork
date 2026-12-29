@@ -99,7 +99,7 @@ test('the worked example is rebuilt from an empty canvas and the published input
   await page.locator('#area-box-width').fill(CENTRE.width);
   await page.locator('#area-box-height').fill(CENTRE.height);
   await page.locator('#area-box-create').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
 
   // 2. THE SUB-DISTRICTS, read from the published file and named by their own property.
   await add(page,'polygon_input');

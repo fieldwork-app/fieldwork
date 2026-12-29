@@ -178,10 +178,12 @@ function rulePreview(kit:RulesetKit,nodeId:string):{records:import('./authored-a
 const UNIT_IRIS:Record<string,string>={
   // Counts, by what they count (2026-11-08, for the rules worked example): each is a number of something.
   houses:'NUM',deaths:'NUM',visits:'NUM',records:'NUM',doses:'NUM',
+  // A raster's cells, as Sample a raster counts them over an area, and an area in km² (gis-2, 2026-12-25).
+  cells:'NUM','km²':'KiloM2',km2:'KiloM2','square kilometres':'KiloM2','square kilometers':'KiloM2',
   years:'YR',year:'YR',kilograms:'KiloGM',kilogram:'KiloGM',kg:'KiloGM',milligrams:'MilliGM',milligram:'MilliGM',mg:'MilliGM',
   'degrees celsius':'DEG_C','°c':'DEG_C','degrees fahrenheit':'DEG_F','°f':'DEG_F',
   proportion:'FRAC',fraction:'FRAC',count:'NUM',children:'NUM',people:'NUM',cases:'NUM',minutes:'MIN',minute:'MIN',min:'MIN',hours:'HR',hour:'HR',hr:'HR',seconds:'SEC',second:'SEC',days:'DAY',day:'DAY',metres:'M',meters:'M',m:'M',kilometres:'KiloM',kilometers:'KiloM',km:'KiloM',millimetres:'MilliM',millimeters:'MilliM',millimetre:'MilliM',millimeter:'MilliM',mm:'MilliM',percent:'PERCENT','%':'PERCENT'};
-const unitIriFor=(label?:string)=>{
+export const unitIriFor=(label?:string)=>{
   const code=UNIT_IRIS[(label??'').trim().toLowerCase()];
   return code?`http://qudt.org/vocab/unit/${code}`:undefined;
 };
@@ -566,7 +568,9 @@ export function currentRulesets():Ruleset[]{
  *  value, which the first three can leave out (2026-11-15: Oswego's two unreadable onset times were the fifth sentence). */
 export function rulesResultLine(method:string):string{
   const sentences=method.split('. ').map(x=>x.trim()).filter(Boolean);
-  const kept=sentences.filter((x,i)=>i<3||/no value|no date and time|an empty value|otherwise/.test(x));
+  // THE VALUE GIVEN WHEN NO RULE GIVES ONE is kept: since 0.29.0 the method says so in those words, not "otherwise",
+  // and the Result line had dropped it (found by the gate, 2026-12-28).
+  const kept=sentences.filter((x,i)=>i<3||/no value|no date and time|an empty value|otherwise|given when no rule gives one/.test(x));
   return kept.join('. ').replace(/\.?$/,'.');
 }
 

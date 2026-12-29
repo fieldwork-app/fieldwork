@@ -17,15 +17,19 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | web-mercator-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | date-forms-001 | week-ids-001 | web-mercator-001
+//                   | survey-design-goma-001, rate-survey-goma-001, two-by-two-survey-goma-001, regression-survey-goma-001 (read the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
-//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
+//                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
+//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001 | shapefile-001
+//                   | time-to-event-001 (reads example-2015-mers-korea beside this repository)
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {declaredComputation} from './computation-digest.mjs';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
 import {clipRaster,encodeRaster} from '../build/raster.js';
 import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
+import {areaTotals,crossedCells} from '../build/raster-areas.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {snapToNetwork} from '../build/network-snap.js';
 import {reachableNodes} from '../build/reachable-nodes.js';
@@ -33,7 +37,9 @@ import {johnSnowExample,snowCurveExample,snowDeathsExample} from '../build/john-
 import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
-import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchments.js';
+import {timeToEvent,timeToEventTable} from '../build/time-to-event.js';
+import {clipPointsToPolygons} from '../build/clip-points.js';
+import {voronoi,clipPolygons,summarizePolygons,isochrone,metric} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
 import {aggregateHex,moveDonut,displacementBand,nearerOriginals,spatialK} from '../build/geoprivacy.js';
@@ -57,6 +63,7 @@ import {rateTwoByTwoSentence,computeTwoByTwo} from '../build/two-by-two.js';
 import {DESIGN_LICENCES,includedMeasures,boxedMeasures,readUnderDesign} from '../build/study-design.js';
 import {surveySampleSize,twoGroupSampleSize} from '../build/sample-size.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
+import {hydrateWorkflow as hydrated} from '../build/project.js';
 import {hagellochPeopleExample} from '../build/hagelloch-example.js';
 import {inspectRaster,readRasterWindow,rasterWindow} from '../build/raster.js';
 import {sampleRaster} from '../build/sample-raster.js';
@@ -150,6 +157,37 @@ const canonical=value=>JSON.stringify(value,(key,inner)=>{
   return Object.fromEntries(keys.sort().map(k=>[k,inner[k]]));
 });
 const canonicalDigest=value=>sha256(Buffer.from(canonical(value),'utf8'));
+/** MATCHED SETS MADE UP FOR LAB CHECK 92 (item 28): 240 sets of one case and 1 to 4 controls, from a fixed linear
+ *  congruential sequence, with exposure more likely in cases, a numeric age and a three-valued site for each person; then one set of
+ *  each kind the steps leave out: two cases, no case, no control, a missing value, a value not named. */
+// THE 1:4 ENDOMETRIAL SETS (item 28): bdendo at the commit widgets/examples.json pins, the columns the example's second
+// workflow and lab check 92 read, every value as the file writes it.
+function endometrialSets(){
+  const pin=JSON.parse(readFileSync(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+    .find(e=>e.id==='urn:fieldwork:example:los-angeles-endometrial-1976');
+  const dir=new URL('../../example-1976-los-angeles-endometrial/',import.meta.url);
+  if(!existsSync(dir))throw new Error('example-1976-los-angeles-endometrial is not on this machine beside this repository.');
+  const text=execFileSync('git',['-C',dir.pathname,'show',`${pin.commit}:data/bdendo.csv`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+  const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+  const rows=csv.rows.map(r=>Object.fromEntries(['set','d','est','gall'].map(c=>[c,(r[at[c]]??'').trim()])));
+  return {rows,source:`example-1976-los-angeles-endometrial at ${pin.commit}, data/bdendo.csv: Epi 2.66's bdendo (GPL-2), from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.`};
+}
+
+function matchedSetRows(){
+  let seed=20261225;const next=()=>(seed=(Math.imul(seed,1103515245)+12345)>>>0)/4294967296;
+  const rows=[],sites=['north','river','town'];
+  for(let s=1;s<=240;s++){const controls=1+Math.floor(next()*4);
+    // SITE VARIES WITHIN A SET: one the same across a set is absorbed by the matching, and the model refuses it as collinear.
+    const person=(isCase)=>({set:`m${s}`,case:isCase?'1':'0',e:next()<(isCase?0.45:0.25)?'yes':'no',age:String(30+Math.floor(next()*40)),site:sites[Math.floor(next()*3)]});
+    rows.push(person(true));for(let j=0;j<controls;j++)rows.push(person(false));}
+  rows.push({set:'two-cases',case:'1',e:'yes',age:'41',site:'town'},{set:'two-cases',case:'1',e:'no',age:'42',site:'town'},{set:'two-cases',case:'0',e:'no',age:'43',site:'town'});
+  rows.push({set:'no-case',case:'0',e:'yes',age:'44',site:'river'},{set:'no-case',case:'0',e:'no',age:'45',site:'river'});
+  rows.push({set:'no-control',case:'1',e:'yes',age:'46',site:'north'});
+  rows.push({set:'missing',case:'1',e:'',age:'47',site:'north'},{set:'missing',case:'0',e:'no',age:'48',site:'north'});
+  rows.push({set:'unnamed',case:'1',e:'maybe',age:'49',site:'town'},{set:'unnamed',case:'0',e:'no',age:'50',site:'town'});
+  return {rows};
+}
+
 const base=(id,nodeType,label,implementation)=>({
   schema:'fieldwork/validation-fixture/1',fixtureId:id,exportedAt:new Date().toISOString(),
   application:{name:'Fieldwork',version},
@@ -199,10 +237,28 @@ const sohoVoronoiChain=()=>{
  *  example cannot be merged into Fieldwork, so a fixture built from it is built from a clone.
  *  Absent clone, absent fixture, said plainly rather than silently substituted.
  */
+/** A PROJECT BUNDLE READ AS IMPORT READS IT (2026-12-28): since 0.229 a table travels under payloads, named by
+ *  dataRef, and South London's export at 865d303 is the first of its pins to carry them. Each workflow is put back
+ *  whole, in the shape the bundle held it, so a builder that reads `document.nodes` finds its tables. */
+const readBundle=path=>{
+  // AT THE PINNED COMMIT (PR #69's review): the checkout beside this repository may be ahead of or behind the pin in
+  // widgets/examples.json, and a fixture is the pin's, as every other example builder here reads it.
+  const dir=new URL('./',path),name=dir.pathname.replace(/\/$/,'').split('/').pop();
+  const pin=JSON.parse(readFileSync(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+    .find(e=>e.repository?.replace(/\/$/,'').endsWith(`/${name}`));
+  if(!pin?.commit)throw new Error(`${name} is not pinned in widgets/examples.json.`);
+  const bundle=JSON.parse(gunzipSync(execFileSync('git',['-C',dir.pathname,'show',`${pin.commit}:fieldwork-project.json.gz`],
+    {maxBuffer:1<<30,env:OWN_REPO_ENV})));
+  for(const w of bundle.workflows??[]){
+    if(w.document?.workflow)w.document={...w.document,workflow:hydrated(w.document.workflow,bundle.payloads??{},true)};
+    else if(w.document)w.document=hydrated(w.document,bundle.payloads??{},true);
+  }
+  return bundle;
+};
 const southLondonTables=()=>{
   const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
   let bundle;
-  try{bundle=JSON.parse(gunzipSync(readFileSync(path)));}
+  try{bundle=readBundle(path);}
   catch{throw new Error('example-1855-cholera-south-london is not checked out beside this repository, '
     +'and these fixtures are built from its tables rather than from figures retyped here. '
     +'Clone it at ../example-1855-cholera-south-london and run this again.');}
@@ -884,6 +940,289 @@ const builders={
       note:'Project the input points to the declared CRS, average the coordinates without weights, and invert. Compare both the projected mean in metres and the returned CRS84 position as a ground separation.'
     },files:{}};
   },
+  async 'utm-001'(){
+    // A RASTER IN WGS84 UTM READ IN ITS OWN GRID (gis-2, decided 2026-12-25): points and outlines taken into it by the
+    // kernel's projection, cells sampled, totalled and clipped there. Two made-up grids whose cells each say where they are,
+    // row * 1000 + column: 20 m cells in zone 51 north by Manila, as Sentinel-2's band 11 is, and 30 m cells in zone 34
+    // south by Cape Town. Points and areas given in longitude and latitude, as every layer holds them.
+    const {pointsInGrid,boundaryInGrid,EDGE_TOLERANCE_M}=await import('../build/raster-crs.js');
+    const {sampleRasters}=await import('../build/sample-raster.js');
+    const grids=[{name:'manila-51n',crs:'EPSG:32651',origin:[280000,1621000],cell:20,width:60,height:50},
+      {name:'cape-town-34s',crs:'EPSG:32734',origin:[260000,6246000],cell:30,width:40,height:45}];
+    const cellsOf=g=>{const v=new Float32Array(g.width*g.height);for(let r=0;r<g.height;r++)for(let c=0;c<g.width;c++)v[r*g.width+c]=r*1000+c;return v;};
+    // EACH GRID AS A GEOTIFF IS READ: written in its zone and read back by Raster input's own reader.
+    const {writeGeoTiff}=await import('../build/raster.js');
+    const gridOf=async g=>{const values=cellsOf(g),blob=new Blob([writeGeoTiff(values,g.width,g.height,g.origin,[g.cell,-g.cell],'utm-001',g.crs)]);
+      const metadata=await inspectRaster(blob);return {metadata,values:(await readRasterWindow(blob,metadata,[0,0,g.width,g.height])).values};};
+    // THE PROJECTION ITSELF, at places that test it: by Manila, on the equator, at a zone's edge and 3.5 degrees past
+    // its central meridian on the far side (Sentinel-2 tiles reach past their zone), in the south, and at 80 degrees north.
+    const forward=[['EPSG:32651',120.98,14.6],['EPSG:32651',123,14.6],['EPSG:32651',117.5,14.6],['EPSG:32651',126.5,14.6],
+      ['EPSG:32636',33,0],['EPSG:32636',35.999,0.0001],['EPSG:32636',30.5,-0.0001],['EPSG:32734',18.42,-33.9],
+      ['EPSG:32734',21,-80],['EPSG:32633',15,80],['EPSG:32633',9,79.99],['EPSG:32760',179.99,-45]];
+    const inverse=[['EPSG:32651',199980,1700040],['EPSG:32651',309780,1590240],['EPSG:32651',500000,1614000],
+      ['EPSG:32636',500000,0],['EPSG:32636',166021.443,0],['EPSG:32734',833978.556,6000000],['EPSG:32734',500000,10000000-1]];
+    const projection={forward:forward.map(([crs,lon,lat])=>({crs,lonLat:[lon,lat],xy:pointsInGrid([[lon,lat]],{crs})[0]})),
+      inverse:inverse.map(([crs,x,y])=>({crs,xy:[x,y],lonLat:pointsInGrid([[x,y]],{crs},true)[0]}))};
+    // POINTS, on a lattice of longitude and latitude over each grid and past its edges, at steps no cell edge repeats.
+    const lattice=(g,n)=>{const [w,s]=pointsInGrid([[g.origin[0]-2*g.cell,g.origin[1]-(g.height+2)*g.cell]],{crs:g.crs},true)[0],
+      [e,nn]=pointsInGrid([[g.origin[0]+(g.width+2)*g.cell,g.origin[1]+2*g.cell]],{crs:g.crs},true)[0];
+      const out=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push([w+(e-w)*(i+0.37)/n,s+(nn-s)*(j+0.61)/n]);return out;};
+    const ring=(...p)=>[...p,p[0]];
+    // THE AREAS, placed by easting and northing within each grid and given in longitude and latitude to five decimals, as
+    // a drawn area would be: a quadrilateral, one with a long straight edge reaching 25 km past the grid's east side (it
+    // bows in UTM), one with a hole, and a triangle in the south.
+    const at=(g,x,y)=>pointsInGrid([[g.origin[0]+x,g.origin[1]-y]],{crs:g.crs},true)[0].map(v=>Math.round(v*1e5)/1e5);
+    const [m51,c34]=grids;
+    const areasOf={'manila-51n':[
+      {id:'quadrilateral',geometry:{type:'Polygon',coordinates:[ring(at(m51,133,121),at(m51,811,77),at(m51,905,693),at(m51,201,847))]}},
+      {id:'long-edge',geometry:{type:'Polygon',coordinates:[ring(at(m51,317,402),at(m51,25300,402),at(m51,25300,566),at(m51,317,566))]}},
+      {id:'with-hole',geometry:{type:'Polygon',coordinates:[ring(at(m51,61,59),at(m51,1137,59),at(m51,1137,941),at(m51,61,941)),
+        ring(at(m51,403,317),at(m51,403,683),at(m51,777,683),at(m51,777,317))]}}],
+      'cape-town-34s':[{id:'triangle',geometry:{type:'Polygon',coordinates:[ring(at(c34,97,113),at(c34,1103,401),at(c34,389,1271))]}}]};
+    const params={label:'Totals',attribute:'total',valueUnit:'',over:'areas'};
+    const cases=[];
+    for(const g of grids){
+      const grid=await gridOf(g),points=lattice(g,9);
+      const layer={type:'FeatureCollection',features:points.map((p,i)=>({type:'Feature',id:`p${i}`,properties:{},geometry:{type:'Point',coordinates:p}}))};
+      const sampled=sampleRasters(layer,[grid],{attribute:'v'}).value.features.map(f=>f.properties.v??null);
+      const areas=[];
+      for(const a of areasOf[g.name]){
+        const inGrid=boundaryInGrid(a.geometry,grid.metadata);
+        const centre=(await areaTotals([{id:a.id,name:a.id,geometry:a.geometry}],grid,params)).value.features[0].properties;
+        const clipped=clipRaster(grid,a.geometry,{method:'all-touched',marginPixels:0});
+        const m=clipped.metadata,column=Math.round((m.origin[0]-g.origin[0])/g.cell),row=Math.round((g.origin[1]-m.origin[1])/g.cell);
+        const kept=[];for(let r=0;r<m.height;r++)for(let c=0;c<m.width;c++)if(Number.isFinite(clipped.values[r*m.width+c]))kept.push([row+r,column+c]);
+        areas.push({id:a.id,geometry:a.geometry,inGrid:inGrid.coordinates,centre:{total:centre.total,cells:centre.cells,
+          cellsOutside:centre.cells_outside_raster},allTouched:{window:[row,column,m.height,m.width],kept}});
+      }
+      cases.push({name:g.name,grid:{crs:g.crs,origin:g.origin,resolution:[g.cell,-g.cell],width:g.width,height:g.height},
+        points,sampled,areas});
+    }
+    return {fixture:{
+      ...base('utm-001','raster_input','Raster input: a raster in WGS84 UTM read in its own grid','src/raster-crs.ts#pointsInGrid; src/raster-crs.ts#boundaryInGrid; kernel/src/utm.rs; src/sample-raster.ts#sampleRasters; src/raster-areas.ts#areaTotals; src/raster.ts#clipRaster'),
+      declaredParameters:{
+        projection:'WGS84 UTM, EPSG:32601-32660 north and 32701-32760 south: transverse Mercator on the WGS84 ellipsoid, scale 0.9996 on the central meridian, false easting 500,000 m, false northing 0 north and 10,000,000 m south.',
+        cell:'Row r, column c of a grid is the square from origin x + c x cell to origin x + (c + 1) x cell in easting, and from origin y - r x cell down to origin y - (r + 1) x cell in northing. Its value is r * 1000 + c.',
+        point:'A point is sampled in the cell its easting and northing fall in, once projected; a point outside every cell has no value (null).',
+        edges:`An outline's edges are straight in longitude and latitude, as GeoJSON draws them. Taken into the grid, each edge is cut until every piece lies within ${EDGE_TOLERANCE_M} m of the projected edge, across it; inGrid is the outline so cut, in the grid.`,
+        centre:'Cell-centre rule (Sample a raster over areas): a cell counts where its centre lies inside the outline in the grid; total is the sum of their values; cellsOutside counts the cells beyond the grid, on its lattice carried on, whose centres lie inside the outline: they are in no total.',
+        allTouched:'All-touched rule (Clip raster): a cell is kept where the outline in the grid touches it at all; kept lists [row, column] of the source grid; window is [row, column, height, width] of the clipped grid.'},
+      source:'Synthetic: each cell\u2019s value is its own row and column.',
+      input:{projection:{forward:forward.map(([crs,lon,lat])=>({crs,lonLat:[lon,lat]})),inverse:inverse.map(([crs,x,y])=>({crs,xy:[x,y]}))},
+        cases:cases.map(c=>({name:c.name,grid:c.grid,points:c.points,areas:c.areas.map(a=>({id:a.id,geometry:a.geometry}))}))},
+      output:{projection,cases:cases.map(c=>({name:c.name,sampled:c.sampled,areas:c.areas.map(a=>({id:a.id,inGrid:a.inGrid,centre:a.centre,allTouched:a.allTouched}))}))},
+      note:'Project each point and each outline with an independent implementation of the projection, and recompute each sample, total and kept cell from the declared rules.'
+    },files:{}};
+  },
+  'point-tag-001'(){
+    // EACH CASE TAGGED WITH ITS POLYGON (gis-5, 2026-12-26): made-up zones, in degrees, on coordinates that are exact in
+    // binary, so a point on an edge is on it in every implementation. A has a hole; B shares A's east edge; C overlaps B
+    // (B comes first); D is two parts, one with no flood_stratum. Points on a lattice of 1/8 degree fall on edges,
+    // corners and the hole's rim; a second lattice off it falls between them; two have no location.
+    const sq=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+    const polygons=[
+      {id:'A',name:'Alpha',properties:{name:'Alpha',zone_code:'HZ-01',population:12000,flood_stratum:'low'},
+        geometry:{type:'Polygon',coordinates:[sq(0,0,1,1),sq(0.25,0.25,0.5,0.5).reverse()]}},
+      {id:'B',name:'Beta',properties:{name:'Beta',zone_code:'HZ-02',population:8500,flood_stratum:'high'},
+        geometry:{type:'Polygon',coordinates:[sq(1,0,2,1)]}},
+      {id:'C',name:'Gamma',properties:{name:'Gamma',zone_code:'HZ-03',population:4300,flood_stratum:'high'},
+        geometry:{type:'Polygon',coordinates:[sq(1.5,0.5,2.5,1.5)]}},
+      {id:'D',name:'Delta',properties:{name:'Delta',zone_code:'HZ-04',population:2100},
+        geometry:{type:'MultiPolygon',coordinates:[[sq(3,0,3.5,0.5)],[sq(3.75,0,4,0.25)]]}}];
+    const points=[];
+    for(let i=-2;i<=34;i++)for(let j=-2;j<=14;j++)points.push([i/8,j/8]);
+    for(let i=0;i<23;i++)for(let j=0;j<9;j++)points.push([-0.2+i*0.2+0.0371,-0.2+j*0.2+0.0613]);
+    const features=points.map((p,i)=>({type:'Feature',id:`p${i}`,properties:{case_id:`p${i}`},geometry:{type:'Point',coordinates:p}}));
+    features.push({type:'Feature',id:'nowhere-1',properties:{case_id:'nowhere-1'},geometry:null});
+    features.push({type:'Feature',id:'nowhere-2',properties:{case_id:'nowhere-2'},geometry:{type:'Point',coordinates:[]}});
+    const layer={type:'FeatureCollection',features};
+    const carry=['zone_code','population','flood_stratum'];
+    const settings=[{name:'boundary-kept-outside-kept',keepBoundary:true,keepOutside:true},
+      {name:'strict',keepBoundary:false,keepOutside:false},
+      {name:'strict-outside-kept',keepBoundary:false,keepOutside:true}];
+    const cases=settings.map(c=>{
+      const r=clipPointsToPolygons(layer,{features:polygons},c.keepBoundary,'zone',{carry,keepOutside:c.keepOutside});
+      return {name:c.name,keepBoundary:c.keepBoundary,keepOutside:c.keepOutside,
+        counts:{inside:r.inside,boundary:r.boundary,outside:r.outside,missing:r.missing},
+        kept:r.collection.features.map(f=>({id:f.properties.case_id,zone:f.properties.zone,
+          ...Object.fromEntries(carry.map(k=>[k,f.properties[k]]))}))};
+    });
+    return {fixture:{
+      ...base('point-tag-001','clip_points_to_area','Keep points inside the area: each point tagged with its polygon','src/clip-points.ts#clipPointsToPolygons; src/spatial-predicates.ts#pointRelation; kernel/src/relation.rs'),
+      declaredParameters:{
+        relation:'A point is Inside a polygon when it is in its interior (DE-9IM within), on its Boundary when it lies on any ring, a hole\u2019s included, and Outside otherwise. Coordinates are compared exactly.',
+        holder:'The polygon named is the first, in layer order, that holds the point Inside; failing that, the first on whose boundary it lies.',
+        keepBoundary:'When false, a point held only on a boundary is not kept as tagged.',
+        keepOutside:'When true, every point not kept as tagged is kept with zone and the carried columns null; when false it is set aside.',
+        carry:'Each carried column takes the holding polygon\u2019s value, or null where the polygon has none.',
+        missing:'A point with no geometry or fewer than two coordinates is counted missing, never inside, on a boundary or outside.'},
+      source:'Synthetic.',
+      input:{attribute:'zone',carry,polygons,points:features,settings},
+      output:{cases},
+      note:'Recompute each point\u2019s holder from the declared rules with an independent implementation of the predicates, and compare the tags, the carried values and the counts.'
+    },files:{}};
+  },
+  'dissolve-001'(){
+    // POLYGONS COMBINED BY A COLUMN (gis-5, 2026-12-26): made-up health areas placed in metres in UTM 36N near Kampala
+    // and given in longitude and latitude. North: two overlapping, one touching them, one 3 km away. South: one with a
+    // hole and one inside that hole, apart from its rim. One with no district. Populations as numbers, as text, empty
+    // and not a number.
+    const m=metric(36,'north'),o=m.forward([32.58,0.35]);
+    const at=(x,y)=>m.inverse([o[0]+x,o[1]+y]);
+    const rect=(x,y,w,h)=>[at(x,y),at(x+w,y),at(x+w,y+h),at(x,y+h),at(x,y)];
+    const area=(id,district,population,rings)=>({id,name:id,siteId:id,properties:{name:id,district,population},
+      geometry:{type:'Polygon',coordinates:rings}});
+    const features=[
+      area('N1','North',1200,[rect(0,0,1000,800)]),
+      area('N2','North','350',[rect(600,400,900,900)]),
+      area('N3','North',null,[rect(1500,0,400,500)]),
+      area('N4','North',90,[rect(4500,0,300,300)]),
+      area('S1','South',2000,[rect(0,-3000,1500,1500),rect(400,-2600,600,600).reverse()]),
+      area('S2','South','n/a',[rect(550,-2450,200,200)]),
+      area('X1',null,40,[rect(-3000,0,500,500)])];
+    const params={label:'Districts',zone:36,hemisphere:'north',groupBy:'district',sum:['population']};
+    const node={id:'d',type:'summarize_combined_area',x:0,y:0,params};
+    const {value,receipt}=combinedArea({features,sites:[],method:'fixture',crs:'EPSG:4326',notes:[]},node,'fixture','areas');
+    return {fixture:{
+      ...base('dissolve-001','summarize_combined_area','Combined area: polygons combined by a column','src/combined-area.ts#combinedArea; src/polygon-union.ts#unionPolygons; kernel/src/union.rs; src/catchments.ts#metric'),
+      declaredParameters:{
+        projection:'Each polygon is projected to WGS84 UTM zone 36N (EPSG:32636) and combined there; the result is projected back.',
+        group:'One polygon per value of groupBy, in the order values first appear; a polygon with no value (null, absent or blank) joins one group whose value is null.',
+        union:'Each group\u2019s polygon is the union of its members\u2019 polygons: overlapping and touching ones become one piece, separate ones stay separate pieces.',
+        parts:'parts is how many polygons the group holds.',
+        sum:'Each summed column adds the members\u2019 values read as numbers: a number, or text that is one. An empty value adds nothing; other text is left out.',
+        area:'areaSquareMetres is the net planar area of the group\u2019s union in EPSG:32636, holes subtracted, to 2 decimals.'},
+      source:'Synthetic.',
+      input:{params,polygons:features},
+      output:{features:value.features.map(f=>({name:f.name,properties:f.properties,areaSquareMetres:f.areaSquareMetres,
+        pieces:f.geometry.coordinates.length,geometry:f.geometry})),notes:value.notes,facts:receipt.facts},
+      note:'Project each polygon with an independent implementation, union each group, and compare the pieces, the areas, the shapes and the sums.'
+    },files:{}};
+  },
+  async 'time-to-event-001'(){
+    // TIME TO EVENT (data-1, experiment 265, 2026-12-26). The MERS Korea line list at its pinned commit, onset to death
+    // by sex, those alive followed to 16 June 2015; and a made-up cohort for the edges: three groups, an event and a
+    // censoring on one day, events on day 0, a group whose curve reaches 0, a subject with no group, a date with a time
+    // of day, and each reason a subject is left out.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:mers-korea-2015');
+    const dir=new URL('../../example-2015-mers-korea/',import.meta.url);
+    if(!existsSync(dir))throw new Error('example-2015-mers-korea is not on this machine beside this repository.');
+    const path='data/mers_korea_2015_linelist.csv';
+    const csv=parseCSV(execFileSync('git',['-C',dir.pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString(),1e6,1e9);
+    const at=Object.fromEntries(csv.headers.map((h,i)=>[h,i])),mersKeys=['id','sex','dt_onset','outcome','dt_death'];
+    const table=(keys,records)=>({kind:'data-table',keys,valueField:'n',rowCount:records.length,missingValueCount:0,
+      rows:records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]??''])),value:1}))});
+    const mers=table(mersKeys,csv.rows.map(r=>Object.fromEntries(mersKeys.map(c=>[c,(r[at[c]]??'').trim()]))));
+    const d=n=>new Date(Date.UTC(2024,0,1+n)).toISOString().slice(0,10);
+    const made=[
+      ...[[0,'dead'],[0,'dead'],[3,'dead'],[3,'alive'],[3,'alive'],[7,'dead'],[10,'alive'],[12,'dead']].map(([n,o])=>({arm:'A',end:d(n),outcome:o})),
+      ...[[2,'alive'],[5,'dead'],[5,'dead'],[8,'dead'],[8,'alive'],[15,'dead']].map(([n,o])=>({arm:'B',end:d(n),outcome:o})),
+      ...[[1,'dead'],[4,'dead'],[6,'dead']].map(([n,o])=>({arm:'C',end:d(n),outcome:o})),
+      {arm:'',end:d(9),outcome:'dead'},{arm:'A',end:`${d(6)}T18:30:00`,outcome:'Dead'},{arm:'B',end:'',outcome:'alive'},
+      {arm:'A',start:'',end:d(4),outcome:'dead'},{arm:'B',start:'1 Jan',end:d(4),outcome:'dead'},{arm:'C',end:'',outcome:'dead'},
+      {arm:'A',end:'soon',outcome:'alive'},{arm:'B',start:d(5),end:d(2),outcome:'dead'}].map((r,i)=>({id:`p${i+1}`,start:'start' in r?r.start:d(0),...r}));
+    const madeKeys=['id','arm','start','end','outcome'];
+    const cases=[
+      {name:'MERS Korea: onset to death by sex',source:`example-2015-mers-korea at ${pin.commit}, ${path}`,table:mers,
+        options:{startField:'dt_onset',endField:'dt_death',eventField:'outcome',eventValues:['Dead'],followUpEnds:'2015-06-16',groupBy:'sex',riskAtDays:[14,28]}},
+      {name:'made-up: three arms, ties and every reason left out',source:'written here',table:table(madeKeys,made),
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead','Dead'],followUpEnds:'2024-01-21',groupBy:'arm',riskAtDays:[0,3,5,30]}},
+      {name:'made-up: no groups, no follow-up date',source:'written here',table:table(madeKeys,made),
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead'],riskAtDays:[7]}},
+      // EXACTLY ONE HALF ON DAY 3 (10/12 · 9/10 · 7/9 · 6/7), held as 0.5000000000000001 (0.1.1, 2026-12-26).
+      {name:'made-up: a curve at exactly one half',source:'written here',table:table(['id','start','end','outcome'],
+        [[1,1],[0,1],[8,0],[4,1],[2,1],[5,1],[3,1],[8,1],[11,0],[7,0],[0,1],[2,1]].map(([n,e],i)=>({id:`h${i+1}`,start:d(0),end:d(n),outcome:e?'dead':'alive'}))),
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead'],riskAtDays:[3]}}];
+    const out=cases.map(c=>{const r=timeToEvent(c.table,c.options);
+      return {name:c.name,leftOut:r.leftOut,subjects:r.subjects,logRank:r.logRank??null,
+        groups:r.groups.map(g=>({name:g.name,subjects:g.subjects,events:g.events,personDays:g.personDays,median:g.median,curve:g.curve,risks:g.risks})),
+        tableRows:timeToEventTable(r).rows.length};});
+    return {fixture:{
+      ...base('time-to-event-001','time_to_event','Time to event: Kaplan–Meier, its interval and the log-rank test','src/time-to-event.ts#timeToEvent; kernel/src/survival.rs'),
+      declaredParameters:{
+        time:'Each subject’s time is whole days from startField to endField, dates read as YYYY-MM-DD with any time of day after it ignored. A subject without the event and with no end is followed to followUpEnds.',
+        event:'The event happened where eventField, trimmed, is one of eventValues exactly.',
+        leftOut:'Checked in this order, the first that holds: no start (empty); start not a date; end not a date (an end given and not a date); event without an end date; no end and no follow-up date; ends before it starts. Each is counted, not timed.',
+        groups:'One curve per value of groupBy, trimmed; an empty value is the group "No <groupBy>". Groups in numeric-aware alphabetical order. Without groupBy, one group "all".',
+        curve:'Kaplan–Meier: one row per day on which an event or a censoring happened, with the number at risk at the start of the day, events, censorings and survival after the day. On a day with both, events are counted first, so the censored are at risk.',
+        interval:'95% exponential Greenwood interval (log(−log)), z = 1.959963984540054: survival^exp(±z·sqrt(V)), V = Σ d/(n(n−d)) / (ln S)². Null where survival is 0 or 1. The lower limit takes +z.',
+        median:'The first day survival is 0.5 or below, within 1e-12, so a survival of exactly 1/2 held a little above it counts; null where it never is.',
+        risks:'For each of riskAtDays: one minus survival on the last row at or before the day (0 before any row), its limits one minus the upper and lower limits; null with a reason where the day is after the group’s last row.',
+        personDays:'The sum of the group’s subjects’ days.',
+        logRank:'Between groups, where there are two or more: the k−1 statistic (O−E)ᵀV⁻¹(O−E) over every event day, the hypergeometric variance, with its chi-square p on k−1 degrees of freedom.'},
+      source:'The MERS Korea line list at the example’s pinned commit, and two made-up cases written here.',
+      input:{cases:cases.map(c=>({name:c.name,source:c.source,options:c.options,keys:c.table.keys,records:c.table.rows.map(r=>r.key)}))},
+      output:{cases:out},
+      note:'Time each subject from the declared rules, fit lifelines’ KaplanMeierFitter and multivariate_logrank_test per case, and compare the counts, curves, limits, medians, risks and the test.'
+    },files:{}};
+  },
+  async 'shapefile-001'(){
+    // ZIPPED SHAPEFILES (gis-1, 2026-12-25): six made-up zips written by GDAL (tests/fixtures/shapefiles/), read by the
+    // reader every vector door shares. Each travels as an asset, so the lab reads the same bytes.
+    const {readShapefileZip}=await import('../build/shapefile.js');
+    const names=['zones-utm36s','roads-wgs84','facilities-wgs84','two-layers','zones-no-prj','zones-mercator'];
+    const files={},cases=[];
+    for(const n of names){
+      const bytes=new Uint8Array(await readFile(new URL(`../tests/fixtures/shapefiles/${n}.zip`,import.meta.url)));
+      files[`shapefile-001-${n}.zip`]=bytes;
+      try{cases.push({name:n,asset:`shapefile-001-${n}.zip`,layers:readShapefileZip(bytes).map(l=>({name:l.name,kind:l.kind,crs:l.crs,encoding:l.encoding,deleted:l.deleted,features:l.collection.features}))});}
+      catch(e){cases.push({name:n,asset:`shapefile-001-${n}.zip`,refused:e.message});}
+    }
+    return {fixture:{
+      ...base('shapefile-001','polygon_input','Shared vector reader: a zipped Shapefile read with its .prj','src/shapefile.ts#readShapefileZip; src/shapefile.ts#crsOfPrj; src/catchments.ts#metric'),
+      declaredParameters:{
+        layers:'A zip holds one layer for each .shp, named by its path less the extension; its .dbf and .prj must be beside it.',
+        crs:'The .prj is required. WGS 84 longitude and latitude is EPSG:4326; a transverse Mercator on WGS 84 with false easting 500,000 m, scale 0.9996, latitude of origin 0, a central meridian of a zone and false northing 0 or 10,000,000 m is that WGS 84 UTM zone, converted to longitude and latitude and rounded to 9 decimals. Anything else is refused.',
+        rings:'Clockwise rings are outlines and anticlockwise rings holes, as the Shapefile states; each hole belongs to the smallest outline holding its first vertex. Written out per RFC 7946: outlines anticlockwise, holes clockwise.',
+        attributes:'Text trimmed at its end; numbers as numbers; decoded as the .cpg says.'},
+      source:'Synthetic: written by GDAL 3.12 through pyogrio, tests/fixtures/shapefiles/make-shapefiles.py.',
+      input:{cases:cases.map(c=>({name:c.name,asset:c.asset}))},
+      output:{cases:cases.map(({asset:_a,...c})=>c)},
+      note:'Read each zip with GDAL, project its coordinates to longitude and latitude with an independent projection, and compare the layers, attributes, rings and refusals.'
+    },files};
+  },
+  async 'cell-shares-001'(){
+    // EACH CELL BY THE SHARE AN AREA COVERS (gis-4, 2026-12-25): a made-up 0.25-degree grid of 16 by 14 cells and seven
+    // areas, each a case the share rule must get right: an irregular outline over many cells, one too small to hold a
+    // cell centre, a hole, two parts, one reaching past the grid's east edge, one over cells with no data, and an outer
+    // ring wound the other way.
+    const width=16,height=14,origin=[28.75,-1],resolution=[0.25,-0.25],noData=-9999;
+    const values=Array.from({length:width*height},(_,i)=>{const r=Math.floor(i/width),c=i%width;
+      return (r===6&&(c===4||c===5))||(r===7&&c===4)?noData:((r*31+c*17)%23)*1.5+0.25;});
+    const grid={metadata:{origin,resolution,width,height,noData,crs:'EPSG:4326'},values};
+    const ring=(...p)=>[...p,p[0]];
+    const areas=[
+      {id:'pentagon',geometry:{type:'Polygon',coordinates:[ring([29.13,-1.41],[30.37,-1.22],[30.91,-2.37],[29.88,-3.06],[29.02,-2.44])]}},
+      {id:'small-no-centre',geometry:{type:'Polygon',coordinates:[ring([30.01,-2.02],[30.11,-2.02],[30.11,-2.12],[30.01,-2.12])]}},
+      {id:'with-hole',geometry:{type:'Polygon',coordinates:[ring([31.04,-1.13],[32.21,-1.13],[32.21,-2.29],[31.04,-2.29]),
+        ring([31.4,-1.5],[31.4,-1.9],[31.8,-1.9],[31.8,-1.5])]}},
+      {id:'two-parts',geometry:{type:'MultiPolygon',coordinates:[[ring([29.3,-3.6],[29.9,-3.5],[29.7,-4.1])],
+        [ring([30.2,-3.7],[30.6,-3.7],[30.6,-4.3],[30.2,-4.3])]]}},
+      {id:'beyond-east',geometry:{type:'Polygon',coordinates:[ring([32.41,-2.6],[33.17,-2.71],[33.05,-3.39],[32.52,-3.3])]}},
+      {id:'over-no-data',geometry:{type:'Polygon',coordinates:[ring([29.62,-2.33],[30.27,-2.41],[30.13,-3.04],[29.71,-2.97])]}},
+      {id:'clockwise',geometry:{type:'Polygon',coordinates:[[[31.12,-3.13],[31.12,-3.88],[31.77,-3.95],[31.84,-3.21],[31.12,-3.13]]]}},
+    ];
+    const params={label:'Shares',attribute:'total',valueUnit:'',over:'areas',cellWeight:'covered',cellStatistics:true};
+    const {value}=await areaTotals(areas.map(a=>({id:a.id,name:a.id,geometry:a.geometry})),grid,params);
+    const cells=areas.flatMap(a=>crossedCells(a.geometry,origin,resolution).map(c=>({area:a.id,row:c.row,col:c.col,share:c.share})));
+    return {fixture:{
+      ...base('cell-shares-001','sample_raster','Sample a raster at points or over areas','src/raster-coverage.ts#coveredTotals; kernel/src/coverage.rs'),
+      declaredParameters:{
+        grid:{origin,resolution,width,height,noData},
+        rule:'share of the cell the area covers, in longitude and latitude; cells no edge crosses by their centre',
+        cell:'Row r, column c is the square from origin + c x resolution[0] to origin + (c + 1) x resolution[0] in longitude, and the same in latitude with resolution[1].',
+        share:'The area of the cell inside the polygon over the cell\u2019s area, both in longitude and latitude; holes taken away, parts added.',
+        figures:'total: sum of share x value over cells with a value inside the window. cells: cells with a share above zero and a value. cellsCovered: the sum of their shares. mean: total / cellsCovered. sd: sqrt(sum(share x value^2) / cellsCovered - mean^2). min, max: of cells with a share above zero and a value. No data is the stated value; a cell beyond the window is outside.',
+      },
+      input:{values,areas},
+      output:{areas:value.features.map(f=>{const p=f.properties;
+        return {id:f.id,total:p.total,cells:p.cells,cellsCovered:p.cells_covered,cellsNoData:p.cells_no_data,cellsOutside:p.cells_outside_raster,
+          mean:p.cell_mean,sd:p.cell_sd,min:p.cell_min,max:p.cell_max};}),cells},
+      note:'For each area, intersect every cell of its bounding box with the polygon, take each share, and recompute the figures by the declared rule. Fieldwork lists only the cells its outline crosses; a cell wholly inside has share 1.'
+    },files:{}};
+  },
   'measure-area-001'(){
     // Four boundaries at different latitudes and sizes (chosen when the widget measured on a sphere, to show its gap
     // from the ellipsoid grow; since 2026-12-02 it measures on the ellipsoid): an equatorial box, a Gaborone-sized box at -24.6, a high-latitude
@@ -909,7 +1248,7 @@ const builders={
         geometryCRS:'OGC:CRS84',
         axisOrder:'longitude-latitude',
         ringRule:'Exterior ring area minus the area of each interior ring.',
-        semantics:'Area of a polygon on the WGS84 ellipsoid, its edges geodesics (since 2026-12-02; a sphere of 6,371,008.8 m before).'
+        semantics:'Area of a polygon on the WGS84 ellipsoid, its edges straight in longitude and latitude as GeoJSON defines them (since 2026-12-25, gis-3; geodesics from 2026-12-02; a sphere of 6,371,008.8 m before).'
       },
       selfReported:{cases:cases.length},
       input:{cases:cases.map(({id,unit,geometry})=>({id,unit,geometry}))},
@@ -1971,7 +2310,7 @@ const builders={
     // step's own settings: a change to the workflow changes the fixture. The houses comparison is the rate layout
     // now, and check 27 has it.
     const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
-    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const bundle=readBundle(path);
     const name='Were deaths more common with one water supply than the other?';
     const found=bundle.workflows.filter(w=>w.document?.name===name);
     if(found.length!==1)throw new Error(`The South London checkout carries ${found.length} workflows named "${name}".`);
@@ -2041,6 +2380,269 @@ const builders={
       input:{records:cases.features.map(f=>({age:f.properties.age,gender:f.properties.gender,class:f.properties.class,complications:f.properties.complications})),
         steps:steps.map(s=>({id:s.id,settings:s.settings}))},
       output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'survey-design-goma-001'(){
+    // DESCRIPTIVE STATISTICS UNDER A SURVEY'S DESIGN (stat-1, Descriptive statistics 0.4.0; lab check 89). Epicentre's oral
+    // cholera vaccine coverage survey, Goma, August 2022 (doi:10.5281/zenodo.12651252, CC BY 4.0): 3,258 people in 189
+    // clusters (grappe) of 8 strata (strate). The file has each stratum's population and no weight: each person's weight
+    // is their stratum's population over the people kept in it. ONLY the columns named below are read and carried;
+    // geopoint, household positions, never reaches the fixture, and the builder refuses to write one that holds it.
+    // Three cases: the whole survey by sex; stratum S1 cut to its first cluster, so a stratum has one, by age group; and
+    // that cut with weights and ages blanked on a few records, so records are left out and a column's recorded values
+    // are a domain of their own.
+    const {describeTable}=await import('../build/descriptive-statistics.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose','doses','age'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map((r,i)=>Object.fromEntries([['id',String(i+1)],...KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])]));
+    // EACH PERSON'S WEIGHT: the stratum's population over the people kept in it.
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:Number(population)/n.get(p.strate)}));};
+    const full=weighted(people);
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1));
+    // GAPS, at fixed records: every 97th record's weight blanked, every 41st record's age.
+    const gapped=cut.map((p,i)=>({...p,...(i%97===5?{weight:''}:{}),...(i%41===3?{age:''}:{})}));
+    const scales={weight:{role:'weight'},strate:{role:'stratum'},grappe:{role:'cluster'},sexe:{scale:'nominal'},agegroups:{scale:'nominal'},
+      anydose:{scale:'nominal'},doses:{scale:'nominal'},id:{scale:'nominal'}};
+    const keys=['id','strate','grappe','weight','sexe','agegroups','anydose','doses'];
+    const SURVEY=new Set(['n','not recorded','survey mean','survey percent','survey standard error','survey lower 95% limit','survey upper 95% limit','survey degrees of freedom','design effect']);
+    const step=(name,records,settings)=>{
+      const t={kind:'data-table',keys,valueField:'age',primaryKey:['id'],rowCount:records.length,
+        missingValueCount:records.filter(r=>r.age==='').length,
+        rows:records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:r.age===''?null:Number(r.age)}))};
+      const out=describeTable(t,settings,scales);
+      return {name,settings,records:records.map(({id,...r})=>r),design:out.design,sentence:out.sentence,
+        fieldwork:out.table.rows.filter(r=>SURVEY.has(r.key.statistic)).map(r=>({column:r.key.column,value:r.key.value,
+          group:settings.by?r.key[settings.by]:'All',statistic:r.key.statistic,number:r.value}))};};
+    const cases=[
+      step('the whole survey, by sex',full,{columns:['anydose','doses','age'],by:'sexe'}),
+      step(`stratum S1 cut to one cluster (${firstS1}), by age group`,cut,{columns:['anydose','age'],by:'agegroups'}),
+      step('the cut, with weights and ages blanked on a few records',gapped,{columns:['anydose','age'],by:'sexe'})];
+    const text=JSON.stringify(cases);
+    if(/geopoint/.test(text)||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!['strate','grappe','weight','sexe','agegroups','anydose','doses','age'].includes(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the five described columns are kept.');
+    return {fixture:{
+      ...base('survey-design-goma-001','descriptive_statistics','Descriptive statistics under a survey design','src/descriptive-statistics.ts#describeTable; src/survey-design.ts#surveyEstimate; kernel/src/survey.rs#estimate'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), for each column and each group: a number\'s weighted mean, a category value\'s weighted percent of the group\'s recorded values; the standard error by Taylor linearization with clusters drawn with replacement and no finite population correction; a stratum of one cluster centred on the grand mean of all cluster score totals, with no n/(n - 1); a group estimated within the whole design, its rows keeping their weights and every other usable record weighing 0; the degrees of freedom the clusters less the strata holding a record of the group with weight above 0; the 95% interval estimate +- t(df) se for a mean, and for a percent Korn and Graubard\'s, with n the group\'s records, n* = min(n, n_e (t(n - 1)/t(df))^2), n_e = p(1 - p)/se^2, or n where p is 0 or 1, Clopper-Pearson at p n* of n*, and p to p where se is 0 and p is between; the design effect the variance over sum w (y - ybar)^2 / sum w / (n - 1). A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups, anydose, doses and age are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
+  },
+  async 'rate-survey-goma-001'(){
+    // RATE UNDER A SURVEY'S DESIGN (data-2, Rate 0.13.0; lab check 99). The Goma survey as survey-design-goma-001 reads it,
+    // the same eight columns and no other, geopoint never. Each weight is the stratum's population over its people kept.
+    // Three cases: one row per person, whether vaccinated (anydose) out of 1, by sex, so a proportion of 0-or-1 records
+    // takes Korn and Graubard's interval; one row per cluster and sex, the vaccinated over the people, so the rate is a
+    // ratio of counts with a t interval; and stratum S1 cut to its first cluster, by age group, with every 97th record's
+    // weight blanked, so a stratum has one cluster and records are left out.
+    const {computeRate}=await import('../build/rate.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map(r=>Object.fromEntries(KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])));
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:Number(population)/n.get(p.strate),person:1,anydose:Number(p.anydose)}));};
+    const full=weighted(people);
+    // ONE ROW PER CLUSTER AND SEX: its vaccinated and its people. Every person of a stratum weighs the same, so the
+    // weighted ratio is the persons' own.
+    const byCluster=new Map();
+    for(const p of full){const k=JSON.stringify([p.strate,p.grappe,p.sexe]);
+      const c=byCluster.get(k)??{strate:p.strate,grappe:p.grappe,sexe:p.sexe,weight:p.weight,vaccinated:0,people:0};
+      c.vaccinated+=p.anydose;c.people+=1;byCluster.set(k,c);}
+    const clusters=[...byCluster.values()];
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1)).map((p,i)=>i%97===5?{...p,weight:''}:p);
+    const design={weight:'weight',stratum:'strate',cluster:'grappe'};
+    const step=(name,records,options)=>{
+      const out=computeRate(records.map((r,i)=>({id:`r${i+1}`,properties:r})),{minimumDenominator:0,numeratorPeriod:'August 2022',
+        denominatorVintage:'August 2022',denominatorUnit:'people',rateKind:'proportion',interval:true,...options},undefined,design);
+      return {name,options,records,
+        groups:out.rows.map(r=>({group:r.label,numerator:r.numerator,denominator:r.denominator,rate:r.rate,survey:r.survey})),
+        overall:out.survey.overall,leftOut:out.survey.leftOut,lonely:out.survey.lonely};};
+    const cases=[
+      step('one row per person, vaccinated out of 1, by sex',full.map(({agegroups,...p})=>p),
+        {numeratorField:'anydose',denominatorField:'person',groupBy:'sexe',multiplier:100}),
+      step('one row per cluster and sex, the vaccinated over the people',clusters,
+        {numeratorField:'vaccinated',denominatorField:'people',groupBy:'sexe',multiplier:100}),
+      step(`stratum S1 cut to one cluster (${firstS1}), by age group, every 97th weight blanked`,cut.map(({sexe,...p})=>p),
+        {numeratorField:'anydose',denominatorField:'person',groupBy:'agegroups',multiplier:1})];
+    const allowed=new Set(['strate','grappe','weight','sexe','agegroups','anydose','person','vaccinated','people']);
+    if(/geopoint/.test(JSON.stringify(cases))||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!allowed.has(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the counts are kept.');
+    return {fixture:{
+      ...base('rate-survey-goma-001','rate','Rate under a survey design','src/rate.ts#computeRate; src/rate-survey.ts#surveyRates; src/survey-design.ts#surveyEstimate; kernel/src/survey.rs#estimate_ratio'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), for each group and over every record: the ratio R = sum w y / sum w x of the weighted numerator to the weighted denominator, times the multiplier; its standard error by Taylor linearization of z = w (y - R x) / sum w x, clusters drawn with replacement and no finite population correction; a stratum of one cluster centred on the grand mean of all cluster score totals, with no n/(n - 1); a group estimated within the whole design, its records keeping their weights and every other usable record weighing 0; the degrees of freedom the clusters less the strata holding a record of the group with weight above 0; the 95% interval R +- t(df) se, or where every record of the group counts 0 or 1 out of 1, Korn and Graubard\'s as for a percent; the design effect the variance over sum w (y - R x)^2 / sum w / (n - 1) / xbar^2, xbar = sum w x / sum w, n the group\'s records of weight above 0. A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
+  },
+  async 'two-by-two-survey-goma-001'(){
+    // TWO-BY-TWO UNDER A SURVEY'S DESIGN (data-2, Two-by-two 0.13.0; lab check 100). The Goma survey as
+    // rate-survey-goma-001 reads it, the same columns and no other, geopoint never: vaccinated (anydose) by sex, one row
+    // per person. Two cases: the whole survey; and stratum S1 cut to its first cluster, the two commonest age groups
+    // compared, every 97th record's weight blanked, so a stratum has one cluster and records are left out.
+    const {computeTwoByTwo}=await import('../build/two-by-two.js');
+    const {readUndeclared}=await import('../build/study-design.js');
+    const {twoByTwoSurvey}=await import('../build/two-by-two-survey.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map(r=>Object.fromEntries(KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])));
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:String(Number(population)/n.get(p.strate)),
+        vaccinated:p.anydose==='1'?'yes':p.anydose==='0'?'no':p.anydose}));};
+    const design={weight:'weight',stratum:'strate',cluster:'grappe'};
+    const commonest=(list,c)=>{const n=new Map();for(const p of list)if(p[c])n.set(p[c],(n.get(p[c])??0)+1);
+      return [...n].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,2).map(([v])=>v).sort();};
+    const step=(name,records,exposureColumn)=>{
+      const keys=['strate','grappe','weight',exposureColumn,'vaccinated'];
+      const kept=records.map(r=>Object.fromEntries(keys.map(k=>[k,r[k]])));
+      const [exposed,unexposed]=commonest(kept,exposureColumn);
+      const table={kind:'data-table',keys,valueField:'rows',rows:kept.map(r=>({key:r,value:1})),rowCount:kept.length,missingValueCount:0};
+      const request={exposureColumn,exposed,unexposed,outcomeColumn:'vaccinated',caseValue:'yes',nonCaseValue:'no',level:95,rowsAreSubjects:true};
+      const result=readUndeclared(computeTwoByTwo(table,request));
+      const survey=twoByTwoSurvey(table,request,result,design);
+      return {name,request,records:kept,cells:result.cells,
+        unweighted:result.estimates.filter(e=>['risk ratio','odds ratio','risk difference'].includes(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        survey:{exposed:survey.exposed,unexposed:survey.unexposed,degreesOfFreedom:survey.degreesOfFreedom,leftOut:survey.leftOut,lonely:survey.lonely,
+          estimates:survey.estimates.map(({name,value,lower,upper,method,unavailable})=>({name,value,lower,upper,method,unavailable}))}};};
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1)).map((p,i)=>i%97===5?{...p,weight:''}:p);
+    const cases=[step('one row per person, vaccinated by sex',weighted(people),'sexe'),
+      step(`stratum S1 cut to one cluster (${firstS1}), the two commonest age groups, every 97th weight blanked`,cut,'agegroups')];
+    const allowed=new Set(['strate','grappe','weight','sexe','agegroups','vaccinated']);
+    if(/geopoint/.test(JSON.stringify(cases))||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!allowed.has(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the two columns compared are kept.');
+    return {fixture:{
+      ...base('two-by-two-survey-goma-001','two_by_two','Two-by-two under a survey design','src/two-by-two-survey.ts#twoByTwoSurvey; src/survey-design.ts#surveyContrast; kernel/src/survey.rs#contrast'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), one row per person: each group\'s risk p_g = sum over the group of w y / W_g, W_g its weights, y 1 for vaccinated and 0 for not; a row with another value in either column is in neither group but keeps its place in the design. Scores s_g = w (y - p_g) / W_g on the group\'s rows, 0 elsewhere. The risk difference p1 - p0 with the scores s1 - s0; the log risk ratio with s1/p1 - s0/p0; the log odds ratio with s1/(p1(1-p1)) - s0/(p0(1-p0)). Each variance by Taylor linearization: per stratum, n_h/(n_h - 1) times the sum of squared deviations of cluster score totals from their stratum mean, clusters drawn with replacement, no finite population correction; a stratum of one cluster centred on the grand mean of all cluster totals, with no n/(n - 1). Degrees of freedom the clusters less the strata holding a record of either group with weight above 0. Intervals estimate +- t(df) se, the ratios exp(log +- t se). Each group\'s risk alone has Korn and Graubard\'s interval. A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
+  },
+  async 'regression-survey-goma-001'(){
+    // REGRESSION UNDER A SURVEY'S DESIGN (data-2, Regression 0.19.0; lab check 101). The Goma survey as
+    // two-by-two-survey-goma-001 reads it, the same columns and no other, geopoint never: whether vaccinated (anydose,
+    // 1 or 0) on sex and age group, one row per person. Three cases, one per family: a logistic model on sex and age
+    // group, the whole survey; a Poisson model on sex, and a linear one on age group, with stratum S1 cut to its first
+    // cluster and every 97th record's weight blanked, so a stratum has one cluster and records are left out.
+    const {fitRegression}=await import('../build/regression.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map(r=>Object.fromEntries(KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])));
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:String(Number(population)/n.get(p.strate))}));};
+    const survey={weight:'weight',stratum:'strate',cluster:'grappe'};
+    const step=(name,records,spec)=>{
+      const r=fitRegression(records,{...spec,survey});
+      return {name,spec,records,
+        fieldwork:{estimates:r.estimates.map(({term,column,level,coefficient,se,lower,upper,p,unavailable})=>({term,column,level,coefficient,se,lower,upper,p,unavailable})),
+          errors:r.errors,rows:r.rows,survey:r.survey,surveyNotEstimated:r.surveyNotEstimated}};};
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1)).map((p,i)=>i%97===5?{...p,weight:''}:p);
+    const cases=[
+      step('logistic, vaccinated on sex and age group, the whole survey',weighted(people),
+        {family:'logistic',outcome:'anydose',cases:['1'],controls:['0'],exposure:{column:'sexe',as:'categorical',reference:'M'},
+          adjust:[{column:'agegroups',as:'categorical',reference:'[15,120)'}]}),
+      step(`Poisson, vaccinated on sex, stratum S1 cut to one cluster (${firstS1}), every 97th weight blanked`,cut,
+        {family:'poisson',outcome:'anydose',exposure:{column:'sexe',as:'categorical',reference:'M'}}),
+      step(`linear, vaccinated on age group, stratum S1 cut to one cluster (${firstS1}), every 97th weight blanked`,cut,
+        {family:'linear',outcome:'anydose',exposure:{column:'agegroups',as:'categorical',reference:'[15,120)'}})];
+    const allowed=new Set(['strate','grappe','weight','sexe','agegroups','anydose']);
+    if(/geopoint/.test(JSON.stringify(cases))||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!allowed.has(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the three columns modelled are kept.');
+    return {fixture:{
+      ...base('regression-survey-goma-001','regression','Regression under a survey design','src/regression.ts#fitRegression; kernel/src/glm_survey.rs#glm_fit_survey'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), one row per person: a record with no usable weight, stratum or cluster, or with no value in a column modelled, is in neither the fit nor the design. The coefficients maximise the weighted pseudo-likelihood (IRLS with the sampling weights as prior weights; logit, log and identity links). Their covariance is the sandwich A^-1 M A^-1: A = sum w v(mu) x x\', M per stratum n_h/(n_h - 1) times the sum of (t_hc - tbar_h)(t_hc - tbar_h)\' over its clusters, t_hc the cluster\'s total of the scores w (y - mu) x; clusters drawn with replacement, no finite population correction; a stratum of one cluster centred on the grand mean of every cluster\'s total, with no n/(n - 1). A linear model\'s scores are w (y - mu) x and A = sum w x x\', with no scale. Intervals and p on t with df = (clusters - strata) - (k - 1), k the coefficients with the intercept: R svyglm\'s convention. A ratio\'s interval is exp(b +- t se). A categorical column is coded one 0/1 column per level beside its reference. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
+  },
+  async 'date-forms-001'(){
+    // DATES IN THEIR COLUMN'S DECLARED FORM (fepi-1, Tabular data 0.33.0, Point data from 0.237; lab check 90). Every day
+    // from 2020-01-01 to 2026-12-31 written in each form a column can declare -- day/month/year and month/day/year with
+    // each separator, a month by each of its names in English, French, Spanish and Portuguese, an Excel serial number
+    // with and without a time of day -- every DHIS2 week id of the three kinds from 2015 to 2030, and cells written to
+    // fail: a day that never was, a two-digit year, a time that is not hh:mm, a month in another language, Excel's 29
+    // February 1900. Each with what readDateIn reads.
+    const {readDateIn,MONTH_NAMES}=await import('../build/date-forms.js');
+    const said=r=>'iso' in r?r.iso:'blank' in r?null:{unreadable:r.unreadable};
+    const cells=[];const add=(raw,form)=>cells.push([raw,form,said(readDateIn(raw,form))]);
+    const pad=n=>String(n).padStart(2,'0'),SEP=['/','.','-'],NAMED_SEP=['-',' ','/','.'];
+    const first=Date.UTC(2020,0,1),last=Date.UTC(2026,11,31);
+    for(let t=first,i=0;t<=last;t+=86_400_000,i++){
+      const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth()+1,day=d.getUTCDate(),sep=SEP[i%3];
+      const short=i%2?String(day):pad(day),shortM=i%2?String(m):pad(m);
+      add(`${short}${sep}${shortM}${sep}${y}`,'day/month/year');
+      add(`${shortM}${sep}${short}${sep}${y}`,'month/day/year');
+      const names=MONTH_NAMES[m-1],name=names[i%names.length],ns=NAMED_SEP[i%4];
+      // Written as people write them: capitalised, upper case or lower, with the accents the language uses.
+      const accented={fevrier:'février',fevr:'févr',aout:'août',decembre:'décembre',marco:'março'}[name]??name;
+      const cased=[accented,accented[0].toUpperCase()+accented.slice(1),accented.toUpperCase()][i%3];
+      add(`${day}${ns}${cased}${i%5===0&&name.length<=4?'.':''}${ns}${y}`,'day month-name year');
+      const serial=(t-Date.UTC(1899,11,30))/86_400_000;
+      add(i%4?String(serial):String(serial+0.75),'excel-serial');
+      if(i%7===0)add(`${y}-${pad(m)}-${pad(day)}`,['day/month/year','month/day/year','day month-name year','excel-serial','dhis2-week'][i%5]);
+    }
+    for(let serial=1;serial<=400;serial++)add(String(serial),'excel-serial');
+    for(let y=2015;y<=2030;y++)for(const kind of ['','Sun','Sat'])for(let w=1;w<=53;w++)add(`${y}${kind}W${w}`,'dhis2-week');
+    for(const [raw,form] of [['31/02/2026','day/month/year'],['29/02/2025','day/month/year'],['29/02/2024','day/month/year'],['13/25/2026','month/day/year'],
+      ['03/04/26','day/month/year'],['3/4/2026 25:00','day/month/year'],['3/4/2026 14:05','day/month/year'],['3/4/2026 9:05:30','day/month/year'],['3-4/2026','day/month/year'],
+      ['18-Mrz-2026','day month-name year'],['18 Juni 2026','day month-name year'],['18 mars 26','day month-name year'],['31 février 2026','day month-name year'],
+      ['60','excel-serial'],['0','excel-serial'],['-3','excel-serial'],['46099.99999','excel-serial'],['abc','excel-serial'],
+      ['2021W53','dhis2-week'],['2026W0','dhis2-week'],['2026MonW3','dhis2-week'],['2026-02-30','day/month/year'],['2026-13-01','month/day/year'],['2026-01-01T25:99','excel-serial'],['2026-03-18 14:05:60','dhis2-week'],['2024-02-29T23:59','day month-name year'],['2024-02-29 23:59:59','day/month/year'],['',"day/month/year"],['   ','excel-serial']])add(raw,form);
+    return {fixture:{
+      ...base('date-forms-001','table_input','Tabular data and Point data: a column\'s dates in its declared form','src/date-forms.ts#readDateIn; src/date-forms.ts#MONTH_NAMES'),
+      declaredParameters:{semantics:'Each cell read in the form its column declares, never guessed, to year-month-day (YYYY-MM-DD, with THH:MM where a time of day is given). A cell already written year-month-day is read as it is in every form, where it is a day and its time of day is hh:mm; otherwise it is refused. day/month/year and month/day/year: one or two digits for the day and the month, a four-digit year, one separator used twice, of / . or -; a time of day after a space, 24-hour hh:mm or hh:mm:ss, kept to the minute. day month-name year: a month by any of its names in monthNames, in any case, accents optional, a trailing dot allowed, separated by - space / or .; a four-digit year. A two-digit year is refused. A day that does not exist is refused. excel-serial: Excel\'s 1900 date system, serial 1 is 1900-01-01, serial 60 is 29 February 1900, which Excel counts and the calendar does not, and is refused; from 61 the days run from 1899-12-30; a fraction is the time of day to the nearest minute; below 1 is refused. dhis2-week: YYYYWn (weeks from Monday), YYYYSunWn (from Sunday), YYYYSatWn (from Saturday), week 1 the first week holding four or more days of the year, read as the week\'s first day; a week the year does not have is refused. A blank cell is blank (null).',
+        monthNames:MONTH_NAMES},
+      source:'Cells written here: every day from 2020 to 2026 in each form, Excel serials 1 to 400, every DHIS2 week id from 2015 to 2030, and cells written to fail.',
+      output:{cells}},files:{}};
+  },
+  async 'week-ids-001'(){
+    // DHIS2'S PERIOD ID FOR EACH DAY'S WEEK (fepi-1, Cases by period 0.18.0; lab check 91): every day from 2015-01-01 to
+    // 2030-12-31, its week's first day and its id, for weeks from Monday (2024W12), Sunday (2024SunW12) and Saturday
+    // (2024SatW12), as the week key column of Cases by period writes them.
+    const {weekId,periodKey}=await import('../build/case-series.js');
+    const days=[],weeks={week:[],'week-sunday':[],'week-saturday':[]},starts={week:[],'week-sunday':[],'week-saturday':[]};
+    for(let t=Date.UTC(2015,0,1);t<=Date.UTC(2030,11,31);t+=86_400_000){
+      const day=new Date(t).toISOString().slice(0,10);days.push(day);
+      for(const period of Object.keys(weeks)){const [yy,mm,dd]=day.split('-').map(Number),start=periodKey({year:yy,month:mm,day:dd},period);starts[period].push(start);weeks[period].push(weekId(start,period));}
+    }
+    return {fixture:{
+      ...base('week-ids-001','case_series','Cases by period: each week\'s first day and DHIS2 period id','src/case-series.ts#weekId; src/case-series.ts#periodKey'),
+      declaredParameters:{semantics:'A week from Monday (week), Sunday (week-sunday) or Saturday (week-saturday) holds the day and the six after its first day. Its id is the year of its fourth day, then W, SunW or SatW, then its number in that year counted from 1, week 1 being the first week holding four or more days of the year (DHIS2 WeeklyAbstractPeriodType: WeekFields.of(firstDay, 4)), with no leading zero.'},
+      source:'Every day from 2015 to 2030, written here.',
+      output:{days,starts,weeks}},files:{}};
   },
   async 'descriptive-percentiles-001'(){
     // PERCENTILES BEYOND THE QUARTILES (fepi-4, Descriptive statistics 0.3.0; lab check 87): an onset-to-report lag read
@@ -2174,7 +2776,7 @@ const builders={
     // workflow derives them, and small tables chosen for their edges: symmetric, ties in the two-sided ordering, a zero
     // cell each way, small expected counts, no case at all. Each table is computed as the step computes it.
     const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
-    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const bundle=readBundle(path);
     const workflow=bundle.workflows.find(w=>w.document?.name==='Were deaths more common with one water supply than the other?').document;
     const step=workflow.nodes.find(n=>n.id==='estimates'),from=workflow.edges.find(e=>e.to==='estimates'&&e.port==='records').from;
     const people=(await executeWorkflow(structuredClone(workflow),{reason:async()=>({conclusions:[]})})).tables[from];
@@ -3052,6 +3654,96 @@ const builders={
       source:'Six grids made up for this check, written in this builder; and a window of Copernicus DEM GLO-90 (doi:10.5270/ESA-c5d3d65), read from Planetary Computer on the day of export. Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.',
       input:{grids},output:{grids:out}},files:{}};
   },
+  async 'matched-sets-001'(){
+    // ONE CASE AND SEVERAL CONTROLS (item 28, Two-by-two 0.12.0; lab check 92): made-up sets, written here, of 1:1 to 1:4,
+    // with sets the step leaves out by each reason, computed as a Two-by-two step over a line list computes them.
+    const {rows}=matchedSetRows();
+    const keys=['set','case','e','age','site'];
+    const request={exposureColumn:'e',exposed:'yes',unexposed:'no',outcomeColumn:'case',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,matchColumn:'set'};
+    const table={kind:'data-table',keys,valueField:'n',rowCount:rows.length,missingValueCount:0,
+      rows:rows.map(r=>({key:Object.fromEntries(keys.map(k=>[k,String(r[k]??'')])),value:1}))};
+    const r=computeTwoByTwo(table,request);
+    return {fixture:{
+      ...base('matched-sets-001','two_by_two','Two-by-two table: matched sets of one case and several controls','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-matched.ts; kernel/src/matched_sets.rs'),
+      source:'Sets made up for this check, written in this builder.',
+      declaredParameters:{request,semantics:'Rows are grouped by set. A set is left out, by reason, where a value is missing, a value is not one named, it has no case, more than one case, or no control. Each set kept is one stratum: a = 1 where the case is exposed, b its exposed controls, c = 1 - a, d its unexposed controls, n = 1 + controls. The odds ratio is sum(a d / n) over sum(b c / n); its 95% interval is exp(log OR plus or minus 1.959963984540054 times the Robins-Breslow-Greenland standard error). The Mantel-Haenszel chi-square is (|sum a - sum E(a)| - k)^2 / sum Var(a), k 0 uncorrected and 0.5 corrected, with E(a) = (a + b) / n and Var(a) = (a + b)(n - a - b) controls / (n^2 (n - 1)); p from chi-square on 1 df.',
+        equivalentTo:'statsmodels: StratifiedTable(tables).oddsratio_pooled, oddsratio_pooled_confint(), test_null_odds(correction=False/True)'},
+      input:{columns:keys,rows},
+      output:{matched:{shape:r.matched.shape,setsByControls:Object.entries(r.matched.byControls).map(([k,v])=>({controls:Number(k),sets:v})),included:r.matched.included,sets:r.matched.sets,excluded:r.matched.excluded,unmatchedRows:r.matched.unmatchedRows},
+        estimates:r.estimates.filter(e=>/matched sets/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        tests:r.tests.filter(t=>/matched sets/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}))}},files:{}};
+  },
+  async 'conditional-logistic-001'(){
+    // CONDITIONAL LOGISTIC REGRESSION (item 28, Regression 0.18.0; lab check 92): the same made-up sets, fitted by a
+    // logistic Regression step with Matched sets, unadjusted and adjusted, with Wald and likelihood-ratio intervals.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    // WITHOUT THE SET OF A VALUE NOT NAMED: Regression reads every value of a categorical column as a level, so "maybe"
+    // would be a third, separated, level. Naming the exposure's two values is Two-by-two's, not Regression's.
+    const rows=matchedSetRows().rows.filter(r=>r.set!=='unnamed');
+    const fitted=(note,adjust,errors)=>{const params={family:'logistic',outcome:'case',cases:['1'],controls:['0'],
+        exposure:{column:'e',as:'categorical',reference:'no'},adjust,strata:'set',errors,level:95};
+      const r=fitRegression(rows,specFrom(params));
+      return {note,params,columns:r.columns,rows:r.rows,strata:r.strata,loglik:r.loglik,errors:r.errors,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p}))};};
+    const cases=[
+      fitted('case on e, within sets, Wald',[],'wald'),
+      fitted('case on e, within sets, likelihood-ratio',[],'profile'),
+      fitted('case on e adjusted for age (numeric) and site (categorical), within sets, Wald',[{column:'age',as:'numeric'},{column:'site',as:'categorical'}],'wald'),
+      fitted('the same, likelihood-ratio',[{column:'age',as:'numeric'},{column:'site',as:'categorical'}],'profile')];
+    return {fixture:{
+      ...base('conditional-logistic-001','regression','Regression: conditional logistic, matched sets','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source:'Sets made up for this check, written in this builder: the rows of matched-sets-001 without its set "unnamed".',
+      declaredParameters:{level:95,semantics:'Conditional logistic regression: the likelihood is, over each set with one case and at least one control, exp(x_case b) over the sum of exp(x_j b) across the set; no intercept. A set with no case, or no control, is dropped (strata.dropped); one with more than one case is left out (strata.multiCase). A row missing any column the model reads is left out first. Fitted by Newton-Raphson to convergence. Wald: b plus or minus 1.959963984540054 se, se from the inverse of the observed information. Likelihood-ratio: where the profile log-likelihood falls by chi-square(1, 0.95)/2 from its maximum. A categorical term against its first value in sorted order, or its named reference.',
+        equivalentTo:"statsmodels: ConditionalLogit(y, X, groups=set).fit(method='newton'), on the sets this step keeps"},
+      input:{columns:['set','case','e','age','site'],rows},output:{cases},
+      note:'Recompute each case from the rows and its params. statsmodels ConditionalLogit takes every group; drop the sets the step drops and leaves out first. Its default optimiser stops short of convergence: use method newton.'
+    },files:{}};
+  },
+  async 'matched-sets-002'(){
+    // THE LOS ANGELES ENDOMETRIAL STUDY, 1:4 (item 28; lab check 92): Epi's bdendo at the example's pinned commit, 63
+    // sets of one case and four controls, read as the example's second workflow reads them.
+    const {rows,source}=endometrialSets();
+    const keys=['set','d','est','gall'];
+    const request={exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,matchColumn:'set'};
+    const table={kind:'data-table',keys,valueField:'n',rowCount:rows.length,missingValueCount:0,
+      rows:rows.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:1}))};
+    const r=computeTwoByTwo(table,request);
+    return {fixture:{
+      ...base('matched-sets-002','two_by_two','Two-by-two table: the Los Angeles endometrial study, one case and four controls','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-matched.ts; kernel/src/matched_sets.rs'),
+      source,
+      declaredParameters:{request,semantics:'As matched-sets-001: each set one stratum, the Mantel-Haenszel odds ratio over the sets with its Robins-Breslow-Greenland interval, and the Mantel-Haenszel chi-square.',
+        equivalentTo:'statsmodels: StratifiedTable(tables).oddsratio_pooled, oddsratio_pooled_confint(), test_null_odds(correction=False/True)'},
+      input:{columns:keys,rows},
+      output:{matched:{shape:r.matched.shape,setsByControls:Object.entries(r.matched.byControls).map(([k,v])=>({controls:Number(k),sets:v})),included:r.matched.included,sets:r.matched.sets,excluded:r.matched.excluded,unmatchedRows:r.matched.unmatchedRows},
+        estimates:r.estimates.filter(e=>/matched sets/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        tests:r.tests.filter(t=>/matched sets/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}))}},files:{}};
+  },
+  async 'conditional-logistic-002'(){
+    // THE SAME 315 WOMEN BY CONDITIONAL LOGISTIC REGRESSION (item 28; lab check 92): as the example's two Regression
+    // steps fit them, oestrogen use unadjusted and adjusted for gall bladder disease, with Wald and likelihood-ratio
+    // intervals.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    const {rows,source}=endometrialSets();
+    const fitted=(note,adjust,errors)=>{const params={family:'logistic',outcome:'d',cases:['1'],controls:['0'],
+        exposure:{column:'est',as:'categorical',reference:'No'},adjust,strata:'set',errors,level:95};
+      const r=fitRegression(rows,specFrom(params));
+      return {note,params,columns:r.columns,rows:r.rows,strata:r.strata,loglik:r.loglik,errors:r.errors,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p}))};};
+    const gall=[{column:'gall',as:'categorical'}];
+    const cases=[
+      fitted('d on est, within sets, Wald',[],'wald'),
+      fitted('d on est, within sets, likelihood-ratio',[],'profile'),
+      fitted('d on est adjusted for gall (categorical), within sets, Wald',gall,'wald'),
+      fitted('the same, likelihood-ratio',gall,'profile')];
+    return {fixture:{
+      ...base('conditional-logistic-002','regression','Regression: conditional logistic, the Los Angeles endometrial study, one case and four controls','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source,
+      declaredParameters:{level:95,semantics:'As conditional-logistic-001.',
+        equivalentTo:"statsmodels: ConditionalLogit(y, X, groups=set).fit(method='newton'), on the sets this step keeps"},
+      input:{columns:['set','d','est','gall'],rows},output:{cases},
+      note:'Recompute each case from the rows and its params, as for conditional-logistic-001.'
+    },files:{}};
+  },
   async 'regression-linear-001'(){
     // LINEAR REGRESSION (2026-12-08, Regression 0.11.0, owed to lab check 33): made-up rows, written here. A line, a
     // numeric and a categorical term together, and a spline, each with its rows' fitted values and residuals.
@@ -3107,6 +3799,10 @@ const builders={
         adjust:[{column:'age',as:'categorical'}],errors:'wald',interaction:{modifier:'age'}}},
       {note:'Linear: dose by weight',params:{family:'linear',outcome:'bp',exposure:{column:'dose',as:'numeric'},
         adjust:[{column:'weight',as:'numeric'}],errors:'wald',interaction:{modifier:'weight'}}},
+      // WITHIN STRATA (2026-12-27, TODO item 38's rest): the same Poisson interaction with age group absorbed.
+      {note:'Poisson: temp by zone, with a log population offset, within age groups as strata',params:{family:'poisson',outcome:'cases',
+        exposure:{column:'temp',as:'numeric'},adjust:[{column:'zone',as:'categorical'}],strata:['age'],offset:'logpop',errors:'wald',
+        interaction:{modifier:'zone'}}},
     ].map(c=>({...c,...model(fitRegression(synthetic,specFrom(c.params)))}));
     // HAGELLOCH: each child's secondary cases, counted from the infector column as Transmission chains counts them.
     const hagelloch=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8')).features.map(f=>f.properties);
@@ -3264,7 +3960,7 @@ const builders={
     // carries it, and the supply-group totals the people workflow's `by-supply` step computes from Tables VIII and
     // XII. Nothing is retyped here, so a change to either workflow changes the fixture.
     const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
-    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const bundle=readBundle(path);
     const named=name=>{const found=bundle.workflows.filter(w=>w.document?.name===name);
       if(found.length!==1)throw new Error(`The South London checkout carries ${found.length} workflows named "${name}".`);
       return found[0].document;};
@@ -3806,12 +4502,16 @@ if(process.argv.includes('--dry-run')){
   const missing=/is not checked out beside this repository/;
   // DATA NOBODY MAY REDISTRIBUTE: a builder that needs a local copy of a package whose terms keep it out of every
   // repository (NYC's counts) cannot build where that copy is absent. Named, per builder, rather than counted broken.
-  const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy/;
+  // Goma's survey workbook likewise: its licence allows it, but its geopoint holds household positions.
+  const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy|Set GOMA_XLSX to a local copy/;
   // AN EXAMPLE THIS MACHINE DOES NOT HOLD: CI checks out some examples and not others. Named, and the rest still built.
   const elsewhere=/is not on this machine beside this repository/;
   const broken=[],notHere=[],elsewhereLive=[];
   let skipped=null;
-  for(const [fixtureId,build] of Object.entries(builders)){
+  // ONE BUILDER, for a test of how the gate treats it: --only=<fixture id>.
+  const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7);
+  if(only&&!builders[only]){console.error(`Validation fixtures: no builder is ${only}.`);process.exit(1);}
+  for(const [fixtureId,build] of Object.entries(builders).filter(([id])=>!only||id===only)){
     if(Object.hasOwn(LIVE_BUILDERS,fixtureId)!==live){if(!live)elsewhereLive.push(fixtureId);continue;}
     // Sealed as an export seals it, and nothing written: a value the canonical form refuses fails here, in the gate.
     try{const {fixture,files}=await build();seal(fixture,files);}
@@ -3828,7 +4528,7 @@ if(process.argv.includes('--dry-run')){
     console.log('Validation fixtures: not built. '+skipped);
     process.exit(0);
   }
-  const total=live?Object.keys(LIVE_BUILDERS).length:Object.keys(builders).length-elsewhereLive.length;
+  const total=only?1:live?Object.keys(LIVE_BUILDERS).length:Object.keys(builders).length-elsewhereLive.length;
   const unknown=Object.keys(LIVE_BUILDERS).filter(id=>!builders[id]);
   if(unknown.length){console.error(`Validation fixtures: LIVE_BUILDERS names ${unknown.join(', ')}, which no builder is.`);process.exit(1);}
   if(broken.length){

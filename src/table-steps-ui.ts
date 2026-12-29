@@ -2,6 +2,7 @@
  *  batch): their standard Inspectors -- name, inputs, one sentence, Configure…, and what the last run said -- and what
  *  opens each dialog. Regression's dialog moved here as it was; the other three's were already in their own modules.
  *  What they read of the application comes through the kit. */
+import {timeToEventInspector} from './time-to-event-ui.js';
 import type {NodeType,WorkflowNode} from './types.js';
 import {fileKeyColumns,wideRecords} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
@@ -18,6 +19,7 @@ import {describeInspector} from './descriptive-statistics-ui.js';
 import {queryInspector} from './query-tables-ui.js';
 import {autocorrelationInspector} from './spatial-autocorrelation-ui.js';
 import {poolInspector} from './pool-estimates-ui.js';
+import {declaredUpstream,designOf} from './column-metadata.js';
 import {openTwoByTwoConfig,twoByTwoDraftOf,applyTwoByTwoDraft,twoByTwoSettingsSentence} from './two-by-two-ui.js';
 
 export interface TableStepKit extends StepKit {
@@ -41,12 +43,12 @@ const strataOf=(strata:string|string[]|undefined):string[]=>(Array.isArray(strat
 const interactable=(as:string)=>as==='numeric'||as==='categorical';
 
 /** WHAT REGRESSION WILL FIT, in one sentence (experiment 186). */
-export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
+export function regressionPlan(p:import('./types.js').ParamsByType['regression'],design?:{weight?:string;stratum?:string;cluster?:string}):string{
   if(p.outcome&&p.noExposure&&(p.family==='poisson'||p.family==='negbin'))
     return `${p.family==='poisson'?'Poisson regression':'Negative binomial regression'} of ${p.outcome}, with no exposure: its mean`
-      +(p.offset?` per unit of ${p.offset}`:'')+(p.family==='negbin'?' and its spread':'')+'.';
+      +(p.offset?` per unit of ${p.offset}`:'')+(p.family==='negbin'?' and its spread':'')+underDesign(p,design)+'.';
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
-  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
+  const model=p.family==='logistic'?(strataOf(p.strata).length?'Conditional logistic regression':'Logistic regression'):p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
   const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`
     +(p.multiplicity==='holm'?", each exposure's p adjusted over them by Holm's method":p.multiplicity==='fdr'?", each exposure's p adjusted over them by Benjamini and Hochberg's method":''):'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
@@ -56,9 +58,21 @@ export function regressionPlan(p:import('./types.js').ParamsByType['regression']
   return `${model} of ${p.outcome} on ${p.exposure.column} (${as(p.exposure)}${per})${several}`
     +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.as==='spline'||t.as==='quantiles'?`${t.column} (${as(t)})`:t.column).join(', ')}`:', unadjusted')
     +(p.interaction?.modifier?`, its effect allowed to differ by ${p.interaction.modifier} (an interaction)`:'')
-    +(strata.length?`, within strata of ${strata.join(', ')}`:'')+(p.offset?`, offset by ${p.offset}`:'')
-    +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
+    +(strata.length?(p.family==='logistic'?`, within the matched sets of ${strata.join(', ')}`:`, within strata of ${strata.join(', ')}`):'')+(p.offset?`, offset by ${p.offset}`:'')
+    +(designUsed(p,design)?'':p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
+    +underDesign(p,design)
     +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
+}
+/** THE DESIGN DESCRIBE COLUMNS… DECLARED (data-2): the model is fitted under it, or this model is not estimated under it. */
+const designNamed=(d:{weight?:string;stratum?:string;cluster?:string}|undefined)=>
+  [d?.weight&&`weight ${d.weight}`,d?.stratum&&`stratum ${d.stratum}`,d?.cluster&&`cluster ${d.cluster}`].filter(Boolean) as string[];
+const designUsed=(p:import('./types.js').ParamsByType['regression'],d:{weight?:string;stratum?:string;cluster?:string}|undefined)=>
+  designNamed(d).length>0&&!strataOf(p.strata).length&&p.family!=='negbin';
+function underDesign(p:import('./types.js').ParamsByType['regression'],d:{weight?:string;stratum?:string;cluster?:string}|undefined):string{
+  if(!designNamed(d).length)return '';
+  if(!designUsed(p,d))return '; the table declares a survey’s design, and this model is not estimated under it';
+  return `, fitted under the survey’s declared design (${designNamed(d).join(', ')}), its intervals the design’s`
+    +(p.family!=='linear'&&p.errors!=='wald'?` in place of the ${({profile:'likelihood-ratio',overdispersed:'scaled',hac:'HAC'} as Record<string,string>)[p.errors]} ones chosen`:'');
 }
 /** THE ROWS THE MODEL WOULD BE FITTED ON (2026-11-25).
  *
@@ -250,7 +264,12 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
             return [...chosen,''].map((c,i)=>columnSelect(i===0?'reg-strata':`reg-strata-${i+1}`,
               i===0?'Strata, as fixed effects':'Together with',c||undefined,i===0?'None':'Nothing more')).join('')
               +(chosen.length>1?`<p class="description">One stratum for each combination of ${chosen.map(esc).join(', ')}: rows are compared only within it.</p>`:'');})())
-            +columnSelect('reg-offset','Offset (log of person-time or population)',p.offset,'None'):'')
+            +columnSelect('reg-offset','Offset (log of person-time or population)',p.offset,'None')
+          // MATCHED SETS (item 28, 0.237): a logistic model with its sets named is conditional logistic regression.
+          :p.family==='logistic'
+            ?columnSelect('reg-strata','Matched sets',strataOf(p.strata)[0],'None: not matched')
+              +(strataOf(p.strata).length?`<p class="description">Conditional logistic regression: each case is compared only with the controls of its own set in ${esc(strataOf(p.strata)[0]!)}. A set with more than one case is left out.</p>`:'')
+          :'')
         +(p.family==='linear'
           ?`<p class="description">Intervals are from the model, on Student\u2019s t.</p>`
           :`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
@@ -295,7 +314,9 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         if(!t||!interactable(t.as)||!interactable(p.exposure.as))delete p.interaction;};
       const reg=(edit:(params:Draft)=>void)=>{edit(d);tidy(d);redraw();};
     root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'negbin'|'linear';
-      if(p.family!=='poisson'&&p.family!=='negbin'){delete p.strata;delete p.offset;delete p.noExposure;}
+      if(p.family!=='poisson'&&p.family!=='negbin'){if(p.family!=='logistic')delete p.strata;delete p.offset;delete p.noExposure;}
+      // FROM COUNTS TO MATCHED SETS: several strata columns are a count model's; a logistic one reads one set column.
+      if(p.family==='logistic'){const sets=strataOf(p.strata);if(sets.length>1)p.strata=sets[0]!;}
       if(p.family!=='poisson'&&(p.errors==='hac'||p.errors==='overdispersed'))p.errors='profile';
       if(p.family==='linear')p.errors='wald';}));
     root.querySelector<HTMLInputElement>('#reg-no-exposure')?.addEventListener('change',e=>reg(p=>{
@@ -386,7 +407,7 @@ const asSql=(k:TableStepKit):string=>k.section('As SQL',
 export const regressionInspector:OwnInspector<'regression'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
     return kit.section('Label',kit.name('regression-label',p.label||k.title('regression')))+kit.section('Inputs',kit.inputs(n))
-      +kit.section('Settings',sentence(k,regressionPlan(p)))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
+      +kit.section('Settings',sentence(k,regressionPlan(p,designOf(declaredUpstream(k.workflow().nodes,k.workflow().edges,n.id)))))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openRegressionConfig(kit as TableStepKit,n.id));},
 };
 export const selectRowsInspector:OwnInspector<'select_rows'>={
@@ -431,7 +452,7 @@ export const groupTableInspector:OwnInspector<'group_table'>={
 export const twoByTwoInspector:OwnInspector<'two_by_two'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
     return kit.section('Label',kit.name('twobytwo-label',p.label||k.title('two_by_two')))+kit.section('Inputs',kit.inputs(n))
-      +kit.section('Settings',sentence(k,twoByTwoSettingsSentence(p)))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
+      +kit.section('Settings',sentence(k,twoByTwoSettingsSentence(p,designOf(declaredUpstream(k.workflow().nodes,k.workflow().edges,n.id)))))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const shape=k.shape(n.id),table=k.tableOn(n.id,'records');
@@ -443,4 +464,4 @@ export const twoByTwoInspector:OwnInspector<'two_by_two'>={
       },kit.esc);});},
 };
 export const TABLE_STEP_INSPECTORS={query_tables:queryInspector,regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,descriptive_statistics:describeInspector,pool_estimates:poolInspector,spatial_autocorrelation:autocorrelationInspector,
-  group_table:groupTableInspector,two_by_two:twoByTwoInspector} as const;
+  group_table:groupTableInspector,two_by_two:twoByTwoInspector,time_to_event:timeToEventInspector} as const;

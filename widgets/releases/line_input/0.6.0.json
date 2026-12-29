@@ -1,0 +1,75 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:line_input",
+ "version": "0.6.0",
+ "nodeType": "line_input",
+ "title": "Line layer",
+ "released": "2026-12-25",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['line_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "A line layer is read from a file, taken from the border two study areas share, or drawn on a map. A drawn line needs two positions at least; one click is a place, not a route, and the refusal says so and stays on screen. At most 200 lines are drawn one by one, past which a file is the right instrument. A drawn layer carries source 'drawn' so a reader can tell an observation somebody made from a file somebody published."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "area_2",
+    "type": "area"
+   }
+  ],
+  "output": "lines",
+  "optionalInputs": [
+   "area",
+   "area_2"
+  ],
+  "note": "The two areas are inputs only where the layer is a border, and then both are required: the border is the stretch of the first's outline within the stated distance of the second's. Read from a file, the layer has no inputs."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet, and no receipt of its own: the lines are handed on as GeoJSON, and a border's source names the two areas and the distance.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/line-draw.ts",
+   "src/line-input-ui.ts",
+   "src/line-layer.ts",
+   "src/map-lines.ts",
+   "src/types.ts",
+   "src/vector-files.ts",
+   "styles.css"
+  ],
+  "definition": "src/line-layer.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "A GeoPackage's line and multiline layers are read, in EPSG:4326 or a WGS84 UTM zone, which is converted to longitude and latitude. Each column is a property of its line. Where the file holds more than one line layer, Which layer chooses, and the layer read is named as the source."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested: the order of clicking as the direction, reversing without redrawing, a repeated click as one position, a one-position line refused with how to continue it, names that never collide, the 200-line limit, a drawn layer reopening to be added to, and the end bearing of a line whose last segment has no length (no arrowhead, rather than one at an arbitrary angle). Browser tested on Chromium: a route drawn on the map, refused at one position, finished, named, reversed, applied and run, reaching the Map it is wired to. NOT established: that anything checks a drawn route against the ground it was drawn over, and the arrowhead's bearing is not asserted in a browser test -- it is checked in the static renderer, which computes it the same way.\n\nPANNING (2026-11-24). Browser tested on Chromium: the dialog opens saying dragging pans the map with Start a line unpressed; a click before it is pressed lays down nothing and leaves the table empty; Finish the line before starting one says to start one rather than reporting a line of no positions; Start a line sets its pressed state and the map's crosshair class; and finishing a line clears both. NOT established: that a drag actually pans without laying down a position, which is Leaflet's own click suppression rather than this module's code.\n\nTHE FIT (2026-11-24). Browser tested on Chromium: a layer seeded with three drawn lines, reopened, draws them across more than a third of the panel; at the world zoom the same three measured about 2 px of an 1100 px panel, so the assertion has room either side. Measured from what is drawn because Leaflet puts neither zoom nor centre in the DOM. 0.5.1: tests/line-draw.test.mjs failed first at 201 lines; the drawing map measured opening 10,000 lines in 2.6 s.\n\n0.6.0 (a GeoPackage of roads read with its columns; a UTM layer converted; a polygon layer is not read as lines): tests/a-ministry-file-reads-at-every-door.browser.mjs and tests/a-ministry-file-reads-at-every-door.test.mjs (gis-1; each failed on the inputs as they were); Chromium. Not checked by somebody else's code."
+ }
+}

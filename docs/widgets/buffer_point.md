@@ -1,6 +1,6 @@
 # Geometry buffer
 
-_Created 2026-11-20 · Updated 2026-12-20_
+_Created 2026-11-20 · Updated 2026-12-27_
 
 **A study area drawn around one place.** Everything within a stated distance of a well, a clinic or a city centre.
 
@@ -48,6 +48,15 @@ It is also used in projects that are not worked examples: a band around a border
 else whose reach is the question.
 
 ## History
+
+### 2026-12-28 · Pieces recorded in the receipt (0.9.1)
+
+**Fixed:** where several features are buffered into one area, the receipt records how many separate pieces it made,
+as the sentence states.
+
+### 2026-12-25 · Area follows the outline’s straight edges (0.9.0)
+
+**Changed:** The summed, combined and overlapping areas in the sentence and the receipt are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
 
 ### 2026-12-20 · Combined areas recorded in the receipt (0.8.4)
 

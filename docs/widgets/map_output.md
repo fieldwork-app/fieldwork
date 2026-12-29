@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-23_
+_Created 2026-10-14 · Updated 2026-12-25_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -52,8 +52,9 @@ You connect what you want drawn. There is no setting that says what kind of map 
    dark styles, or Esri's satellite imagery, streets and outdoor maps, while your credentials are unlocked. See
    *Credentials* for how to get a key. A static plot draws OpenStreetMap in their place.
 7. **Title it**, and write the source note. Both appear on the map and in its export.
-8. **Run the workflow.** The map appears as a Results tab. **Manage layers…** orders, names and groups the
-   layers it draws. On an interactive map a group is one entry in the layer list: its box switches every layer in it.
+8. **Run the workflow.** The map appears as a Results tab. **Manage layers…** orders, groups and switches off the
+   layers it draws; **Apply** keeps the changes, and Cancel asks before discarding them. On an interactive map a group
+   is one entry in the layer list: its box switches every layer in it.
 
 ### Reading what you get
 
@@ -409,6 +410,28 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-25 · A raster in UTM, drawn (0.68.0)
+
+**Added:** a raster in WGS84 UTM is drawn. Its cells are taken onto longitude and latitude by nearest cell, for drawing
+only, and every measure still reads the raster's own cells. The receipt says it was drawn from its zone, and no longer
+says the raster was drawn without resampling.
+
+### 2026-12-25 · The interactive map across 180° (0.67.1)
+
+**Fixed:** the interactive map of a study area that crosses 180°, such as Fiji's, draws its two sides side by side and
+fits to the area, as the static map has since 0.66.0. Both were drawn at the two edges of the world, and **Fit all
+layers** showed the whole world. Every layer turns with the area, in the Results map, Configure's preview and story maps,
+and the basemap's tiles are fetched either side of 180°. A map of an area that does not cross 180° is drawn as before.
+
+### 2026-12-24 · Manage layers… keeps its changes on Apply (0.67.0)
+
+**Changed:** Manage layers… is the standard step dialog. Each move, group and switch was kept on the step the moment it
+was made; now they are a draft until **Apply**, and Cancel, × and Escape ask before discarding, as in every step dialog.
+
+**Fixed:** a layer switched off in Manage layers…, opened from inside Map's Configure…, came back on when that dialog's
+Apply was pressed: it wrote every setting from its own draft, taken before. It now keeps the layers as the step holds
+them.
 
 ### 2026-12-22 · A study area across 180° (0.66.0)
 

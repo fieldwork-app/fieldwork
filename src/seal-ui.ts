@@ -4,6 +4,7 @@
  *  The practitioner chose backups encrypted by default, to their identity, and asked *"How can others decrypt the
  *  project file if I send it to them?"*: so a backup is sealed for the open identity, for the project's members who
  *  gave a key, for anyone whose key is pasted under Also for, and for a passphrase where one is given. */
+import {passphraseShowButtons} from './passphrase-show.js';
 import {sealBytes,openSealed,readKeyText,fingerprint,whoCanOpen,isSealed,SEALED_EXTENSION,type SealFor} from './sealed-file.js';
 import type {OpenIdentity} from './identity-file.js';
 import type {Escape} from './types.js';
@@ -55,7 +56,7 @@ ${request.membersWithoutKey?.length?`<p class="muted">Not yet able to open it: $
 <p><strong>Keep your identity file safe.</strong> If it is lost, or its passphrase forgotten, a backup sealed only for you cannot be opened by anyone.</p>
 <p id="seal-error" class="field-check is-bad" role="alert" hidden></p><p id="seal-status" role="status"></p>
 <div class="package-actions"><button type="button" class="button" id="seal-plain">Plain copy instead</button><button type="button" class="button" id="seal-cancel">Cancel</button><button type="button" class="button primary" id="seal-save">Save encrypted</button></div>`;
-  document.body.append(dialog);
+  document.body.append(dialog);passphraseShowButtons(dialog);
   const q=<T extends Element>(s:string)=>dialog.querySelector<T>(s)!;
   for(const el of dialog.querySelectorAll<HTMLElement>('[data-print]'))void fingerprint(el.dataset.print!).then(f=>{el.textContent=`key ${f}`;});
   const said=q<HTMLElement>('#seal-keys-said'),error=q<HTMLElement>('#seal-error'),status=q<HTMLElement>('#seal-status');
@@ -114,7 +115,7 @@ ${can.keys&&!identity?.sealing?'<p><button type="button" class="button" id="unse
 ${can.passphrase?'<label class="field-label" for="unseal-pass">Passphrase</label><input id="unseal-pass" type="password" autocomplete="off">':''}
 <p id="unseal-error" class="field-check is-bad" role="alert" hidden></p>
 <div class="package-actions"><button type="button" class="button" id="unseal-cancel">Cancel</button>${can.passphrase?'<button type="button" class="button primary" id="unseal-open">Open</button>':''}</div>`;
-  document.body.append(dialog);
+  document.body.append(dialog);passphraseShowButtons(dialog);
   return new Promise<File|null>(resolve=>{
     let result:File|null=null;
     dialog.onclose=()=>{dialog.remove();resolve(result);};

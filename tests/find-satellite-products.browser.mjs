@@ -34,7 +34,7 @@ test('a question about NO2 offers the open products first, and choosing one is s
   await page.screenshot({path:'test-results/find-satellite-products.png'});
   await cards.first().locator('[data-sat-choose]').click();
   await expect(cards.first().locator('[data-sat-choose]')).toHaveText('Chosen');
-  await dialog.locator('#sat-close').click();
+  await dialog.locator('#config-apply').click();
   const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
   expect(after.nodes.find(n=>n.id===id).params).toMatchObject({topic:'no2',route:'pc-s5p-no2'});
   // On the standard Inspector (2026-11-22): the choice in its one sentence, and Configure… to change it.

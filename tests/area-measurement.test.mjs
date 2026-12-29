@@ -7,14 +7,16 @@ import {clipPointsToArea,clipPointsReceipt} from '../build/clip-points.js';
 import {clipExercise} from './fixtures/workflows.mjs';
 import {executeWorkflow,executionPlan,validateWorkflow} from '../build/core.js';
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<=Math.max(1,Math.abs(expected))*1e-10,`${actual} differs from ${expected}`);
-// THE AREA ON THE WGS84 ELLIPSOID, edges geodesics (gis-kernel-6, 2026-12-02; on a sphere of 6,371,008.8 m before). The
-// expected values are GeographicLib 2.2.0's JavaScript PolygonArea, run on 2026-12-02, not Fieldwork's own output.
-test('the area on the ellipsoid is GeographicLib\'s, and respects polygon shape',()=>{
-  const box=bboxPolygon(0,0,1,1),expected=12308778361.469452;
+// THE AREA ON THE WGS84 ELLIPSOID, each edge straight in longitude and latitude as GeoJSON draws it (gis-3, 2026-12-25;
+// edges geodesics from gis-kernel-6, 2026-12-02, on a sphere of 6,371,008.8 m before). The expected values are pyproj
+// 3.8.0's Geod area of each shape with its edges cut every 1e-4° (shapely.segmentize), run on 2026-12-25, not Fieldwork's
+// own output. GeographicLib's geodesic figures were 12308778361.469452, 6154854786.7214308 and 3077164136.6545801.
+test('the area on the ellipsoid follows the straight edges, and respects polygon shape',()=>{
+  const box=bboxPolygon(0,0,1,1),expected=12308463893.978497;
   close(calculateArea(box).squareMetres,expected);
   close(calculateArea({type:'Polygon',coordinates:[box.coordinates[0].toReversed()]}).squareMetres,expected);
-  close(calculateArea({type:'Polygon',coordinates:[[[0,0],[1,0],[0,1],[0,0]]]}).squareMetres,6154854786.7214308);
-  close(calculateArea(bboxPolygon(.25,.25,.75,.75)).squareMetres,3077164136.6545801);
+  close(calculateArea({type:'Polygon',coordinates:[[[0,0],[1,0],[0,1],[0,0]]]}).squareMetres,6154383992.73602);
+  close(calculateArea(bboxPolygon(.25,.25,.75,.75)).squareMetres,3077144481.5867257);
   const inner=bboxPolygon(.25,.25,.75,.75);
   close(calculateArea({type:'Polygon',coordinates:[box.coordinates[0],inner.coordinates[0]]}).squareMetres,expected-calculateArea(inner).squareMetres);
   close(calculateArea({type:'MultiPolygon',coordinates:[box.coordinates,bboxPolygon(2,0,3,1).coordinates]}).squareMetres,2*expected);

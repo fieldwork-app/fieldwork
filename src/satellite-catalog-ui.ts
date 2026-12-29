@@ -14,6 +14,7 @@ import {citationMarkup} from './satellite-products-ui.js';
 import {bboxOf,defaultKept,searchCatalog,searchSentence,typedBox,type BBox,type CatalogItem,type CatalogSearch} from './satellite-catalog.js';
 import {productFor} from './satellite-products.js';
 import type {OwnInspector} from './inspector-kit.js';
+import {openConfigDialog} from './config-dialog.js';
 import type {WorkflowNode} from './types.js';
 import {gridReaderFor} from './satellite-grid-sample.js';
 import {readerFor} from './satellite-sample.js';
@@ -80,17 +81,26 @@ function platformsMarkup(items:readonly CatalogItem[],kept:ReadonlySet<string>,e
 
 export interface CatalogDialogState {from:string; until:string; box?:BBox; search?:CatalogSearch; kept?:string[]}
 
-export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BBox|null,initial:CatalogDialogState,esc:Escape,
-  onChange:(next:CatalogDialogState)=>void):void{
-  const dialog=document.createElement('dialog');
-  dialog.id='satellite-catalog-dialog';dialog.className='wide-dialog satellite-dialog satellite-catalog-dialog';
-  dialog.setAttribute('aria-labelledby','satellite-catalog-title');
-  let state={...initial},selected=initial.search?.items[0]?.id,busy=false,message='';
+/** ON THE STANDARD STEP DIALOG (0.237; the practitioner, 2026-12-27: "see Done instead of Apply or Cancel and no x
+ *  button"). It had a frame of its own, closed by a Done at the top, and wrote the dates, the search and each file kept
+ *  to the step as they changed. Now the heading and ×, Cancel and Apply are the standard ones: all of it is a draft until
+ *  Apply, and Cancel, × or Escape ask before they discard it. The body is built once and draws itself, so a search, a
+ *  file ticked or an edge half typed is not thrown away when the dialog asks. */
+export function openSatelliteCatalogDialog(step:string,product:SatelliteProduct|null,area:BBox|null,initial:CatalogDialogState,esc:Escape,
+  apply:(next:CatalogDialogState)=>void):void{
+  openConfigDialog<CatalogDialogState>({id:'satellite-catalog-dialog',widget:'Search a satellite catalog',step,draft:initial,
+    wide:true,previewBeside:false,bodyOnce:true,
+    sections:()=>({settings:'<div id="cat-root"></div>'}),
+    wire:(root,draft)=>catalogBody(root.querySelector<HTMLElement>('#cat-root')!,product,area,draft,esc),
+    apply},esc);
+}
+
+function catalogBody(dialog:HTMLElement,product:SatelliteProduct|null,area:BBox|null,state:CatalogDialogState,esc:Escape):void{
+  let selected=state.search?.items[0]?.id,busy=false,message='';
   // The edges as typed, kept as text so a half-typed value is not thrown away on re-render.
   const edges=(state.box??['','','','']).map(String);
   const typed=()=>typedBox(edges[0],edges[1],edges[2],edges[3]);
   const searchArea=():BBox|null=>area??('box' in typed()?(typed() as {box:BBox}).box:null);
-  const close=()=>{dialog.close();dialog.remove();};
   // COLUMN 02 ALONE, so typing an edge redraws the area without replacing the field being typed into.
   const coverage=():string=>{const search=state.search,kept=new Set(state.kept??(search?defaultKept(search.items):[])),shown=searchArea();
     return search?coverageSvg(search.bbox,search.items,selected,esc)
@@ -105,7 +115,7 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
         :'<p class="muted">No items loaded. Choose the area and dates, and search.</p>';};
   // A REDRAW KEEPS THE READER'S PLACE (Copilot's review of PR #16): the list's scroll, and the focus on the box that
   // was pressed, a satellite's or a file's, which the redraw replaces.
-  // `was` is noted when the box is pressed: the application's own update, which onChange starts, moves focus first.
+  // `was` is noted when the box is pressed, before the redraw replaces it.
   const redrawKeepingPlace=(was:HTMLElement|null)=>{
     const list=dialog.querySelector('.satellite-items'),top=list?.scrollTop??0;
     const which=was?.dataset.catPlatform!==undefined?`[data-cat-platform="${CSS.escape(was.dataset.catPlatform)}"]`
@@ -117,9 +127,7 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
     const search=state.search,check=typed();
     const missing=!product?'Connect Find satellite products and choose a product first.'
       :!area&&'problem' in check?check.problem:'';
-    dialog.innerHTML=`<div class="manual-head"><h2 id="satellite-catalog-title">Search a satellite catalog</h2>`
-      +`<div><button class="button" id="cat-close">Done</button></div></div>`
-      +(!product?`<p class="notice">${esc(missing)}</p>`:'')
+    dialog.innerHTML=(!product?`<p class="notice">${esc(missing)}</p>`:'')
       +`<div class="satellite-columns">`
       // 01 · Connect & discover
       +`<section><span class="inspector-section">01 · Connect &amp; discover</span>`
@@ -145,15 +153,14 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
       +(product&&search?inspectMarkup(search.items.find(i=>i.id===selected),product,esc):'<p class="muted">Select an item to inspect its files.</p>')
       +`</section></div>`
       +`<p class="muted satellite-note">Search and layout adapted from JLT's STAC Browser (MIT), commit 945d8b3.</p>`;
-    dialog.querySelector<HTMLButtonElement>('#cat-close')!.onclick=close;
     const read=()=>{const from=dialog.querySelector<HTMLInputElement>('#cat-from'),until=dialog.querySelector<HTMLInputElement>('#cat-until');
-      if(from&&until)state={...state,from:from.value,until:until.value};};
-    for(const id of ['#cat-from','#cat-until']){const input=dialog.querySelector<HTMLInputElement>(id);if(input)input.onchange=()=>{read();onChange(state);};}
+      if(from&&until)Object.assign(state,{from:from.value,until:until.value});};
+    for(const id of ['#cat-from','#cat-until']){const input=dialog.querySelector<HTMLInputElement>(id);if(input)input.onchange=()=>{read();};}
     dialog.querySelector<HTMLButtonElement>('#cat-search')!.onclick=async()=>{
       const bbox=searchArea();
       if(!product||!bbox)return;read();busy=true;message='';render();
       try{const result={...await searchCatalog(product,bbox,state.from,state.until,fetch,filesRead(product)),areaFrom:area?'study area' as const:'typed extent' as const};
-        state={...state,search:result,kept:defaultKept(result.items)};selected=result.items[0]?.id;onChange(state);}
+        Object.assign(state,{search:result,kept:defaultKept(result.items)});selected=result.items[0]?.id;}
       catch(error){message=error instanceof Error?error.message:String(error);}
       finally{busy=false;render();}
     };
@@ -164,7 +171,7 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
         dialog.querySelector<HTMLButtonElement>('#cat-search')!.disabled=busy||!product||'problem' in now;
         const status=dialog.querySelector('.satellite-box [role="status"]');
         if(status){status.textContent='problem' in now?now.problem:'';(status as HTMLElement).hidden=!('problem' in now);}};
-      input.onchange=()=>{const now=typed();if('box' in now){state={...state,box:now.box};onChange(state);}
+      input.onchange=()=>{const now=typed();if('box' in now){Object.assign(state,{box:now.box});}
         // Once searched, column 02 shows the search's own extent and items, wired by render; it is left alone.
         if(!state.search)dialog.querySelector('#cat-coverage')!.innerHTML=coverage();};
     });
@@ -181,18 +188,15 @@ export function openSatelliteCatalogDialog(product:SatelliteProduct|null,area:BB
         if(box.checked&&!on)for(const id of defaultKept(items))keep.add(id);
         if(!box.checked&&on)for(const i of items)keep.delete(i.id);
       }
-      state={...state,kept:all.map(i=>i.id).filter(id=>keep.has(id))};onChange(state);redrawKeepingPlace(pressed);});
+      Object.assign(state,{kept:all.map(i=>i.id).filter(id=>keep.has(id))});redrawKeepingPlace(pressed);});
     dialog.querySelectorAll<HTMLInputElement>('[data-cat-keep]').forEach(box=>{box.onchange=()=>{
       const keep=new Set(state.kept??(state.search?defaultKept(state.search.items):[]));if(box.checked)keep.add(box.dataset.catKeep!);else keep.delete(box.dataset.catKeep!);
-      state={...state,kept:[...keep]};onChange(state);
+      Object.assign(state,{kept:[...keep]});
       // EACH SATELLITE'S BOX REDRAWN FROM WHAT IS KEPT (Copilot's review of PR #16): Aqua's files unticked one at a time
       // left its box ticked, and toggling Terra then brought them all back. The list keeps its place.
       redrawKeepingPlace(box);};});
   };
   render();
-  document.body.append(dialog);
-  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-  dialog.showModal();
 }
 
 /** SEARCH A SATELLITE CATALOG'S INSPECTOR, the standard one (experiment 186), held here rather than in app.ts
@@ -229,7 +233,7 @@ export const searchCatalogInspector:OwnInspector<'search_satellite_catalog'>={
       const product=finder?.type==='find_satellite_products'&&finder.params.topic&&finder.params.route?productFor(finder.params.topic,finder.params.route):null;
       const geometry=area?.type==='study_area'?(area.params as {geometry?:{type:string;coordinates:unknown}}).geometry:undefined;
       const p=node.params;
-      openSatelliteCatalogDialog(product,bboxOf(geometry as Parameters<typeof bboxOf>[0]),{from:p.from,until:p.until,box:p.box,search:p.search,kept:p.kept},kit.esc,next=>{
+      openSatelliteCatalogDialog(p.label||'Search a satellite catalog',product,bboxOf(geometry as Parameters<typeof bboxOf>[0]),{from:p.from,until:p.until,box:p.box,search:p.search,kept:p.kept},kit.esc,next=>{
         kit.change(w=>{const target=w.nodes.find(x=>x.id===n.id);if(target?.type==='search_satellite_catalog')Object.assign(target.params,next);});
       });
     });

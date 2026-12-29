@@ -68,8 +68,8 @@ const importTable=async(page,csv,shape,value,keys)=>{
   if(shape==='wide'){
     await keepColumns(page,'table-values',Array.isArray(value)?value:[value]);
   }
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   return table;
 };
 const importLgas=async page=>{

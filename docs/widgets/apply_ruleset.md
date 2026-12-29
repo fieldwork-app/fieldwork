@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-22_
+_Created 2026-11-08 · Updated 2026-12-28_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -431,6 +431,27 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-28 · Values of several words, and the Result line (0.29.1)
+
+**Fixed:** a value of several words is said in **Methods** as the table carries it, *Cannot be classified* rather
+than *Cannot_be_classified*, both for what a rule gives and for the value given when no rule gives one. The
+Inspector's **Result** line again says how many records took that value; 0.29.0's new wording had dropped it there.
+
+### 2026-12-28 · Methods says what each rule gave, in sentences (0.29.0)
+
+**Changed:** the line this step writes into **Methods** names the step, says how many rules were applied to how many
+records, what each rule gives and to how many, how many records no rule matched or took the value for when no rule
+gives one, and which records a problem touched. Why the rules were evaluated directly rather than by the N3 reasoner
+comes last, where before it came first.
+
+### 2026-12-25 · Columns of computed areas, and cells and km² as units (0.28.0)
+
+**Fixed:** after a step that computes polygons, such as Sample a raster over areas, the rule editor offered no columns:
+it read the columns of points only. It now offers the columns of a polygon layer too.
+
+**Added:** *cells*, and *km²* (also written *km2*, *square kilometres* or *square kilometers*), are units a rule can
+state, so a count of cells or an area converts as any other quantity.
 
 ### 2026-12-22 · A column of points is a number, under its own name (0.27.2)
 

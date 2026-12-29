@@ -129,7 +129,9 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
 /** THE COLOURS A VALUE IS SHADED IN (2026-12-09), and how it is classed (0.231): the Map's choice put on the polygon layer it draws, a copy, since the
  *  run's polygons may feed other outputs. Every renderer and the key read it from there. */
 export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknown>{
-  const value=await drawMap(ctx),ramp=ctx.node.params.polygonRamp,classing=isPolygonClassing(ctx.node.params.polygonClasses)?ctx.node.params.polygonClasses:undefined;
+  const value=await drawMap(ctx);
+  await sayDrawnFromZone(ctx);
+  const ramp=ctx.node.params.polygonRamp,classing=isPolygonClassing(ctx.node.params.polygonClasses)?ctx.node.params.polygonClasses:undefined;
   const v=value as {polygons?:import('./catchments.js').Polygons}|undefined;
   const flagged=countOnAreas(v?.polygons,ctx,value);
   // HOW ITS VALUES ARE CLASSED (0.231 item 2) goes on the layer with the colours, read by every renderer and the key.
@@ -139,6 +141,18 @@ export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknow
   const classed=classing?polygonShading(polygons.features,polygons).classed:null;
   if(classed)addToMapReceipt(ctx,`<${mapView(ctx)}> fw:drawnAs ${JSON.stringify(`polygons: ${classMethodWords(classed)}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`);
   return {...(flagged as object),polygons};
+}
+/** A UTM RASTER IS DRAWN FROM A COPY (gis-2): its cells taken onto longitude and latitude by nearest cell, for drawing
+ *  only. The receipt says so for each zone drawn, in its sentence and its facts, and no longer says the raster was drawn
+ *  without resampling. */
+async function sayDrawnFromZone(ctx:StepContext<'map_output'>):Promise<void>{
+  const {drawnFromGridSaid}=await import('./raster-drawable.js');
+  const grids=Object.values(ctx.inputs as unknown as Record<string,unknown>).filter((v):v is {metadata:{crs:string}}=>
+    !!v&&typeof v==='object'&&'values' in v&&typeof (v as {metadata?:{crs?:unknown}}).metadata?.crs==='string');
+  const said=[...new Set(grids.map(g=>drawnFromGridSaid(g.metadata)).filter(Boolean))];
+  const r=[...ctx.receipts].reverse().find(x=>x.nodeId===ctx.node.id);if(!said.length||!r)return;
+  r.method=`${(r.method??"").replace(/ without resampling or new inference\./,' with no new inference.').replace(/; no resampling and no new inference\./,'; no new inference.')} ${said.join(' ')}`;
+  addToMapReceipt(ctx,said.map(x=>`<${mapView(ctx)}> fw:drawnFrom ${JSON.stringify(x)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`).join(''));
 }
 /** THE MAP'S OWN RECEIPT, as the drawing pushed it, and the view it describes (PR #59's re-review, 2026-12-15): the facts
  *  were added to a receipt read off the value handed back, which has none, so neither the classes nor the finding

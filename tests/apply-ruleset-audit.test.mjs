@@ -7,7 +7,7 @@ import {runInThisContext} from 'node:vm';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
 import {pinnedRuleset} from '../build/rule-application.js';
 import {runApplyRuleset,publishedAsAuthored} from '../build/run-ruleset.js';
-import {evaluateAuthored,evaluationSentence} from '../build/rule-evaluation.js';
+import {evaluateAuthored,rulesetMethod} from '../build/rule-evaluation.js';
 import {readValue,authoredDataIssues} from '../build/authored-application.js';
 import {authoredUnitProblems} from '../build/authored-rules.js';
 import {checkRulesetJson,rulesetTemplate} from '../build/ruleset-json.js';
@@ -71,7 +71,7 @@ test('ruleset-9: an unreadable date is said to be not a date; word rules are sai
   const records=[{id:'a',label:'a',properties:{c:'vomiting'}}];
   const out=evaluateAuthored(records,[{attribute:'c',predicate:'fwa:c',kind:'term'}],
     [{any:[{all:[{field:'fwa:c',comparator:'contains',value:'vomit'}]}],then:[{predicate:'fwa:s',value:'fwa:GI'}]}]);
-  assert.match(evaluationSentence(out,['a']),/because a rule looks for words/);
+  assert.match(rulesetMethod(out,{rules:[{then:[{predicate:'fwa:s',value:'fwa:GI'}]}]},['a']),/because a rule looks for words\./);
 });
 
 test('ruleset-10: a published ruleset run by the reasoner reads the column chosen for its input',async()=>{

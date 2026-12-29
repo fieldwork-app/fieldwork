@@ -192,7 +192,7 @@ test('Total within groups says what it counted: works, where the table says its 
   const r=await run(appraised(),[{nodes:[{id:'byYear',type:'group_table',x:0,y:0,params:{label:'By year',by:['year'],aggregate:'count'}},
     {id:'byYear-out',type:'table_output',x:0,y:0,params:{label:'y'}}],
     edges:[{id:'g1',from:'appraise',to:'byYear',port:'records'},{id:'g2',from:'byYear',to:'byYear-out',port:'table'}]}]);
-  assert.match(r.receipts.find(x=>x.nodeId==='byYear').method,/^4 works counted into 2 groups within year/);
+  assert.match(r.receipts.find(x=>x.nodeId==='byYear').method,/^In "By year", the 4 works were counted within year, into 2 groups\./);
 });
 
 /** A REPORT NOT RETRIEVED IS NOT ONE ASSESSED (an observation on PR #15, 2026-12-01: one report included, one excluded

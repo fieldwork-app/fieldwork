@@ -26,7 +26,7 @@ test('Draft as: a WHO-style sit rep with two figures side by side, one left out,
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('sitrep-who');
   await expect(paper.locator('.pub-kicker')).toHaveText('Situation report');
@@ -59,10 +59,12 @@ test('Draft as: a WHO-style sit rep with two figures side by side, one left out,
   // Figures numbered in the order drawn.
   const numbers=(await paper.locator('.pub-caption strong:first-child').allTextContents()).filter(t=>/^Figure/.test(t));
   expect(numbers).toEqual(numbers.map((_,i)=>`Figure ${i+1}.`));
-  // Closed and opened again: the kind and the layout were kept with the project.
+  // Closed and opened again: the layout was kept with the project. A target's Draft opens as that target (South London
+  // writes towards a publication and a story map since 2026-12-28), so the sit rep is chosen again to find it.
   await view.locator('[data-publication-back]').click();
-  await page.locator('[data-publication]').click();
-  await expect(view.locator('[data-publication-kind]')).toHaveValue('sitrep-who');
+  await page.locator('[data-publication-open="publication"]').click();
+  await expect(view.locator('[data-publication-kind]')).toHaveValue('publication');
+  await view.locator('[data-publication-kind]').selectOption('sitrep-who');
   await expect(paper.locator(`[data-pub-note="${id}"]`)).toHaveClass(/pub-w-half pub-p-beside/);
   await expect(paper.locator(`.pub-left-out[data-pub-note="${tableId}"]`)).toHaveCount(1);
   await page.screenshot({path:'test-results/draft-sitrep.png'});

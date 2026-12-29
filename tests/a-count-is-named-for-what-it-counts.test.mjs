@@ -32,10 +32,10 @@ const tableOf=(r,id)=>r.outputs.find(o=>o.nodeId===id);
 test('Group table counts visits where the rows are described as visits, and rows where they are not, saying so',async()=>{
   const said=await run(VISIT,grouped);
   const counted=said.receipts.find(x=>x.nodeId==='g');
-  assert.match(counted.method,/^3 visits counted/);
+  assert.match(counted.method,/^In "Visits by ward", the 3 visits were counted within ward/);
   assert.equal(JSON.stringify(said).includes('"valueField":"visits"'),true,'the count is named visits');
   const unsaid=await run(undefined,grouped);
-  assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/^3 rows counted/);
+  assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/the 3 rows were counted within/);
   // "stands for", not "is": written as "... is is not described" until 2026-12-18, when the notes audience audit
   // printed it from the Oswego example (docs/audits/notes-audience-2026-12-17.md, notes-8).
   assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/What one row of Visits stands for is not described/);

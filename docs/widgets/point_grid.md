@@ -1,6 +1,6 @@
 # Point grid
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-28_
 
 Places a point every so many metres inside a study area, in rows and columns. These are places to
 sample or to visit, not records of anything that happened.
@@ -45,9 +45,24 @@ clipped to anything else.
   them.
 - It will not space the points along a road or a river: the grid is rows and columns.
 - It will not go closer than 150 m or wider than 1,000 m.
+- It will not make more than 250,000 points. Widen the spacing, or use a smaller area.
 
 ## What the receipt says
 
 `fw:GridSampleGeneration` as the activity, the study area it used, the spacing in metres, and how
 many points were generated — with each point's own coordinates as a feature, so the grid can be
 checked rather than taken on trust.
+
+## History
+
+### 2026-12-28 · Only the cells the boundary’s parts reach (0.5.1)
+
+**Fixed:** Every cell of the boundary’s whole extent was tested, so a few small parts far apart, such as islands, made millions of cells for a few hundred points: about 800 points over two islands 4° apart took 4.3 s. Each row is now tested only over the columns some part reaches. The points, their order and their numbers are unchanged, checked against the whole-extent scan on a boundary with a hole, on islands and on overlapping parts.
+
+### 2026-12-27 · A province's grid (0.5.0)
+
+**Changed:** a grid can have up to 250,000 points, the most a map or table of points is measured to draw. Before, it
+stopped at 2,000 points, so a province could not be gridded at any spacing. Rwanda's Western Province at 250 m is
+94,075 points and took about 11 s to run.
+
+**Changed:** the grid is made about a fifth faster.

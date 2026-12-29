@@ -59,8 +59,8 @@ test('a DHIS2 server’s analytics are read as a table, with a token from Creden
   await expect(page.locator('#table-value')).toHaveValue('value');
   for(const key of await page.locator('#table-keys input[type=checkbox]').all())await key.uncheck();
   for(const key of ['data','period','org_unit'])await page.locator(`#table-keys input[value="${key}"]`).check();
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   await expect.poll(async()=>(await storedTable(page)).data?.rowCount).toBe(3);
   const params=await storedTable(page);
   expect(params.provenance.source).toBe(`DHIS2 at ${ORIGIN}`);

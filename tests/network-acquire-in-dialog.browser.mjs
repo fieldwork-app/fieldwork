@@ -53,3 +53,26 @@ test('the extract links open the region page over https, from Configure…',asyn
   await expect(links.first()).not.toHaveAttribute('download',/.*/);
   await expect(page.locator('#inspector-content [data-extract-page]')).toHaveCount(0);
 });
+
+// THE EDITED JSON IS READ WHATEVER ITS LENGTH (0.237 item 34; the practitioner, 2026-12-27: "Push the files, keep the
+// guard"). A 2 MB refusal stood after the text was already in the box; 33 MB parses there in about 0.1 s in Chromium.
+// What costs is drawing the box, and the measured JSON_EDITOR_ELEMENT_LIMIT already decides whether it is offered.
+test('an edit to the network JSON larger than 2 MB is used',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');
+  await page.locator('[data-add="network_input"]').click();
+  await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#network-config');
+  await dialog.locator('#network-upload').setInputFiles({name:'tiny.graphml',mimeType:'application/xml',buffer:Buffer.from(XML)});
+  await expect(dialog.locator('[data-network-acquired]')).toContainText('2 junctions and 1 directed streets read from the file');
+  await dialog.locator('details:has(#network-json) summary').click();
+  const size=await dialog.locator('#network-json').evaluate(box=>{
+    const net=JSON.parse(box.value),[a]=net.nodes,[e]=net.edges;
+    for(let i=0;i<12000;i++){net.nodes.push({...a,id:`extra-${i}`});net.edges.push({...e,from:a.id,to:`extra-${i}`});}
+    box.value=JSON.stringify(net,null,2);return box.value.length;});
+  expect(size).toBeGreaterThan(2_000_000);
+  await dialog.locator('#save-network').click();
+  await expect(dialog.locator('#network-act-failure')).toHaveCount(0);
+  await expect(dialog.locator('[data-network-acquired]')).toContainText('12,002 junctions');
+  expect(errors).toEqual([]);
+});

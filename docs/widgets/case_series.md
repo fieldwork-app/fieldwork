@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-22_
+_Created 2026-11-07 · Updated 2026-12-27_
 
 **An epidemic curve's counts.** Cases per day, week, month or quarter, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -38,16 +38,21 @@ set and applied with **Apply**:
 | Setting | What it decides |
 | --- | --- |
 | **Records arrive as** | Points, one per record; a table, each row a count; or a table, each row one case |
-| **Date column** | The column holding the date, written as an ISO 8601 date (2024-01-07) |
+| **Date column** | The column holding the date, written as an ISO 8601 date (2024-01-07), or in the form its table declares |
 | **Which date is it?** | Onset, report, death, specimen collection, or other. It is written on the chart's axis and caption |
-| **Period** | Hour, for dates and times; day; several days; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); month; quarter of the year; day of the week; or month of the year |
+| **Period** | Hour, for dates and times; day; several days; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); week, starting Saturday; month; quarter of the year; day of the week; or month of the year |
 | **Days in each period** | With several days: how many, 3 to begin |
 | **Cases per record** | Points only, optional: a column holding how many cases each record stands for |
 
 **Choose the week your data uses.** Brazil's notification system and the United States count epidemiological weeks
 from Sunday, and Brazil's `data_iniSE` is that Sunday. Counted by the Monday week instead, each Sunday falls into the
-week of the Monday six days before it, and every bar is labelled a day early. A week is labelled by its first day:
-*Week beginning 2024-01-07*.
+week of the Monday six days before it, and every bar is labelled a day early. A week starting Saturday runs Saturday to
+Friday. A week is labelled by its first day: *Week beginning 2024-01-07*.
+
+**Each week is numbered** in the table's **week** column, as DHIS2 names its weekly periods: *2024W12* for a week
+starting Monday, *2024SunW12* starting Sunday, *2024SatW12* starting Saturday. Week 1 of a year is the first week with
+four or more of its days in that year, so the week beginning Monday 2024-12-30 is *2025W1*, and some years have a week
+53. For weeks starting Monday this is the ISO 8601 week; for weeks starting Sunday, the MMWR week.
 
 **By several days**, the dates are counted in periods of the number of days you choose, such as a 3-day epidemic
 curve. The first period begins on the earliest date, so it is never cut short, and each is labelled by its first day:
@@ -119,9 +124,15 @@ units with at least one record in it, out of the units expected, and the silent 
 kind of date is required and is written on the chart.
 
 **It will not guess a date.** A value that is not an ISO 8601 date is left out and counted, never read as day-first
-or month-first.
+or month-first. Dates written another way, such as 18/03/2026, are read where Tabular data's **Describe columns…** says
+how the column writes them.
 
 **It will not restrict the curve to a period.** Use **Select rows by value**, a range of dates, before it.
+
+**It will not count more than 150,000 periods.** That is the most a browser tab was measured to hold and draw. Past
+it, the step stops and names the earliest and latest dates: a date typed a century early, by the hour, makes about
+877,000. Check those dates, or choose a longer period. Below it, the step's line in Methods states the span, from the
+first period to the last and how many.
 
 **It will not join places to dates.** Snow's map has places and no dates, and his table has dates and no places.
 
@@ -150,6 +161,19 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-27 · Long series counted, the span stated (0.19.0)
+
+**Changed:** a series of up to 150,000 periods is counted, where it stopped at 5,000: 14 years by the day and a year
+by the hour now run. The limit was measured in a browser. Past it, the step names the earliest and latest dates.
+The step's line in Methods states the span, from the first period to the last and how many.
+
+### 2026-12-24 · Weeks starting Saturday, and week numbers (0.18.0)
+
+**Added:** **week, starting Saturday** as a period, Saturday to Friday. A series by week now has a **week** column with
+each week's number as DHIS2 writes it: *2024W12*, *2024SunW12*, *2024SatW12*.
+
+**Fixed:** a series by quarter now writes a receipt that passes the receipt checks.
 
 ### 2026-12-22 · Reporting completeness (0.17.0)
 

@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-23_
+_Created 2026-10-10 · Updated 2026-12-28_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -210,6 +210,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      scratch profiled, 9.6 of the gate's 70.4 test-minutes in one test (gate of 2026-12-03, 4 workers, 18.7 minutes of
      browser tests); (3) 5 and 6 workers tried, which the audit left open after 8 proved too many. The baseline is the
      0.213 gate, the first with nothing run on opening.
+     **Placing a scan: each number typed costs seconds** (measured 2026-12-25, for the next efficiency pass).
+     Georeferenced map image's point table rebuilds the dialog after every field change (`georeference-ui.ts`, the
+     `[data-geo-field]` handler calls `redraw`). On Snow's Map 2 (12,828 by 10,097 pixels) each of the 16 fields of four
+     control points took 2.8 s in Chromium here and 5.6 s in WebKit on CI (verify 51883420503, the test's timing marks),
+     and adding a point about 11 s more in WebKit: 90 of the test's 129 s. Twice the test ran past its 180 s limit.
+     A practitioner placing a scan waits as long after each number. What `redraw` spends it on (the scan drawn again,
+     the fit, the rows) is not yet measured; measure first, then record before and after in
+     [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md).
+     **Done 2026-12-26:** measured first: building the sections and wiring took under 3 ms; writing the scan into the
+     markup as a 61 MB data URL took about 180 ms and decoding it again about 400 ms, twice for each change. The scan
+     is now one element per opening, carried across redraws: about 3.0 s a change before, 26 to 38 ms after, in
+     Chromium. Test `a-scan-is-decoded-once-per-opening`, failing before. Still drawn twice per change (13 ms each
+     now; both from the field's own handler), not chased. WebKit's figure waits for verify.
      **The pushpin suites are the gate's canary, and nobody knows why** (seen 2026-12-16, for the next efficiency and
      effectiveness pass; the practitioner: *"just add that to TODO for when we do an efficiency audit again"*). Two
      gates in a row went red on one pushpin test each -- `pushpin-field.browser.mjs:63` and then
@@ -672,8 +685,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   use against endometrial cancer, with gall bladder disease, hypertension and obesity, and age groups for strata. To
   settle first: the data's terms beyond the package's GPL-2 (share-alike, kept apart from other licences); `est`, `dur`
   and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
-  1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
-  conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
+  1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waited for
+  conditional logistic regression; it joined the example on 2026-12-25 (item 28). Written as an experiment first; two downloads to ask for, the package and the book.
   11. **A table from another by a SQL query, asked 2026-12-09, not yet ordered** ([248](docs/experiments/248-a-table-from-another-by-a-sql-query.md);
      the practitioner: *"Is it possible to actually produce a table from another by SQL query?"*, then *"Yes as an
      experiment"*, then that it is one of *"multiple options to produce tables for analysis"*). Six questions for the
@@ -2336,6 +2349,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Chromium states it), for the practitioner to decide. Still owed: a 4 GB laptop and a real iPad.
        **Decided 2026-12-19: adaptive** (*"Yes adaptive"*), the direction `fhir-reading-adapts-to-server-and-browser`.
        Nothing to build until the FHIR reader is: the rule is written into that item below.
+       **Checked 2026-12-27 for 0.237:** there is still no FHIR reader in `src/`, so there is nothing to build here.
+       The 4 GB laptop and iPad measurements wait for the practitioner's hardware.
     7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
        Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
        **Decided 2026-12-19: print, with the contradiction stated** (*"Let's carry out the rest of the
@@ -2389,6 +2404,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         declaration prescribes a method no step can run. Each of the seven carries an example, a field question, the
         widgets it would exercise and a lab oracle in the audit's recommendations table; `examine-widgets-before-proposing`
         applies before any new widget, and `widgets-not-configured-for-examples` before any example-shaped default.
+        **`data-1` built 2026-12-26** ([experiment 265](docs/experiments/265-time-to-event.md)): Time to event 0.1.0,
+        the Kaplan–Meier curve in the kernel, Chart 0.41.0's step curve, Study design 0.14.1's `C2.2`. Owed: the lab
+        check against lifelines, and the MERS example's workflow exported and pinned. `data-2` to `data-7` next.
+        **MERS workflow exported and pinned 2026-12-27:** the example's twelfth, pinned at a2acf21. Parity moved to
+        0.1.1 on 2026-12-27 (lab PR #44, 0d91048); experiment 265 is `tried`.
     **Cleanup, per `cleanup-items-every-batch`.**
     16. **`ped-6`'s remaining three debts.** Enable GitHub Pages on `digital-twin-ph/dive-deeper` so the lesson links
         resolve (its two Pages runs, both 2026-10-20, failed at deploy with *"Ensure GitHub Pages has been enabled"*;
@@ -2492,12 +2512,55 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         Both are arithmetic that can be measured today against `exactextract` and `pyproj.Geod` on a fixture, and
         `limits-are-discovered` says the densification spacing and the coverage threshold are measurements rather
         than chosen numbers. **Measure first; the `Area-weighted fractional coverage` option follows the number.**
+        **Measured 2026-12-25** ([the GIS audit, section 6](docs/audits/gis_audit.md)), 9,022 ADM2 units in four
+        countries. `gis-4`: at 1 km no unit loses its cells; at ERA5's 0.25°, 2,333 of Brazil's 5,570 municipalities
+        (42%) and 38 of DR Congo's 189 territories get none, and at 0.05° 34 units of the four countries. `gis-3`: on
+        real boundaries the straight and geodesic readings differ by at most 117 m at an edge and 0.20% in area; on a
+        drawn box 5° wide away from the equator, by 2.6 to 3.0 km at the middle of a side. So the audit's remedy for
+        `gis-3`, geodesic overlays, would move clipping away from GeoJSON and from what a box means; area following the
+        straight edges is the other way. **To decide:** whether to build fractional coverage, and which way `gis-3`
+        goes, if at all.
+        **Built 2026-12-25** (the practitioner: "Both"). `gis-4`: Sample a raster 0.13.0's **Each cell counts** gives
+        each cell the share of it an area covers (`kernel/src/coverage.rs`, exact by Green's theorem over the crossed
+        cells; whole by its centre stays the default). `gis-3`: area follows the straight edges
+        (`kernel/src/earth.rs` `straight_ring_area`), in five widgets' releases; Convex hull, Combined area and Fill
+        interior gaps measure on a projected grid and did not change. **Left:** the lab PR (check 05's
+        reference on straight edges, re-runs of the area checks, a new check of the shares against shapely).
     **Tier 4 -- new data shapes, each needing a worked example to earn it.**
     23. **`gis-2`: `Raster input` refuses the projection Fieldwork's vector steps already speak.** `src/raster.ts:110`
         accepts `EPSG:4326` and `EPSG:3857` only, while `src/metric-crs.ts` already works in `EPSG:326xx`/`327xx` --
         the family Sentinel-2 L2A, Landsat Collection 2 and most drone and flood rasters ship in. Projecting the
         query geometry into the raster's own grid avoids resampling the pixels. Highest-value of the reader gaps,
         and it needs an example (`widgets-not-configured-for-examples` before any file-shaped default).
+        **Decided 2026-12-25 (the practitioner): every raster step reads a UTM raster in this pass** -- Raster input,
+        Sample a raster, Map, Clip raster, Contour lines and Travel over ground -- and the worked example is one band
+        of a Sentinel-2 L2A tile from Earth Search's open STAC (the exact file and its size asked before downloading).
+        **Done 2026-12-25:** Raster input, Sample a raster, Clip raster and the drawing paths read a UTM raster
+        (`kernel/src/utm.rs`, Krüger to sixth order, against pyproj); satellite files in a UTM zone are read in it,
+        with each file's stated scale and offset; Sentinel-2 L2A has a reader (band 11). **The example:** the Manila
+        sea-level example's ninth workflow and its chapter 7 (the practitioner: "Yes, add it as workflow 9 and chapter
+        7"), the open water within 500 m of each hospital on 6 January 2025, read in its own zone: Fieldwork's counts
+        agree with a Python count (pyproj, shapely, rasterio) for all 75 hospitals, cell for cell. Building it found four
+        defects, each fixed with a test that failed first: a rules step after a computed polygon layer was offered no
+        columns; "cells" and km² were not units the rules knew; Clip raster and Contour lines put a cell held in 32 bits
+        at the level below it (51 cells of band 11's window); Raster input's card said "Choose a GeoTIFF" when it reads
+        satellite files. **Left:** Contour lines' lines and Travel over ground in a UTM grid, the tile mosaic's frame,
+        Raster input's wording of the formats, the Map receipt's sentence for the drawn copy, the Clip raster preview,
+        the releases and History entries of the widgets changed, and the lab check (pyproj and rasterio) by lab PR.
+        **Checked 2026-12-28: none of that is left.** Contour lines, Travel over ground, the file chooser's frame,
+        Raster input's formats and the Map receipt are `33de59e7`; the releases and History entries `10e7a8e1`; the lab
+        check is check 94 ([validation-lab PR #40](https://github.com/fieldwork-app/validation-lab/pull/40), merged); the
+        Clip raster preview already places a UTM raster by its drawn copy's box and says the overhang in the zone's
+        metres (`46e3aff0`), read from the code, not driven in a browser here.
+        **A widget gap the example works around (gis-4's family, 2026-12-25):** no widget counts the cells of one kind
+        over an area. Sample a raster totals values, so the ninth workflow clips the water first and reads the `cells`
+        column written beside a total of reflectance that means nothing; Sentinel-2's scene classification (SCL class 6,
+        water) could not be counted at all. Plan with `examine-widgets-before-proposing`: Sample a raster's area total
+        is the closest, by a count of cells by value.
+        **Done 2026-12-27 (Sample a raster 0.15.0;** the practitioner: *"Values I name"*): over areas, from a raster,
+        the values named in Configure… are counted in each area, with each one's share of the cells with a value, by
+        the rule the total uses; the kernel's zonal pass counts them. **Left:** the ninth workflow still clips the
+        water first and should count it instead; the satellite path has no SCL layer to count, a separate addition.
     24. **`gis-1` and `gis-5`: the formats and operations a ministry hands over.** A `.prj`-mandatory zipped
         Shapefile reader, and the asymmetry between the four vector inputs (`Study area` takes GeoJSON only though
         `src/geopackage-polygons.ts` exists; `Line layer` takes no `.gpkg`; `Polygon layer` takes no `.kml`) -- the
@@ -2506,6 +2569,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         `examine-widgets-before-proposing` applies to both before any new palette entry, and `Voronoi`'s `50 km`
         refusal (`src/catchments.ts:541`) is a chosen number that `no-limits-without-decision` says is the
         practitioner's, not mine, to replace.
+        **The asymmetry half, done 2026-12-25** (Study area 0.19.0, Polygon layer 0.10.0, Line layer 0.6.0):
+        `src/vector-files.ts` knows a file by its bytes and reads polygon KML/KMZ and GeoPackage line layers, and the
+        three inputs share it. Study area takes GeoJSON, `.gpkg`, `.kml` and `.kmz`, with **Which layer** for a
+        GeoPackage of several; Polygon layer takes `.kml`/`.kmz`; Line layer takes `.gpkg`. Tests:
+        `a-ministry-file-reads-at-every-door` (`.test.mjs` and `.browser.mjs`), each failing on the inputs as they
+        were. Polygon layer still refuses a pin among the polygons, as it refuses a GeoJSON point; Study area skips it.
+        **The Shapefile reader, done 2026-12-26** (Study area 0.20.0, Polygon layer 0.11.0, Line layer 0.7.0, Point
+        data 0.26.0): `src/shapefile.ts`, `.prj` required, WGS 84 and WGS 84 UTM only, refused by name otherwise; tests on
+        zips GDAL wrote (`tests/fixtures/shapefiles/`) and lab check 95 against GDAL and PROJ. Not measured: a
+        country-sized layer (HydroRIVERS Africa is a 108 MB zip in `~/Downloads/Fieldwork/HydroRIVERS`).
+        **The practitioner chose, 2026-12-26** (`docs/directions.json`, `gis-5-tag-and-dissolve-extend-existing-widgets`):
+        both operations extend existing widgets. **The tag, done 2026-12-26** (Keep points inside the area 0.5.0):
+        Configure copies the polygon layer's chosen columns onto each point and may keep the points outside with them
+        empty; tests `each-case-is-tagged-with-its-polygon` (`.test.mjs`, failing before, and `.browser.mjs`).
+        **The dissolve, done 2026-12-26** (Combined area 0.4.0): Combine by a column, one polygon per value with
+        `parts` and the sums of chosen number columns; tests `polygons-dissolve-by-a-column` (`.test.mjs`, failing
+        before, and `.browser.mjs`). Item 24 is done but for a country-sized Shapefile, not measured.
     **What the GIS audit contributes and this batch does not hold:** `gis-6` (road surface, slope, barriers and
     multi-cutoff bands on `Network isochrone`), `gis-9` (local `.pmtiles`, city-scale zoom, static vector basemaps,
     and the `S5(b)`/`S2` conformance rules, which belong with
@@ -2611,17 +2691,67 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         declaration is correct and the estimator is absent, so the surface sends a trainee where the application
         cannot follow. **One decision, not two:** either the estimators are built, or the options say plainly that
         the analysis has to happen elsewhere. Neither audit names this as one finding; section 5 does.
+        **Decided 2026-12-24 (the practitioner: "Build matched, word C2.2"), in 0.237:** build the matched analyses --
+        `1:M` matched sets in Two-by-two (`fepi-6`'s first half) and conditional logistic regression in Regression,
+        both in the kernel with Rust tests, lab-checked in Python against statsmodels, and earned by the `1:4`
+        endometrial data (`bdendo`, the same Epi 2.66 archive as `bdendo11`). `C2.2` names Rate's person-time
+        denominator for rates and says plainly that survival curves are run elsewhere until `data-1` is built.
+        **Built 2026-12-25:** Two-by-two 0.12.0 (matched sets, `kernel/src/matched_sets.rs`), Regression 0.18.0
+        (conditional logistic regression on the GLM's conditional pass; a stratified fit with no column now gives its
+        conditional log-likelihood, so a profile interval for a model's only column is no longer collapsed), Study
+        design 0.14.0 (C2.2, CC4.2, CC4.3 say where the analysis runs). Lab check 92 against statsmodels
+        ([validation-lab PR #36](https://github.com/fieldwork-app/validation-lab/pull/36)); `lab.commit` moves to its
+        merge. **The `1:4` worked example, 2026-12-25:** `example-1976-los-angeles-endometrial` at `1f3f5e0` carries
+        `bdendo` (315 women, read from Epi 2.66's `bdendo.rda` with Python's `rdata`) and a second workflow built
+        through the interface: the matched sets (8.46, 3.41 to 20.99) and conditional logistic regression,
+        unadjusted (7.95, 3.71 to 19.78) and adjusted for gall bladder disease (8.29, 3.73 to 21.36), each asserted
+        in `tests/endometrial-from-scratch.browser.mjs` (Chromium). The same rows join lab check 92 in a second lab
+        pull request. **Still open:** sets with more than one case (left out and said; their exact conditional likelihood is not computed). Found on the way:
+        a variable constant within every matched set is refused as collinear, which is true but does not say the
+        matching absorbed it.
     **Tier 4 -- new capability, each needing a worked example to earn it.**
     29. **[have] `fepi-6`: `1:M` matched sets, and the specimen rollup.** Mantel-Haenszel `1:M` matched odds ratios need
         no iterative solver, and FETP practice routinely matches `1:2` to `1:4`, so today the matched path discards
         most of a small investigation's data. Separately, a **priority-order rollup** (`PCR+ > IgM+ > Pending >
         Negative`) on `Total within groups` or `One row per value` is the part of `fepi-6` that survived the
         validation pass -- the join itself already exists.
+        **The `1:M` half was built 2026-12-25 (item 28).** The rollup waits for a long lab register: every shipped lab
+        file holds one specimen a patient. It belongs in `Total within groups` -- `One row per value` splits a cell
+        into rows and collapses nothing.
+        **The search, 2026-12-25.** Open lab registers come in two shapes, and only one was found open and reachable:
+        - **Wide, one row a patient, a column a test:** the Sri Lanka leptospirosis study (Mendeley `zmxmp42g9p`
+          v4, CC BY 4.0; `~/Downloads/Fieldwork/leptospirosis-sri-lanka/`). It has 1,734 patients with five qPCR
+          specimens, culture and two MAT panels, and the study's own `Final`. The paper's definition (Warnasekara and others,
+          PLoS NTD 2022, doi:10.1371/journal.pntd.0010331), with MAT's paired-sample rule, reproduces `Final` for
+          1,726 of 1,734 in SQLite; without that rule it was 1,716. This is a case definition, not a
+          rollup, and Query tables can already write it: **`example-2016-sri-lanka-leptospirosis` earns it**
+          (built 2026-12-25, local; the definition agrees with `Final` for 1,726 of 1,734, the 8 reported). SINAN
+          arbovirus (Mendeley `2d3kr8zynf` v4, CC BY 4.0; `~/Downloads/Fieldwork/sinan-arbovirus/`) is the same
+          shape. Its `chikungunya.csv` (18,795 rows) does carry test dates (`DT_SORO`, `DT_NS1`, `DT_PCR`,
+          `DT_CHIK_S1`, `DT_CHIK_S2`), a notification number, `CLASSI_FIN` and `CRITERIO`: the earlier reading of
+          the paper, no dates and no ID, was wrong for that file.
+        - **What the example found to be slow or awkward:** the definition is 38 paired-sample terms and 76
+          single-titre terms written out by hand (an 11,000-character query); the from-scratch run takes about
+          3.5 minutes on Chromium; and in the Inspector, the Records input of a Query tables step reading a long
+          label runs past the panel's right edge (seen 2026-12-25, not yet measured).
+        - **Long, one row a test:** FAPESP COVID-19 Data Sharing/BR (CC BY). Its paper (Zenodo 3966427,
+          `~/Downloads/Fieldwork/fapesp-covid19/`) gives separate exam files per hospital, with more than 750 exam
+          types. Sírio-Libanês is the smallest: 2,732 patients and 371,358 exams. The repository could not be read
+          on 2026-12-25: browsing fails on its server (a Solr index error, HTTP 500), its feed fails, and the USP
+          item with its data model times out. **Come back to it for the rollup**; nothing about its columns is
+          confirmed. Riyadh (Zenodo 5899821, CC0) is long but holds one assay, so no priority applies.
     30. **[have, except the ABM] `fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
         flags and offspring overdispersion are arithmetic over links `Transmission chains` has computed. The ABM
         (`kernel/src/abm.rs`) is a separate question and leans to *no*: `dive-deeper-is-separate-and-deferred` and
         the "what a simulation does not establish" guardrail both apply, and exposing a counterfactual step is a
         much larger commitment than summarising pairs that exist.
+        **Looked at 2026-12-25: nothing to build without new data.** The serial interval is already one date taken
+        from another (Relate on the infector, then a declared rule: Hagelloch's *Serial interval*, experiment 200), and
+        offspring overdispersion is Regression's negative binomial on `offspring` with no exposure (Hagelloch's *How
+        unevenly the children infected others*, 2026-12-19). A flag for a negative serial interval would be one more
+        declared rule, and no shipped data would exercise it: Hagelloch's 184 links run 7 to 16 days, MERS's 98
+        recorded onset differences 2 to 27. Waits for an outbreak whose recorded sources include a case with onset
+        before its source's.
     **Cleanup, per `cleanup-items-every-batch`.**
     31. **`validate:fixtures` reaches three outside services at gate time.** Found on 2026-12-18 when the gate on
         `a9f75467` went red with `contours-001: fetch failed` and passed on a re-run with the endpoint answering 200
@@ -2646,6 +2776,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         of the 115, and its 28 `kept ... ` / `left out ... ` strings are one shape repeated across nine examples, so
         it is rewritten once rather than judged 28 times. Do that limb first; it may change the count the rest is
         judged against.
+        **Select rows' limb done 2026-12-27 (Select rows by value 0.11.0):** all four modes (values, leaving out,
+        range, first n) write one sentence for the reader of Methods, `selectMethod` in `src/select-rows.ts`: the
+        step named, rows counted, every value quoted, a described column glossed beside its name.
+        `tests/select-rows-tells-the-methods-reader.test.mjs` failed first and holds each mode to the plain-language
+        reader. **Re-printed 2026-12-27** (`notes-12`): 272 distinct strings from 16 examples, **80 to read**, Select
+        rows 0. Rate with a denominator's marks were the back-reference reading's false hits, now dropped. **Next:**
+        Apply ruleset (30) and Total within groups (25), each one sentence builder, rewritten once as Select rows was;
+        then the practitioner's read of the rest in
+        [the marked corpus](docs/audits/notes-audience-corpus-2026-12-27.md).
     34. **Two undeclared caps, and the reason the ledger cannot see them.** Found 2026-12-18 while checking the
         matrix's claim that *"a district grid is `Point grid`"* (the practitioner, on being told: *"OK"*).
         `Point grid` refuses above **10,000 cells** (`src/point-grid.ts:41`, `if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000) throw`,
@@ -2666,6 +2805,52 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         intent, so it is probably the second, but that is a decision and not a repair. A repair needs a failing test
         (`a-repair-needs-a-failing-test`): the test is the sweep finding a literal the ledger does not hold.
         Recorded against [the matrix](docs/audits/one-example-against-today-s-audits-2026-12-18.md).
+        **Limb one done 2026-12-27:** [the sweep](docs/audits/limits-outside-the-ledger.md#numbers-written-in-place-2026-12-27)
+        found 155 refusing lines in 56 files: 9 refuse data by its size, 26 bound a setting, 47 are text or list
+        lengths and 73 are not limits. Separately, 13 kernel constants refuse or size buffers, none of them in the
+        ledger, since it cannot read Rust; `MAX_STRATA` (1,024) is one, as this item asked. The pattern undercounts:
+        it missed Regression's `columnCap` and the Voronoi's 100 sites. **Limbs two and three are put to the
+        practitioner** (2026-12-27): the values of the two found here, and whether a refusing number must be an
+        exported constant (enforceable) or the validator reads numbers written in place (a guess about half the time).
+        The failing test follows the decision.
+        **Decided 2026-12-27** (the practitioner: *"For 1, as you recommend. For 2 measure."*): a refusing number must
+        be an exported constant declared in the ledger, the kernel's read too; and the two values measured first.
+        **Measured 2026-12-27** ([the audit](docs/audits/limits-outside-the-ledger.md#point-grid-and-voronoi-measured-2026-12-27),
+        probes in `scripts/probes/`): Point grid ran end to end to 290,487 points (Sierra Leone at 500 m, 28 s, 2.2 GB
+        of heap), every case refused today; the Voronoi's 50 km governs nothing measured (time flat with extent;
+        at most 3 of 20,000 places on another site at any extent the UTM guard allows), and 10,000 sites took 4.2 s.
+        Found on the way: `MAX_POINT_RECORDS` does not reach a map or table fed by Point grid, and a run holds 7 to
+        10 KB a point. The values are the practitioner's to set from these.
+        **Limb three built 2026-12-27:** `scripts/caps-in-place.mjs` in `validate:caps`; `widgets/caps-in-place.json`
+        lists 208 expressions, 23 owed (`owedCeiling`). Owed is not declared yet: the chosen-discovery ceiling is full
+        (10 of 10), so each owed limit enters the ledger measured, set from a measurement, or removed. Found and fixed:
+        that ceiling was checked after the validator's exit and had never failed the gate.
+        `tests/a-refusing-number-is-declared.test.mjs` and `tests/the-caps-ceiling-fails-the-gate.test.mjs` failed first.
+        **Set 2026-12-27** (the practitioner: *"Agree"*, to removing the Voronoi's 50 km and 100 sites and putting Point
+        grid on the measured point limit): Point grid 0.5.0 refuses only past `MAX_POINT_RECORDS` (250,000), each row
+        tested in one kernel call; Voronoi catchments 0.9.0 has no width or site count, the projection's guard bounding
+        it. `tests/point-grid-and-voronoi-limits-from-measurement.test.mjs` failed first. Owed 23 to 20. The ledger's
+        `MAX_POINT_RECORDS` now says what it refuses: it never reached a map or table. Left: the 20 owed; the
+        isochrone's 10 sites, passed as an argument, which the reading cannot see; a 4 GB laptop and WebKit.
+        **The 20 owed, read and measured 2026-12-27** ([the audit](docs/audits/limits-outside-the-ledger.md#the-20-owed-read-and-measured-2026-12-27);
+        the practitioner chose each recommendation): the exact tests' three work caps removed (Two-by-two 0.14.0;
+        a million people half ill takes 8.7 s in Chromium, on the page's thread); the means routines, never called,
+        deleted; `MAX_SEASONAL_PERIODS`, `MAX_KMER_HITS` and `MAX_ACTIONS` reclassified. Owed 20 to 13.
+        **Left:** the regression's buffers grow on demand (0.238 item 9); the two file sizes (5 MB GeoJSON, 2 MB
+        network JSON) pushed in Chromium and removed or set; the 5,000 periods declared as a judgement that names the
+        date; `MAX_DRAWS_PER_POINT`, `MAX_STRATA`, `MAX_TREND_ROWS`, `MAX_STRATIFIED_EXACT_WIDTH`, `MAX_COLS` declared.
+        Offered: the exact computations in a worker, so a large table does not hold the tab.
+        **The four in TypeScript, 2026-12-27:** the 5 MB GeoJSON removed with the dead code it guarded; the 2 MB
+        network JSON removed (Street network 0.19.2); the 5,000 periods replaced by `MAX_SERIES_PERIODS`, 150,000,
+        measured in Chromium after a century by the hour failed at the browser's longest string (Cases by period
+        0.19.0, the span stated in Methods). Owed 13 to 9. A receipt that writes a long series compactly is what
+        would move that limit.
+        **The kernel's four, 2026-12-27** ([the audit](docs/audits/limits-outside-the-ledger.md)): the 1,024 strata and
+        1,024 trend levels grow on demand (Two-by-two 0.15.0), and the trend's read of the table, found quadratic while
+        pushing it, is one pass; `MAX_DRAWS_PER_POINT` declared; the synthetic points' attempts listed as not a limit.
+        Owed 9 to 5. Left: `MAX_STRATIFIED_EXACT_WIDTH` (0.238 item 11), and `MAX_COLS`, `MAX_ROWS`, `MAX_CELLS` and the
+        8,000,000 with the regression's buffers (0.238 item 9). **Found:** 100,000 trend levels cannot be saved, their
+        scores held in the workflow document in local storage.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
@@ -2705,6 +2890,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         them well apart**; a reader newly wired and newly bumped in one gate tells you nothing about which moved.
         The delimiter half is separate and is confirmed: `src/input-data.ts:71` hard-codes `if(c===',')endField()` and
         `delimiterOf` is reachable only from the typed/pasted path, so a semicolon file lands as one column, silently.
+        **Done 2026-12-27, both halves** (Tabular data 0.38.0): `src/parquet-table.ts` reads a `.parquet` file with the
+        shipped `hyparquet` 1.31.3 (not bumped with it: the bump stays in the dependency group), each cell written as a
+        CSV of it would say it; hyparquet's own DECIMAL is a float product (12.34 came out 12.340000000000002), so a
+        decimal is written at its declared scale. `csvDelimiter` in `src/input-data.ts`, quote-aware, decides a file's
+        separator from its header line, for a file, a fetched file and typed text alike. Tests
+        `a-parquet-file-is-read-as-a-table` (unit, failing before; browser, Chromium), on a pyarrow-written fixture.
+        Not done: Point data's CSV reader still reads commas only; a Parquet file larger than the table's file limit is
+        refused by size as any file is, never read in row groups.
+        **Point data's done 2026-12-27** (the practitioner: *"Next"*): Point data 0.27.0 reads a CSV with the separator
+        its header line uses (`tests/points-from-a-semicolon-or-tab-csv.browser.mjs`, Chromium, both failing first), and
+        so does a data dictionary in Describe columns…, Tabular data 0.38.1
+        (`tests/a-dictionary-csv-is-read-with-its-separator.test.mjs`, two of three failing first). Every CSV reader
+        that reads a person's file now decides its separator; the pinned lake and river tables are Fieldwork's own,
+        written with commas.
     38. **`ds-7`'s interaction terms, admissible only as a declared term.** `src/regression.ts:9` states: *"WHAT IS NOT
         DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added."* Read in context that is
         non-automation, not refusal -- so `A x B` is admissible as a term the practitioner declares and not as
@@ -2712,6 +2911,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         say. The same paragraph sets the acceptance test: the design matrix is built *"the way R's model.matrix does
         for the terms used"*, so an interaction must reproduce R's `A:B` expansion column for column -- a Validation
         Lab check, not a unit test.
+        **Found done 2026-12-27:** one declared interaction shipped in Regression 0.15.0 on 2026-12-19 (the practitioner's
+        yes that day), checked against statsmodels by lab check 79 (patsy builds the columns). Left: an interaction
+        with strata, which check 79's fixture does not hold; added at the end-of-batch fixture re-export.
+        **Added 2026-12-27** (the practitioner: *"Next"*): `regression-counts-001` gains a Poisson interaction within
+        age groups as strata; [validation-lab #48](https://github.com/fieldwork-app/validation-lab/pull/48), 48 of 48
+        figures, 285 in all, agrees. Found: within strata Fieldwork reports the conditional log-likelihood (each
+        stratum's events given its total), not the one-indicator-per-stratum model's; the coefficients are the same,
+        nothing shows the figure, and the profile intervals use its differences, so the check now states and
+        recomputes the conditional one. **Merged 2026-12-27; parity recorded** at Regression 0.19.0, the lab pinned at
+        c6ecb78, current. Left: an interaction within matched sets.
     39. **Re-read the four findings this pass did not, before anything is built on them.** `ds-2` first: its whole-DAG
         re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
         front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then
@@ -2768,6 +2977,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         21,209, 944, 630, 66 and 58 lakes, 47 MB in all. The USA's 104,488 lakes (about 196 MB) and the rest of North
         America are left for now (the practitioner: *"Leave USA lakes / North America for now."*). Not done: the
         OpenStreetMap riverbanks, and the donut using the held water without being asked.
+        **The donut, done 2026-12-26** (Move points in a donut 0.13.0): the catalogue now pins each level's
+        `water/hydrolakes/` files and each country's lake parts (`scripts/pin-boundaries.mjs`); a donut whose study area
+        was picked from such a level reads the lakes in its units (`src/held-water.ts`), every file checked against its
+        pin, and the receipt names HydroLAKES, the lake count and the commit. Opt-out in Configure. Test
+        `a-donut-keeps-out-of-the-held-lakes`, failing before (Rutsiro and Lake Kivu). Only a study area: a polygon
+        layer from a held level carries no boundaryID, so it is not matched. **Left:** the riverbanks (a download, to ask),
+        and land area for rates per km².
+        **Land area, done 2026-12-26** (the practitioner chose *"Per unit, then Rate"*; Polygon layer 0.12.0, Rate with a
+        denominator 0.12.0): a Polygon layer of study areas' parts from a held level carries the level's `units.csv` as
+        published, and `land_km2` (unit less lakes); merged parts add their areas, the lake count left empty. Rate reads a
+        polygon layer and divides by km², as a ratio only. Tests `land-area-per-unit` and `a-rate-per-km2-of-held-land`
+        (failing before). **Left:** the riverbanks (a download, to ask), which land_km2 does not leave out; a lab check of
+        the land figures against shapely and pyproj on the units and lakes themselves.
+        **River areas, done 2026-12-26** (the practitioner: *"OK to downloads from Geofabrik"*; boundaries `2b6feff`, Polygon
+        layer 0.13.0): Geofabrik's free shapefiles, extract 2026-12-25, class `riverbank`, ODbL, in `osm-riverbanks`
+        folders of their own (`scripts/build_riverbanks.py` there). Held for RWA ADM1 (233 areas, 23.5 km², 23.4 not
+        lake), RWA ADM2 (233, 26.8 km², 26.6) and SLE ADM0 (196, 476.6 km², 475.4). The two RWA levels' totals differ
+        because geoBoundaries draws their outlines differently (README there). `land_km2` = unit − lake −
+        river_km2_not_lake where the river list is pinned; the receipt names it (`fw:riverAreasFrom`) and ODbL. Test
+        `land-area-per-unit`, failing before; `a-rate-per-km2-of-held-land` now holds Rutsiro at 664.905 km². **Left:**
+        ~~river areas for BRA, COD and KOR~~; the donut keeping out of river areas too; the lab check of
+        the land figures; the six-monthly review of both lists.
+        **River areas for COD, KOR and BRA, done 2026-12-28** (the practitioner: *"Yes"*; boundaries `c4d900f`,
+        `a94c5ed`; Polygon layer 0.13.1): Geofabrik's extracts of 2026-12-27, md5 as published. COD ADM1 1,734 areas,
+        13,096.2 km² (13,020.4 not lake), ADM2 1,711, 12,530.9 km², in 154 of 189 units: the two levels differ by 565 km²,
+        by their outlines, where not measured. KOR ADM1 2,060, 691.0 km² (645.4). **Brazil has no single free shapefile**,
+        so its river areas are Sudeste's (ES, MG, RJ, SP; `COVERS` in the script): ADM1 the four states, 2,153.5 km²
+        (1,601.2), ADM2 1,666 municipalities, 662 with river areas; the other 23 states are not listed, so they have no
+        land figure, and the receipt says why (`riverAreaWords`). The script also wrote every extract's URL under
+        `africa/`; it now writes each under its own region. `tests/river-areas-held-for-every-level-built.test.mjs`
+        failed first. The parts add 87 MB to the boundaries repository (COD 44, BRA 36, KOR 7).
     43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
         we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
         it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each
@@ -2804,7 +3044,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
-  - **0.236, open from 2026-12-22**, the batch in hand. Planned 2026-12-21 (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
+  - **0.236, merged 2026-12-24** as [PR #68](https://github.com/fieldwork-app/fieldwork/pull/68) (`b29f20be`), after its review was answered in `ea8e2a2a` and checks 82 and 85 re-run (validation-lab #32, parity in `2b097201`); the gate on `ea8e2a2a` passed 1,046 with one environmental failure (the Brazil dengue scan, which passed alone), check:fast green on `2b097201`. Opened 2026-12-22. Planned 2026-12-21 (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
     the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
     gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
     order:
@@ -3236,15 +3476,148 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          reference lacked; it now borrows check 85's ln(1 - PAF) fit, 145 of 145 agree, and three planted faults are each
          caught. Revised after review: check 85's fits are quieted where they are made, so check 82 prints no warnings.
          `validate:parity`: no entry computation-changed (eleven before), 48 of 88 behind the current release (58 before).
-  - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
+  - **0.237, open from 2026-12-24**, the batch in hand. Planned 2026-12-22, the multi-perspective audits' second half (the same words as 0.236's priorities).
+    - **Done 2026-12-23, first (the practitioner: *"Yes, start 0.237 with the Notes tab redraw"*, then *"Agree, proceed with the in-place figure fix"*): Notes drawn whole for every figure that arrived.** Found by Verify on WebKit on 2026-12-22 and 2026-12-23, where the gallery readability test's click on Gallery waited 15 s on a tab bar replaced again and again. Each figure drawn for Notes now fills its tagged place (`src/notes-figures-in-place.ts`); a figure that could not be drawn, and an open draft, still draw again as before. `tests/notes-figures-arrive-in-place.browser.mjs` counts whole draws after a fresh South London run: 2 before, failing, 1 after. On the charts example (Chromium): 4 whole draws after its run and 7.7 s to open Gallery before (one run), 0 and 0.67 to 0.77 s after (two runs), 101 places filled. Whether WebKit's verify is green on it is for the next verify run to say. The same nights' Snow Map 2 failure (23 December only, "Running · 0 of 3 steps" for 90 s) is watched, not yet diagnosed.
     0.235's numbering, each entry under 0.235 above:
     - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
       (the lock warning hidden behind an open dialog); 10 `id-4` (no way to see a passphrase as it is typed); 12
       `cfg-1` (the preview beside by default); 13 `cfg-2` (six bespoke dialogs join `openConfigDialog`); 18 `ui-9`
       (about 150 numbered CSS tokens).
+      **Order agreed 2026-12-24** (the practitioner: *"Agree with 1-6 next"*): `ui-1`, `ui-5`, `ui-6`; `id-1`; `id-4`;
+      `cfg-1`; `cfg-2`; `ui-9`. **Done 2026-12-24, the first three:** `ui-1`, the canvas's connections, the connection
+      being drawn and its dots from theme variables (`flow.css`), and each step role's icon colours themed for Dark and
+      High contrast; measured before as the audit gave them (2.06:1 Light, 2.18:1 High contrast, a selected connection
+      1.62:1 in Dark), after 5.0:1 or more, a selected one never fainter, every icon 4.65:1 or more,
+      `tests/the-canvas-reads-in-every-theme.browser.mjs` (light, dark, contrast, and device in dark; failed first).
+      `ui-5`, a step's description shown on keyboard focus, hoverable across its gap, dismissed by Escape (which then
+      does nothing else), and what a step gives, and a table's every column, in the Inspector's Result section (not a section of its own: 186 fixes the sections);
+      `tests/a-step-description-is-reachable-without-a-mouse.browser.mjs` failed first. `ui-6`, ports and panel dividers
+      hit within 12 px of their centre (18 on touch), zoom and icon buttons 32 px (40 on touch), output tabs 32 tall;
+      `tests/small-controls-are-easy-to-hit.browser.mjs` failed first. All Chromium. Not done: the port's halo on touch
+      and the 40 px sizes are not measured (no coarse-pointer run); the description box's own text colour was not
+      re-measured, being `--ink` on `--surface-raised-1` in every theme. Committed 877e276a.
+      **`id-1` done 2026-12-24:** the warning, while it shows, is moved each second into the topmost open modal dialog, and back to the
+      page once none is open; seen and pressed over the catalog, by mouse and Enter, and the credentials stay open
+      after it. `tests/lock-warning-over-a-dialog.browser.mjs` failed first (the button was covered). Chromium only.
+      Not tested: a non-modal dialog (`show()`, which does not make the page inert) and two modals stacked.
+      **`id-4` done 2026-12-24:** a **Show** button beside each of the twelve passphrase and key fields
+      (`src/passphrase-show.ts`), 32 px tall (40 on touch), 15 px text; shown, `spellcheck`, autocorrect and
+      autocapitalize are off; closing the dialog hides them all. `tests/a-passphrase-can-be-seen-as-it-is-typed.browser.mjs`
+      failed first and exercises ten fields by name; not reached: changing an open identity's passphrase, and opening a
+      sealed backup (same call). The two ask-twice fields are kept: whether to drop the second box is the
+      practitioner's call, not raised yet. Chromium only.
+      **`cfg-1` done 2026-12-24:** the split is the standard dialog's default wherever a preview is offered
+      (`previewBeside:false` keeps one column; nothing uses it), and stays split until the dialog closes; Map's own grid
+      retired. Measured before in 75 steps of seven worked examples: 50 had a preview, two dialog kinds drew it beside,
+      the rest 360 to 1,775 px down a 900 px window. `tests/a-preview-sits-beside-its-settings.browser.mjs` (hagelloch,
+      snow-geoprivacy, snow-isochrone; beside at 1280 px, stacked at 820) failed first. Chromium only.
+      **The satellite dialogs join it, 2026-12-27** (the practitioner: *"see Done instead of Apply or Cancel and no x
+      button"*): Find satellite products 0.7.0 and Search a satellite catalog 0.9.0 open `openConfigDialog`, draft then
+      Apply; the catalog's body is built once and draws itself, so a search survives the discard question. Two tests in
+      `tests/every-step-dialog-is-the-standard-one.browser.mjs` failed first. The three manuals that pressed Done
+      (brazil-dengue, NYC ozone, sea-level) say Apply, re-pinned. **Open, not reproduced:** the practitioner's × on the
+      sea-level Sentinel workflow's Map and Point table, and Done there, did nothing, with an arrow pointer over them,
+      while Escape closed each. It did not fail in Chromium, in WebKit, at 1000 × 620 or 760 × 500, with tiles loading,
+      or in a Chrome tab on 4199; the element under the × was always the ×. Asked: which browser, whether a reload
+      clears it, and whether the manual panel was open.
+      **Closed 2026-12-27, gone without a fix** (the practitioner: *"Seems the x problem is solved for now"*). Nothing
+      changed for it, and the cause was never found. The satellite dialogs became standard step dialogs (503ed92c) in
+      the same period, and 4199 has been refreshed many times since. If it comes back: the browser, whether a reload
+      clears it, and whether the manual panel was open.
+      **`cfg-2`, decided 2026-12-24** (offered the standard frame only, keeping each dialog's way of saving, or a full move;
+      the practitioner: *"Full move so behaviors are consistent"*): all five into `openConfigDialog`, draft then Apply,
+      in this order: Evidence, Edit records, Manage layers, Study area, Tabular data. Point data (`#input-dialog`) was
+      already standard. **Evidence done:** `tests/every-step-dialog-is-the-standard-one.browser.mjs` failed first;
+      `tests/evidence.browser.mjs` rewritten to Apply (5 pass). A cancelled PDF's bytes stay stored, unreferenced, as a
+      removed one's always did. Chromium only.
+      **Edit records done:** the step's edit log is a draft while the dialog is open (`recordsDraft` in `src/app.ts`;
+      every writer appends there, every view reads it), written by Apply as one change; Tabular data 0.34.0, Point data
+      0.24.0. The cfg-2 test failed first; `table-edit` and `records-added-and-removed` now assert nothing reaches the
+      step before Apply. Point data's own Edit records path ran in no browser test here.
+      **Manage layers done:** moved from `app.ts` into `map-ui.ts` (`openLayerManager`) on the standard dialog, Map 0.67.0.
+      Found on the way and fixed with a failing test: Map's Configure Apply wrote every setting from its own draft, so a
+      layer switched off in Manage layers opened from inside it came back on; it now keeps the layers the step holds.
+      **Study area done:** the editor's body moved from `index.html` into `study-area-map.ts`, built once and set up once
+      the dialog is on screen (Leaflet needs its size); Apply runs its apply and is blocked until the shape is valid;
+      Cancel asks when the area, what it states or the clip settings changed. Study area 0.18.0, Clip raster 1.5.0. The
+      cfg-2 test failed first on 10c75cce; 20 test files moved to the standard ids, four cancels gained a Discard.
+      **Tabular data done, and with it `cfg-2`:** the editor's body is the Settings section of `openConfigDialog`, built
+      once; its Apply is the standard Apply (ready when a table is read); its refusal is the standard message, which
+      gained an optional id so it is still `#table-error`. Tabular data 0.35.0. The cfg-2 test failed first on
+      cc268229; 40 test files moved to the standard ids. Not established: Escape during a slow Apply is not held off as
+      the old dialog's was (true of every standard dialog with `applyAsync`). Committed af0bc9d7, with the seven
+      worked-example manuals re-pinned and a detached manual no longer lost with the dialog it was over.
+      **`ui-9`, decided and done 2026-12-24** (offered merging only the invisible, merging within a colour difference
+      of 5, or one value per family; the practitioner chose one per family): `styles.css` held 217 numbered colour
+      tokens, 1,085 definitions over five theme blocks, where Dark and High contrast already used one value per family.
+      Now every theme states one value per family (21, the stronger line renamed `--line-strong` because `--line` already
+      meant the soft one), plus `--node-input-bg`, `--node-processing-bg`, `--node-output-bg`, `--port-source`,
+      `--port-target` and `--halo`, which carry meaning on the canvas and keep their exact values. Light takes each
+      family's main value; a text family short of 4.5:1 on any Light background is darkened in its own hue (accent-muted,
+      info, semantic, warning), and danger takes `#a52b23`, the red most errors already used (6.14:1), where its main
+      value darkened would have been brown. Dark and High contrast are unchanged. 500 uses rewritten; `styles.css`
+      254,452 to 231,373 bytes, colour literals 1,703 to 753. The two Inspector rules in `study-area.css` styled
+      elements that no longer exist and are removed. `validate:theme-tokens` (in `check` and `check:fast`) fails on a
+      numbered colour token anywhere and on a colour literal outside a custom property in `flow.css`, `study-area.css`
+      and `src/*.tsx`; it failed on both when one of each was added. Light screenshots against af0bc9d7 differ by 1.2
+      to 4.2% of pixels on the canvas, Inspector, Results and Project, 17% on Study area's Configure (its panel fill is
+      now white). The 42 contrast, theme and accessibility tests pass. Not done: the 753 literals left in `styles.css`
+      outside its theme blocks; text in `--line-strong` (a separator, a palette chevron, a record-list span), about
+      2.3:1, was already that faint and is not text the change made.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
+      **`fepi-1`, decided 2026-12-24** (the practitioner: *"Agree with plan"*): Saturday weeks and week numbers first;
+      then a date format declared per column in Describe columns…, never guessed, a cell that does not fit it flagged
+      in Data quality and offered to Edit records, the file never changed, tested on a small file written in the test.
+      **Done 2026-12-24, the first half, Cases by period 0.18.0:** `week-saturday`, Saturday to Friday, and a `week`
+      key column holding DHIS2's period id for each week (`2024W12`, `2024SunW12`, `2024SatW12`), week 1 the first
+      holding four days of the year: the rule DHIS2's `WeeklyAbstractPeriodType` applies to all three
+      (`WeekFields.of(firstDay, 4)`), ISO 8601's for Monday weeks and the MMWR's for Sunday weeks. The labels stay
+      *Week beginning …*, so the chart and check 86 are untouched. `tests/a-week-is-numbered-as-dhis2-numbers-it.test.mjs`
+      failed first. A one-off cross-check over 18,628 days (1990 to 2040) agreed with Python's `isocalendar()` for
+      Monday weeks and with `src/date-parts.ts`'s MMWR rule for Sunday weeks; Saturday weeks have no independent
+      reference run. Found on the way: `fw:CaseSeriesShape` did not list `quarter`, so a quarterly series' receipt did
+      not conform (confirmed at 5d670a61); it lists it now. No ministry source found for Saturday weeks beyond DHIS2's
+      period type (searched 2026-12-24); the audit's "WHO EMRO" attribution stays unsourced. Not done: a lab check of
+      the week ids.
+      **Done 2026-12-24, the second half, Tabular data 0.33.0** (the practitioner: *"Proceed with the declared date
+      formats"*): **Its dates are written** in Describe columns…, day/month/year, month/day/year, day month-name year, an
+      Excel serial number or a DHIS2 week (`src/date-forms.ts`), with what it reads counted under the choice. Declared,
+      the steps after read the column's dates as year-month-day; a cell already so is read as it is; one that does not
+      fit is a Data quality finding beside Edit records…, handed on as written, so a step after counts it undated. The
+      rows held are not changed. Found on the way, and repaired in the same release: a step's preview read the stored
+      file, so it did not see edits or confirmed units the run applies; one reading now feeds both
+      (`src/table-handed-on.ts`). And Data quality's Findings did not list values in another unit. Tests failing first:
+      `tests/a-date-is-read-in-its-declared-form.test.mjs` and `.browser.mjs` (Chromium). Not done: Point data's
+      columns; non-English month names; a worked example with dates written this way; a lab check.
+      **Done 2026-12-24, the follow-ups** (the practitioner: *"Agree, proceed with the fepi-1 follow-ups"*):
+      **Point data 0.25.0** offers *Its dates are written* in Describe columns…; one reading, `src/points-handed-on.ts`,
+      feeds the run and Data quality, after the repairs and the edits by hand, and the date loop is shared with
+      Tabular data's (`readDeclaredDates`, `src/date-forms.ts`). **Tabular data 0.36.0** reads month names in English,
+      French, Spanish and Portuguese, full and short, accents optional; no name stands for two months (a unit test
+      holds it), and a name in another language is unreadable. Tests failing first: `point-data-reads-its-declared-
+      dates.browser.mjs` (the old Describe columns had no date choice) and the old reader refusing 18 mars 2026,
+      3 février 2026, 2-ene-2026 and 12 out 2025. **Lab checks 90 and 91** (PR on validation-lab): 13,561 cells in
+      every form against pandas and the macOS locales' 120 month names, and 5,844 days' week starts and ids against
+      Python's ISO calendar (Monday weeks), epiweeks 2.4.0 (Monday and Sunday weeks; installed at the practitioner's
+      word, *"Yes, install epiweeks and add it to check 91"*) and the rule from 4 January (all three). Not established:
+      Saturday weeks against an implementation outside Fieldwork (epiweeks does not number them); the locales in
+      Pyodide; Excel's 1904 system. Found by Gemini's review of lab PR #35: a year-month-day cell was passed through
+      on its shape alone, so 2026-02-30 and 25:99 reached the steps after as dates; fixed (a unit test failed first),
+      and check 90 now holds six such cells. Still not done: a worked example with dates
+      written this way.
+      **Done 2026-12-25, the worked example** (the practitioner: *"Build and create the repo"*, keeping the file as
+      published): [example-2016-brazil-chikungunya](https://github.com/digital-twin-ph/example-2016-brazil-chikungunya),
+      18,795 SINAN chikungunya notifications (Tabosa, Mendeley `2d3kr8zynf` v4, CC BY 4.0), the date of onset written
+      2016-02-09 in 16,447 rows and 09/02/2016 in 2,348 in the same column. Declared day/month/year in Describe
+      columns…, Cases by period's Sunday weeks give every one of SINAN's 290 weeks of onset (`SEM_PRI`) the same
+      count; Python's `datetime` agrees. Left undeclared, week 7 of 2016 holds 817, not 849 (run in the browser), and
+      in Python 237 weeks differ. `tests/chikungunya-from-scratch.browser.mjs`, 1 passed, Chromium, 56 s. Found on
+      the way: in the wide shape Tabular data takes every column not a key as a value, so 18,795 rows of 17 left over
+      is 319,515 values and Apply stays disabled at the 250,000 limit; the manual names one value column. And Query
+      tables' Apply stays disabled until a query is written, so a second table is connected only after the count and
+      the query are set in one visit. Not done: weeks starting Saturday, and the date of notification.
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
       intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
       practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the
@@ -3262,17 +3635,168 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       strata of 2 PSUs. Neither reaches the single-cluster rule (Goma's strata hold 13 to 30 clusters), so the lab
       reaches it with a stratum cut to one cluster, declared in the fixture. Goma's population column gives each
       stratum's weight; it is the first reference, NHANES the second.
+      **In progress, 2026-12-23** (the practitioner: *"Proceed with stat-1 in the kernel"*, then *"Proceed with the
+      design roles in Describe columns"*). Done: the estimator, `kernel/src/survey.rs` (mean and total by Taylor
+      linearization, the lonely stratum centred on the overall mean, df = clusters − strata, Korn and Graubard for a
+      proportion), with nine Rust tests pinning svy 2026.1.1's figures; `src/survey-design.ts` calls it (a build entry
+      only tests use until a step does). The roles, Table input 0.32.0: `role` in `src/column-metadata.ts`, chosen in
+      Describe columns…, one column each, shown in Quick look and Data quality;
+      `tests/a-survey-design-is-declared-in-describe-columns.browser.mjs` failed first, Chromium. The rebuilt kernel
+      marks ten parity entries computation-changed (checks 63, 64, 70, 73, 79, 81, 82, 83, 84, 85), to be re-run in
+      the lab PR with check 89. **Done 2026-12-24** (the practitioner: *"Next"*), Descriptive statistics 0.4.0: each
+      column estimated under the declared design, a group within the whole design (its rows keep their weights, the
+      rest weigh 0), the design's columns not described by default, records with no usable weight, stratum or cluster
+      left out of the survey figures and counted. Two findings against svy on the way, both now in the kernel and pinned
+      by tests that fail without them: a group's degrees of freedom are the clusters and strata holding it, not the
+      design's (a group missing a cluster had 2 where svy has 1); and the design effect divides by simple random
+      sampling's variance from the same rows with n − 1, as svy's deff "wr" does, not by p(1 − p)/n, which fits only a
+      proportion. Not done: a total under the design, and a level other than 95%.
+      **Rate 0.13.0, 2026-12-27** (`data-2`; the practitioner: *"Continue"*): each group's rate under the declared
+      design, the ratio of weighted events to weighted units. `kernel/src/survey.rs` takes each row's units (a mean is
+      the ratio over units of 1, to the last bit; four Rust tests pin svy 2026.1.1's `estimation.ratio`, by group and
+      with a lonely stratum); the design effect divides by simple random sampling's variance of the ratio, svy's.
+      Korn and Graubard where every record counts 0 or 1 out of 1, t on the group's degrees of freedom otherwise. The
+      table carries the survey figures as standardization's does; standardized figures are not estimated under a
+      design (said, not refused); points are read without one. `tests/a-rate-under-a-survey-design.test.mjs` (5,
+      failing first) and `tests/a-rate-is-estimated-under-its-design.browser.mjs` (Chromium). **Check 99**, 2026-12-27,
+      [validation-lab PR #45](https://github.com/fieldwork-app/validation-lab/pull/45), open: Goma's survey, fixture
+      `rate-survey-goma-001` (one row per person, one per cluster and sex, S1 cut to one cluster with weights blanked),
+      91 figures each against svy's `estimation.ratio` and `prop` and against the formulas, agrees; six planted faults
+      reported. Found: rows of clusters give the same rate and standard error as rows of people and a design effect of
+      1.6 where people give 5.9, the design effect being against the rows given (said in the manual). Parity once
+      merged. Next: `two_by_two`, then `regression`.
+      **Two-by-two 0.13.0, 2026-12-27** (`data-2`; the practitioner: *"Next"*): the risk difference, risk ratio and odds
+      ratio under the declared design, each after its unweighted one. `kernel/src/survey.rs`'s `contrast` linearizes
+      the two group means (scores w(y − p)/W per group; the ratios' on the log scale), df the clusters less the strata
+      holding either group; four Rust tests pin svy 2026.1.1's `estimation.mean(by).contrast`. Each group's risk takes
+      Korn and Graubard's interval. Only a line list of one exposure with no strata or matched sets; counts, Stratify
+      by, matched sets, several exposures and the rate layout say they are not estimated under the design.
+      `tests/a-two-by-two-under-a-survey-design.test.mjs` (7; the first five failing first, the module absent) and
+      `tests/a-two-by-two-is-estimated-under-its-design.browser.mjs` (Chromium). Not done: the Mantel-Haenszel figures
+      under a design; a citation for Taylor linearization (the note says none read). Lab check 100 by PR next.
+      **Check 100 by PR, 2026-12-27:** [validation-lab #46](https://github.com/fieldwork-app/validation-lab/pull/46),
+      Goma by sex and by age group against svy, 52 figures each way, agrees; six planted faults caught. **Merged
+      2026-12-27** (the practitioner: *"46 and 47 are merged"*): check 100's parity entry added, the lab pinned at
+      dea305f.
+      **Regression 0.19.0, 2026-12-27** (`data-2`; the practitioner: *"Next"*): logistic, Poisson and linear models
+      under the declared design. `kernel/src/glm_survey.rs` fits by weighted IRLS (the sampling weights as prior
+      weights) and gives the sandwich A⁻¹MA⁻¹, M the stratified cluster variance of the weighted scores, clusters with
+      replacement, a lonely stratum centred on the grand mean; t on clusters less strata less k − 1 degrees of
+      freedom, R svyglm's convention, which svy follows. Four Rust tests pin svy 2026.1.1's `glm` figures. Matched
+      sets, absorbed strata and negative binomial say they are not fitted under a design; a chosen likelihood-ratio,
+      HAC or scaled interval is said unused. `tests/a-regression-under-a-survey-design.test.mjs` (7, all failing first)
+      and `tests/a-regression-is-fitted-under-its-design.browser.mjs` (Chromium). Lab check 101 by PR, 2026-12-27:
+      [validation-lab #47](https://github.com/fieldwork-app/validation-lab/pull/47), Goma in three cases (logistic on sex
+      and age group, the whole survey; Poisson on sex and linear on age group, S1 cut to one cluster, weights blanked),
+      43 figures each against svy's `glm` and against the formulas, agrees; six planted faults caught. Builder
+      `regression-survey-goma-001`. **Merged 2026-12-27**: check 101's parity entry added, the lab pinned at dea305f.
+      **Study design 0.15.0, X6, 2026-12-27** (the practitioner: *"Next"*): X6 is read against the Two-by-two tables
+      and Regressions the design is connected to (`src/study-design-survey.ts`, called by `runStudyDesign`). Under a
+      declared design, Methods says how the estimates account for it, unless the practitioner wrote the method; X6.1
+      with a step not under the design writes a limitation naming it and why; where a step is under the design, X6.2's
+      and X6.3's sentence and limitation are not printed. `tests/the-sampling-design-answer-agrees-with-the-data.test.mjs`
+      (7, five failing first). The study design reach audit's 4a item 4 closes. **The checklist, done 2026-12-27
+      (Study design 0.15.1):** X6.1 is done where the run writes the method and to compare where it prints a
+      limitation instead; `tests/the-checklist-reads-the-sampling-design-as-the-run-does.test.mjs` failed first. Not
+      done: Rate and Descriptive statistics, which take no design input,
+      are not read by X6.
+      **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
+      design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
+      cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten
+      planted faults reported. It found a percent of 0 or 100 skipping NCHS's degrees-of-freedom adjustment of its
+      effective size (14.25% where svy gives 15.43%), fixed in the kernel with two tests that fail on the old rule.
+      The same PR re-runs checks 63, 64, 70, 72, 73, 79, 81, 82, 83, 84, 85 and 87 on re-exported fixtures (no figure
+      moved) and pins svy and polars. **Merged 2026-12-24** (the practitioner: *"PR 34 is merged"*): the parity entries for
+      the twelve refreshed, 89's added with its notebook, the lab pinned at afe0843.
+      **Found by verify on WebKit, 2026-12-24 (run 51620544626, on 5d670a61):** the gate stopped at `validate:fixtures`
+      before any browser test, because the Goma builder needs the workbook from `~/Downloads/Fieldwork` and CI has none.
+      It is now named "not built here" like the NYC package's builders, and `--dry-run --only=<id>` builds one builder;
+      `tests/a-builder-needing-a-local-copy-is-not-built-here.test.mjs` failed first. The browser tests on WebKit are
+      for the next verify run.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
-      they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
+      they add given the same turn the static map has, with a test that fetches a basemap across it. **Built
+      2026-12-25, Map 0.67.1:** the interactive map turns its coordinate system, so every layer moves with the area,
+      and a tile layer's columns are wrapped from the world's pixel bounds (a first attempt asked for every tile at
+      column NaN). `tests/an-interactive-map-across-180-is-one-piece.browser.mjs` (Chromium; failing before: the clinic
+      east of 180° drawn 508 px west of the other). Not covered: the drawing and editing maps, and the raster map.
+      WebKit not run; 22 `gis-4` and
       `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
       24 `gis-1` and `gis-5` (the formats and operations a ministry hands over); 42 a curated list of boundaries with
       water inside them.
     - **Pedagogy:** 14 `ped-2` (no Show me how on the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16
       `ped-6`'s three debts.
+      **Moved to 0.238 on 2026-12-26** (the practitioner: *"Let's move pedagogy to 0.238."*): `ped-2`, `ped-5` and the
+      `dd-*` spike, and `ped-6`'s last debt (GitHub Pages on dive-deeper, theirs to enable). The two debts done below stay
+      recorded here.
+      **`ped-6`, two of three done 2026-12-25 (cleanup, `cleanup-items-every-batch`).** The newlines: every non-final
+      markdown line of both lessons was stored without its newline (112 in `mean-center.ipynb`, 90 in
+      `street-network.ipynb`), and the global `nbstripout` commit filter joined them, so the text on GitHub ran
+      together (a heading into its paragraph, "weighted" into "or not"); the working files kept the lines, which is
+      where the counts above came from. dive-deeper's `scripts/run_notebooks.py` now fails on a line stored without its
+      newline before it executes anything (failed on both first); fixed in dive-deeper 82855bd, the stored blobs read
+      back with every line ending in its newline. CI sees only what the filter wrote, so it cannot catch the joined
+      form. The pin: `validate:lab-notebooks` read the checkout's files; it now reads each lesson at the commit
+      `widgets/dive-deeper.json` pins (`scripts/lesson-pin.mjs`, `git cat-file`, offline) and reports the pin's date
+      and commits behind, never failing on age (`tests/a-lesson-is-read-at-its-pin.test.mjs`, 3, failing first). Pin
+      advanced ea5a5ff → 82855bd. **Left, the practitioner's:** enabling GitHub Pages on `digital-twin-ph/dive-deeper`
+      (Settings → Pages → Source: GitHub Actions); until then each push's deploy job fails.
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
+      **`data-7` moved to 0.238 on 2026-12-27** (the practitioner: *"Let's save data-7 for 0.238 then"*): assigning a
+      cause of death from verbal autopsy is scoring over a symptom-by-cause table, not declared rules, so it is likely the
+      one new widget the remaining data items would need. `data-2` to `data-6` extend existing widgets and stay here.
+      **`data-3` to `data-6` moved to 0.238 on 2026-12-28** (the practitioner: *"Agree with plan"*, wrapping up 0.237):
+      each is a new worked example in its own repository, built through the interface and landing on a green gate, more
+      than the batch's close holds. `data-2` is done here (Rate, Two-by-two and Regression above). 0.238 item 14.
+    - **The end-of-batch lab re-run, 2026-12-28 (`order-1`): owed, for 31 checks.** First recorded here as none owed,
+      which was wrong: the search was for the words "computation changed", and `validate:parity` heads the list
+      *Computing files changed since the lab ran the check*. On f15b6652 it held 31 entries, nearly all through the
+      kernel, rebuilt this batch (last in 7c6fc8cc, Two-by-two 0.15.0), whose digest covers the whole module. The
+      gate's parity check reports that drift and does not fail on it. All 31 are re-exported from the batch's last code
+      commit and re-run in one lab PR, then pinned. Check 94's `coversRelease` (0.21.0, found by PR #69's review) is put
+      right by that re-run: parity reads it from the lab's own result, so a hand edit in `widgets/parity.json` fails.
+    - **PR #69's review, 2026-12-28** (the practitioner's, request changes): the six blockers and the medium items fixed,
+      each with a test failing first, in 14 patch releases. `tests/what-pr-69s-review-found.test.mjs` (12) and two kernel
+      tests. Not done here: the exact enumeration of a large summary two-by-two on the main thread, which the review
+      offers a measured threshold for (`no-limits-without-decision`): it goes with 0.238 item 13, beside the exact
+      computations in a worker. **Found with blocker 5:** Point grid now tests only the rows and columns each part
+      reaches, so islands are quick; a single thin part lying across a wide extent, such as a diagonal coast, still scans
+      most of its extent. Measured, not limited.
     - **Notes:** 33 the notes-audience read.
-    - **A very small rate in a receipt, pre-existing, found in the review of PR #68 (2026-12-23):** `rateReceipt` writes
+    - **Done 2026-12-24, found by the next WebKit verify run on batch-0.237 (run 51503511071; the practitioner: *"Yes,
+      fix the Draft line-chart overlap and dispatch verify"*), Chart 0.40.3:** with figure 52 fixed, the gallery test
+      reached Draft and found four line charts (19, 22, 23, 29) where the vertical axis's 0 met the first date, upright
+      at the corner. In Chromium the boxes overlapped by 1 px, inside the test's 1 px of slack. The series' vertical axis
+      now takes `labelFlush` (`src/chart-vega.ts`), so the 0 sits 6 px clear;
+      `tests/a-series-chart-corner-labels-apart.browser.mjs` failed first, Chromium. The same run failed
+      `tests/storage-and-projects.browser.mjs:116` on WebKit, as main's nightly did on 2026-12-20 and no other recent
+      run: intermittent, untouched by 0.237, to be looked at for a startup race.
+      The verify run after it (51517800277, on f69a8b9d) passed the gallery test and failed one other:
+      `tests/genomic-widgets.browser.mjs:134`, which read the stored workflow before the blank page had written it
+      (`null is not an object (evaluating 'w.nodes = nodes')`), having passed on the two runs before. Every blank load
+      in that file now waits for `html[data-ready]`; 4 passed, Chromium. WebKit is for the next verify run.
+      **Done 2026-12-25, the storage test:** it was a startup race. The storage figure is in the page before the
+      application binds its click, so a click straight after the reload opened nothing and the meter stayed empty
+      (`Received string: ""`, as in run 51503511071). Delaying `build/app.js` three seconds reproduced it on
+      Chromium; every load in `tests/storage-and-projects.browser.mjs` now waits for `html[data-ready]`, 7 passed,
+      Chromium. WebKit is for the next verify run.
+    - **Done 2026-12-23, found by the WebKit verify run on batch-0.237 (run 51483863001; the practitioner: *"Yes to
+      downloading the WebKit artifact"*), Network figure 0.3.1:** with the Notes fix in, the gallery readability test
+      reached its measures and found figure 52, the HIV-1 pol cluster network, drawn 731 px wide in a 653 px place, its
+      names shown at 12.5 px. The run's trace showed the plot at 543 px in the gallery and 640 in Notes, both drawings
+      731 wide: the one-line title, which Vega widens the drawing to hold, in WebKit's fonts. The title and subtitle now
+      wrap where Vega measures them (`src/network-vega.ts`); `tests/a-network-title-wraps-to-its-width.browser.mjs`
+      failed on 0.3.0 in Chromium (a longer title asked 653 drew 1,081) and passes. WebKit is for the next verify run
+      to say. The same run's Snow Map 2 test passed.
+    - **Done 2026-12-23 in code, the lab re-run to follow (the practitioner: *"Agree with the order, start with the rate
+      receipt fix"*), Rate 0.11.1:** every number in Rate's receipt, `src/rate.ts` and `src/rate-standardize.ts`, 23 in
+      all, is written through `xsdDecimal` (`src/xsd-decimal.ts`), the digits JavaScript writes with the point moved.
+      `tests/a-rate-receipt-writes-decimals.test.mjs` failed on 0.11.0 (5e-8 written; SHACL found `rateValue`
+      ill-typed) and passes. Nine other files write decimals the same way (`sea-level.ts` 5, `contour-receipt.ts` 4,
+      `case-series.ts` 4, `relate-table.ts` 3, `map-image.ts` 3, one each in `satellite-sample.ts`, `sample-raster.ts`,
+      `raster-workflow.ts`, `buffer-point.ts`), each a widget's receipt: moved over when each is next touched, or
+      together if the practitioner asks, since each moves its widget's release and any lab digest it is in.
+      The item as found: `rateReceipt` writes
       numbers into `xsd:decimal` with `String(n)`, so a rate below 1e-6, such as 5e-8, is written in scientific notation,
       which `xsd:decimal`'s lexical form refuses. Fixed with a failing SHACL test, in 0.237: `src/rate.ts` is in checks 83
       and 84's digests, so it goes with the lab re-run that change needs.
@@ -3283,6 +3807,198 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     Then its dependency group, the tooling and the types. Some of these are larger than one batch (`data-1` to `data-7`,
     `gis-1` and `gis-5`): what 0.237 does not finish is named at its close, not dropped. Built in 0.235 and not listed:
     `lab-3`, `lab-5`, `stat-9`, `stat-3` and `stat-5`, `gis-7`, item 31, item 40, item 41, item 43.
+  - **0.238, planned 2026-12-24** (the practitioner, of the clinical epidemiology audit's two examples: *"Should join
+    0.238"*). Two worked examples from
+    [docs/audits/clinical_epidemiology_worked_examples_audit.md](docs/audits/clinical_epidemiology_worked_examples_audit.md),
+    built through the interface, each with its from-scratch test and manual, in the audit's order:
+    1. **Burkina Faso febrile illness and bacteremia** (Dryad `doi:10.5061/dryad.rjdfn2z9m`, CC0; downloaded to
+       `~/Downloads/Fieldwork/diagnostic-accuracy/febrile-bacteremia-burkina/`): HRP2, pLDH and microscopy against PCR,
+       HRP2 specificity by recent antimalarial treatment, CRP and PCT cutoffs against blood culture, length of stay,
+       and a regression on culture-confirmed bacteremia. The first example on an unselected patient series, where
+       Two-by-two reports predictive values; Western Cape DR-TB declares an enriched sample (DA1.2) and withholds them.
+    2. **South Africa paediatric TB, Xpert against culture** (Dryad `doi:10.5061/dryad.tt29d`, CC0; downloaded to
+       `~/Downloads/Fieldwork/diagnostic-accuracy/tb-xpert-sputum-gastric/`): specimen fate (contaminated, MOTT,
+       invalid, stockout), the two lab encodings harmonized, induced sputum against gastric washing, and predictive
+       values at 1.3 to 1.5% prevalence.
+    Repository names are to be confirmed. The audit's figures are its own measurements; each is checked again from the
+    file when the example is built.
+    3. **Pedagogy, moved from 0.237 on 2026-12-26** (*"Let's move pedagogy to 0.238."*): 14 `ped-2` (no Show me how on
+       the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16 `ped-6`'s last debt, GitHub Pages on
+       `digital-twin-ph/dive-deeper` (the practitioner's to enable). As planned in 0.237's entry.
+    4. **Time to event in the Sierra Leone measles example, added 2026-12-26** (the practitioner: *"Schedule TTE Sierra
+       Leone for 0.238"*): specimen collected to result released, the specimens still waiting censored at the data's
+       cut, by district or by year, through the interface with its from-scratch test. 753 cases have a specimen
+       collected and 559 a result date, so 194 are pending: dropping them would make turnaround look faster than it is.
+       Before building: read `scripts/make_semisynthetic.py` for how it moves dates (it spreads them by about a week,
+       which may distort an interval between two of them), and explain the latest onset of 2025-12-22 in a 2019–2023
+       file whose latest result is 2024-04-08. The highest-value field case, a TB or HIV treatment cohort followed to
+       death or loss to follow-up, has no patient-level open dataset in any example yet: search open data first.
+    5. **Examples writing towards nothing, added 2026-12-26** (the practitioner, of Hagelloch's Project tab with every
+       box under *Writing towards* empty: *"many of our examples, built in and fetched, do not have default render
+       targets"*, then *"We can investigate this writing towards gap in 0.238"*). Counted the same day: of the 23
+       fetched examples' `fieldwork-project.json.gz`, **6 declare `targets`** (West Africa Ebola genomics, Western Cape
+       DR-TB, Africa HIV drug resistance and DRC street networks a story map; Manila sea level a publication and a story
+       map; the charts example a gallery), and neither built-in project does (`BUILT_IN_PROJECTS` in `src/project.ts`:
+       1854 cholera, Hagelloch). **The syndromic surveillance example keeps a gallery mark** (`Visits by week`, w6) **and
+       no gallery target**, so `writingTowardsGallery()` is false and the mark is never shown: a defect, not only a
+       default. To settle: which product kind each example writes towards (a choice for the practitioner, per example),
+       whether an example may write towards none, and a check that holds it (marks without their target at least).
+       A fetched example's targets live in its own repository's bundle, so each change is a re-export and a pin.
+       **Investigated 2026-12-27** in [the Writing towards audit](docs/audits/working_towards_audit.md), with a default
+       for each example; the work it plans is 0.239 item 1.
+    6. **Time to event on H7N9, China 2013, added 2026-12-27** (the practitioner, of the open-datasets audit
+       [time_to_event_open_datasets_audit.md](docs/audits/time_to_event_open_datasets_audit.md): *"Yes to H7N9"*):
+       `fluH7N9_china_2013` from `reconhub/outbreaks` (Kucharski et al. 2014), 136 cases with onset, hospitalisation and
+       outcome dates, as a new worked example. Onset to death by province with follow-up ending 2013-08-11, then the
+       same with the 57 unresolved cases dropped, which shows from real data what ignoring censoring does; onset to
+       hospitalisation as a second endpoint. Before building: the package is GPL-3, share-alike, so its file is kept
+       apart as the ODbL ones are, and the source's own terms for the collated data are read; the audit's figures are
+       lifelines' and are stated only once Fieldwork's run gives them. A from-scratch test through the interface, and
+       a lab fixture from it for check 98.
+    7. **Time to event on tuberculous meningitis, Vietnam, added 2026-12-27** (the practitioner: *"Yes to … TB
+       meningitis after credentials"*). Fetched with the Dryad token: `doi:10.5061/dryad.s4mw6m9gf`, Dryad's API gives
+       **CC0-1.0** (the README says CC BY 4.0; the audit's CC-BY-NC was Zenodo's licence on the scripts only).
+       `submitted_data.zip`, 163,009,074 bytes, sha256 `eec927b1…73df7`, in `~/Downloads/Fieldwork/tbm-dryad-s4mw6m9gf/`.
+       `Table_2_source_data.csv`: 413 adults with TBM, `evdeath_3M` (99 deaths) and `ttdeath_3M` (0–97 days; 295
+       censored at 90 days or more, 19 earlier, 2 deaths on day 0), by `HIV` (74 positive, 27 deaths; 339 negative,
+       72) and `TBMGRADE` (1: 161, 10 deaths; 2: 211, 61; 3: 41, 28), with sex and age band. Counted 2026-12-27 by
+       reading the file, not yet by Fieldwork. **The times are days, not calendar dates**, so Time to event needs a
+       days-followed column as an alternative to start and end dates (the audit's direction 3): a widget gap, planned
+       here, with its manual History, release and a failing test; the kernel already works in days. The day 0
+       records need deciding: Time to event's handling of an event at day 0 is to be checked before the example states
+       a figure.
+    8. **`data-7`, moved from 0.237 on 2026-12-27** (the practitioner: *"Let's save data-7 for 0.238 then"*): event-based
+       surveillance alerts and verbal autopsy ([data_types_audit.md](docs/audits/data_types_audit.md), section 2). The
+       place-name half extends Map a column's terms to a vocabulary, likely from our own place-names table. The cause
+       assignment (InterVA's prior times each reported symptom's probability given the cause, normalised per death; or
+       Tariff's summed weights; then cause-specific mortality fractions over deaths) is a calculation Apply ruleset's
+       declared rules do not hold and existing steps would bury in a chain of six, so it is probably a new widget: an
+       experiment record with the D1-D10 review before code, the computation in the kernel. Before choosing a method:
+       read the terms of InterVA's symptom-by-cause table and of the PHMRC data (CC BY 4.0 per the audit, to confirm),
+       and ask before either download.
+    9. **The raster statistics still in TypeScript go to the kernel** (found 2026-12-27, when the practitioner asked
+       why `src/raster-stream.ts` is not Rust; approved for 0.238 the same day: *"Yes to move raster stats to Rust in 0.238"*). The strip reading and the order of passes
+       are orchestration and stay. Three computations are not: the exact median's rank-finding, bracket narrowing and
+       sort in `medians()` (`src/raster-stream.ts`); each named value's share in `valueCounts`
+       (`src/raster-areas.ts`); and the correction for crossed cells by covered share (`src/raster-coverage.ts`).
+       Each moves to `kernel/src/zonal.rs` with a Rust test against the present TypeScript, then lab checks 02 and 93
+       are re-run.
+       **With it, the regression's buffers grow on demand** (the practitioner, 2026-12-27: *"Grow on demand, 0.238"*):
+       `MAX_CELLS`, `MAX_ROWS` and their row buffers in `glm.rs`, `negbin.rs` and `glm_survey.rs` hold 80 of the
+       kernel's 86.7 MB from load. Taken only when a regression runs, sized to its table; the row limit then measured
+       as what the browser holds. **Found beside it:** Descriptive statistics computes its mean, median and quartiles
+       in TypeScript (`src/descriptive-statistics.ts`), not in the kernel.
+       **Also with it (2026-12-27):** `MAX_COLS` in `glm.rs` and the 8,000,000 cells `src/regression.ts` checks
+       before calling the kernel, both still owed in `widgets/caps-in-place.json`; each is measured or removed once the
+       buffers are sized to the table.
+    10. **OpenHistoricalMap under the London examples' interactive maps** (the practitioner, 2026-12-27: *"For London
+        examples yes but we have to figure out how to activate historical map basemaps"*, then *"Yes for 0.238 Open
+        Historical Maps"*; the exploration and coverage are item 20 of the 2026-12-16 threads). One more vector entry in
+        `src/basemaps.ts`, interactive only, the plates keeping the printed figures. **The new part is a year:** no
+        basemap takes one today. The Map pre-fills it from the dates its layers carry (Snow's deaths: 1854), the
+        practitioner can change it, and a map without one asks; the credit says *as mapped for 1854*. The style filters
+        on `start_decdate` and `end_decdate` itself, with no new dependency. The two London examples' own Map steps set
+        it, as configuration (`widgets-not-configured-for-examples`). **First:** read the terms of OHM's tile service,
+        distinct from its data's CC0; a page read, nothing downloaded. Then a failing test, the Map's release, its
+        Inspector and manual page.
+    11. **The stratified exact odds ratio wired into Two-by-two** (the practitioner, 2026-12-27: *"Keep it, plan to wire
+        it"*). `stratified_conditional_odds_ratio` and its Fisher limits are in the kernel and tested in Rust, and no
+        step calls them. Wire them into the stratified figures beside Mantel-Haenszel, with a lab check against an
+        independent conditional MLE at the same settings; then measure `MAX_STRATIFIED_EXACT_WIDTH` (4,096 cases a
+        stratum, still owed) in Chromium and declare or remove it.
+    12. **"Score each level by its value", for the chi-square for trend** (the practitioner, 2026-12-27: *"Agree with
+        plan for 0.238"*). Pushing the trend found 100,000 levels cannot be saved: each typed score is a setting held
+        in the workflow document in local storage. An exposure with that many levels is a number, so a Two-by-two
+        option scores each level by its own value, saved as one setting; typed scores stay for categories. A failing
+        test first, then the release, Inspector and manual page. **Kept, the same day:** Table input's 250,000 rows
+        (`table-rows`), which bounds a count table at 62,500 strata; its lift test (the panel chart first) stands.
+    13. **Finish the limits** (the practitioner, 2026-12-27: *"Looks like we put off addressing limits, we should finish
+        that business in 0.238"*). Done when every limit in the tree has been measured, removed, or decided by the
+        practitioner: `owedCeiling` in `widgets/caps-in-place.json` reaches 0, and the ledger's ten unmeasured
+        discovery caps are each measured or decided. What is left, 2026-12-27
+        ([the audit](docs/audits/limits-outside-the-ledger.md)):
+        - **Owed (5):** `MAX_ROWS`, `MAX_CELLS`, `MAX_COLS` and `src/regression.ts`'s 8,000,000 cells, with the
+          regression's buffers (item 9); `MAX_STRATIFIED_EXACT_WIDTH`, with the stratified exact wiring (item 11).
+        - **Discovery caps resting on no measurement (10, the ceiling's whole allowance):** the street network's
+          `NETWORK_NODE_LIMIT` (50,000 junctions) and `NETWORK_NODE_LIMIT_MAX` (1,000,000, chosen), the three
+          per-junction figures they are derived from, `DOWNLOAD_FLOOR_BYTES` and `DOWNLOAD_FLOOR_FEATURES`,
+          `MAX_EDGE_METRES` (1,000,000 m, chosen), and the download budgets `ATTEMPT_MS` and `TOTAL_MS`. Each pushed
+          in Chromium, then set from the measurement or removed.
+        - **Unseen by the ledger:** the isochrone's 10 sites, passed as an argument (`sites(input,10)` in
+          `src/catchments.ts`).
+        - **Lift tests written and not run:** `table-rows` (250,000, the panel chart first); `series-periods`
+          (150,000, a receipt that writes a long series compactly). The trend's 100,000 levels is item 12.
+        - **Offered, not answered:** the exact computations in a worker, so a large table does not hold the tab.
+        - **On other hardware:** a 4 GB laptop, WebKit, a real iPad (the practitioner's hardware).
+    14. **`data-3` to `data-6`, moved from 0.237 on 2026-12-28** ([data_types_audit.md](docs/audits/data_types_audit.md),
+        sections 2 to 4), in the audit's order of field value to new surface. **`data-6` first, with its source chosen:**
+        no open file of rabies PEP or antivenom stock by facility was found (2026-12-27), and the practitioner accepted
+        NCD medicines instead (*"NCD medicines is OK"*). The source is the Uganda SARA 2013 analytic file on Dryad
+        (CC0), downloaded 2026-12-28 with approval (*"Yes to download."*) to
+        `~/Downloads/Fieldwork/uganda-sara-2013/ANALYTIC.SARA-with-variable-list.xlsx`, 36,836 bytes, MD5 matching
+        Dryad's. It holds 196 facility rows of 36 columns and a Variables sheet. Region, facility type and managing
+        authority are codes with no labels in the file, so they are described from the survey's report before any
+        figure; it has a survey `WEIGHT` and no coordinates. So the example is NCD medicine availability by facility
+        type, estimated under the survey design (Study design's weight), not a travel-time catchment; the catchment
+        half waits for a facility file with places. `data-3a` (censored MIC comparisons in Apply ruleset) next, then
+        `data-4`, `data-5` and `data-3b` (FHIR, encrypted throughout).
+    15. **South London, found validating Gemini's 2026-12-28 work** (865d303 and f38beb7, pinned in 0.237):
+        - **Line data keeps only the file's name.** Polygon data keeps its digest and bytes; a line layer does not, so
+          an imported line file cannot be checked against what was read. A failing test first.
+        - **The plate's layer name is the whole scan credit**, and it overflows the Map's layer list. A short name
+          for the list, the credit kept in full where credits are read (`ui-friction-placement-and-semantics`).
+        - **Workflow 8 (the tidal limit) has no from-scratch rebuild;** workflow 10 has one since 0.237.
+        - **The new Results notes and the publication's roles were agent drafts**, shown as authored with no author.
+          **Reviewed by the practitioner 2026-12-28** (*"All good for South London - we can fill the rest of the gaps in
+          0.238"*, then *"Yes"* to the notes and publication text). Left: Fieldwork shows a note with no author as
+          authored; a draft should say it has no author until someone signs it.
+        - **The example's description in `widgets/examples.json` still says "behind Snow's Table IX"**, older than
+          this work; the choropleth is drawn from Table VIII.
+    16. **No lab check covers land_km2** (found 2026-12-28, closing 0.237). Polygon layer's land figure (unit less lakes
+        less river areas not already lake, `src/held-water.ts`) has been in use since 0.234 and now covers seven
+        countries; no check in validation-lab computes it apart. One check against shapely on a pinned level (Uganda
+        ADM2 and Brazil's Sudeste, the partial cover included), in a lab PR.
+        Items 9, 11 and 12 carry their own parts; this item is the rest, and the count that says it is finished.
+  - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
+    docs/audit. We can add that as TODO for 0.239"*).
+    1. **Every example writes towards something: the
+       [Writing towards audit](docs/audits/working_towards_audit.md).** It answers 0.238 item 5's investigation:
+       6 of 23 fetched examples declare `project.targets`, and 6 of the 9 targets are used by none (both sitrep styles,
+       both surveillance styles, the full report and the bibliometric review). It recommends a default for each
+       example and three waves. **Wave 1:** targets on the six untargeted examples that already hold notes (1855
+       cholera, Salmonella Germany, Brazil dengue, Nigeria immunization, NYC ozone, population models), and the
+       gallery drift on sea level, DRC street networks, MERS and syndromic surveillance. **Wave 2:** the six targets
+       used by none, each on its example. **Wave 3:** the remaining five; `example-workflows-rulesets` stays at none
+       on purpose. Each is a change to the example's own repository, a re-export and a re-pin in
+       `widgets/examples.json`.
+       **Not in the audit, to carry with it:** the two built-in projects (`BUILT_IN_PROJECTS` in `src/project.ts`,
+       1854 cholera and Hagelloch), which item 5 counted with no target; and the check item 5 asked for, so that a
+       gallery or story mark with no matching target fails, which is what let the drift happen. A repair needs a
+       failing test, so that check comes first. A target with no notes behind it shows an empty outline: whether a
+       wave-2 or wave-3 example needs notes drafted for review before its target is set is part of the item.
+    2. **The worked-examples enhancement audit, validated 2026-12-28**
+       ([audit](docs/audits/worked_examples_enhancement_audit.md), section *Validation, 2026-12-28*; the practitioner:
+       *"There is a new docs/audit document -- worked_examples_enhancement_audit.md -- for validation and scheduling as
+       TODO in batches"*, Gemini to build the enhancements). Its inventory matches the bundles. There are three
+       corrections: manuals are 12/23, not 10/23; `surveillance-summary` and `full-report` are labels, not product
+       kinds; and its targets yield to item 1's audit wherever the two differ. **Targets are item 1's work, not this
+       item's.** Item 1 also takes from it Story Maps for MERS, Brazil dengue, Nigeria and South London.
+       What is left here, each built through the interface, re-exported, re-pinned and landed on a green gate:
+       1. **Oswego's stale `notYet`** in `widgets/examples.json` (Fieldwork's repository, mine). The epidemic curve
+          and the incubation period are already built (`55d074c`). It needs a check that a `notYet` naming a missing
+          analysis is not contradicted by the bundle, written to fail on Oswego first.
+       2. **South London:** Map 2's three traced supply zones through Polygon data, the tidal limit through Line data,
+          and the `notYet` rewritten.
+       3. **Syndromic surveillance:** a workflow comparing EARS C1 and C3 alert counts, moving the README's comparison
+          into Fieldwork.
+       4. **Los Angeles endometrial:** conditional logistic regression on dose (`cest`) and duration (`dur`) over the
+          matched sets, with a Validation Lab check by PR before it is called a result.
+       5. **Open-access journals:** a declared screening ruleset marked for human validation, as DRC Ebola's is, then
+          Appraised works' `flow` mart to Chart's PRISMA flow.
+       6. **Notes drafted for review** on the examples with none (MERS after item 8's state allows; Oswego; syndromic
+          surveillance; Los Angeles). They are drafts until the practitioner reviews them.
+       **Not in it:** HIV's Phase B (Gemini's, for its paper); Sierra Leone's classification (waits on the FETP data
+       dictionary).
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
@@ -3362,7 +4078,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     2026-12-11; and the lab's publishing gate, which runs only `on: push: branches: [main]`, so a lab pull request gets
     no checks at all and the only pre-merge evidence is a local run -- a process question for `docs/audits/`, not a
     change to make quietly.
-    **`validate:parity` reads a working copy, not the pin** (found 2026-12-16, closing 0.233). The gate went red on
+    **`validate:parity` reads a working copy, not the pin** (found 2026-12-16, closing 0.233). *Done: it reads the pinned commit (`scripts/validate-parity.mjs:39-45`), and a lab pull request now runs CI; checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)).* The gate went red on
     `validate:parity:quiet` with the three genomic digests mismatched, from a Fieldwork tree whose gate had been green
     hours before: the lab checkout beside it was on the pull request's branch, so the validator digested the results
     that branch holds rather than the ones the pinned commit holds. Putting the lab back on `main` made it clean again.
@@ -3666,6 +4382,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        data's CC0. Its boundaries are community data and carry oddities: an "United States Empire" at level 1 for 1940
        and 1976. **Next, if wanted:** London alone, as a vector ground on the interactive map, the plates keeping the
        printed figures.
+       **Planned for 0.238 on 2026-12-27** (*"Yes for 0.238 Open Historical Maps"*): 0.238 item 10.
     21. **N3 drawn as a semantic graph, tested 2026-12-16 and doable** (the practitioner: *"can we explore the rendering
        of N3 as a semantic graph? Can you test whether this is doable?"*). Tested end to end on a real receipt --
        `seriesReceipt` of an actual `caseSeries`, parsed with the `n3` package already in the dependencies, triples
@@ -3742,7 +4459,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        establish and probes the edges. Three are against release 0.1.0 and 78 against 0.26.0, to be held against what
        those widgets were at that point. **Two reviews and two gates, not one.**
     0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
-       cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
+       cleanup item for this batch). *Done 2026-12-23, recorded under 0.236's cleanup; checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)).* `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
        adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
        and `snowDeathsExample()` are never loaded, and `descriptive_statistics` is reported under "never instantiated
        by any example (29)" while two built-in workflows instantiate it. The list is the evidence D10 rests on, so at
@@ -4303,7 +5020,7 @@ step, and what it should do is the sequence a reader does — arrive, fetch from
 workflow, run — rather than the assertions the suite already makes. Written up in
 [142](docs/experiments/142-an-epi-kernel-exercised.md).
 
-**N3 evidence is unreadable, and colour is the smaller half of it.** Asked by the
+**N3 evidence is unreadable, and colour is the smaller half of it.** *Checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): still open.* Asked by the
 practitioner on 2026-10-25: *"looking at N3 evidence, is there a way to make the N3
 readable, like add color coding?"* Measured the same day before answering: a receipt for
 two records already carries a **452-character line** — one subject with a dozen predicates
@@ -4324,7 +5041,7 @@ new machinery. And the displayed N3 must not become different N3: the receipt do
 the bytes the reasoner saw stay exactly as generated, so formatting is a display transform
 and that boundary belongs in the code rather than in a comment.
 
-**An interactive map should be able to reveal points in time order.** Proposed by the
+**An interactive map should be able to reveal points in time order.** *Checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): partly built, as the space-time scan's replay, without the in-view rule below.* Proposed by the
 practitioner on 2026-10-25: *"The data set for Hagelloch has time column and on the
 interactive map we can actually have a progressive point reveal using the time column to
 dictate display sequence using a 'play' button."* The data supports it — each Hagelloch
@@ -4387,7 +5104,7 @@ but it is not the same question as "is this example's workflow open here", and t
 disagree the moment a practitioner deletes the workflow. An `opensAs` field naming the workflow id
 would let the state be read from what is actually on the device.
 
-**Still open from that family:** `input-data-ui` says "Edits could not be saved on this device" on
+**Still open from that family:** `input-data-ui` says "Edits could not be saved on this device" on *Checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): six messages now bypass `saveFailureMessage`, in four files.*
 its own, without going through `saveFailureMessage`, so the same misdirection is available there.
 It was not touched because it was not what was reported, and a fix applied to a fraction of the
 places that need it is how the swallowed-click problem kept being rediscovered.
@@ -4572,7 +5289,7 @@ widgets to reach an output. So "retire composites" has two readings: the narrow 
 would shrink the palette and grow every workflow. The narrow reading is the one the record
 supports; the wide one is a reversal and would need saying so explicitly.
 
-**3 · The 13 computing widgets still with no lab check.**
+**3 · The 13 computing widgets still with no lab check.** *Counted 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): `widgets/check-coverage.json` has 6 awaiting and 1 blocked of 65 live widgets; the figures below are October's.*
 32 widgets owe an independent check and 19 have one, counted by
 `validate:check-coverage` and visible in every run.
 [widgets/check-coverage.json](widgets/check-coverage.json) declares what each of the 51

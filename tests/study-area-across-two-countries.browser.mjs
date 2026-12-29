@@ -77,7 +77,7 @@ test('units from a second country are added to the study area, each with its own
   await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele');
   await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
 
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   const saved=await storedArea(page);
   expect(saved.geometry.type).toBe('MultiPolygon');
   expect(saved.geometry.coordinates).toHaveLength(2);
@@ -114,7 +114,7 @@ test('a second unit of the same country and level is added too', async({page})=>
   await take('Democratic Republic of the Congo','Ituri');
   await page.locator('#area-boundary-add').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele, Ituri');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   const saved=await storedArea(page);
   expect(saved.geometry.coordinates).toHaveLength(2);
   expect(saved.boundary.units.map(u=>u.name)).toEqual(['Haut-Uele','Ituri']);
@@ -151,7 +151,7 @@ test('units are removed from the area, and a level none is left from goes with t
   await page.locator('#area-boundary-remove').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Haut-Uele, Ituri');
   await expect(page.locator('#area-boundary-terms')).not.toContainText('Western Equatoria');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   const saved=await storedArea(page);
   expect(saved.geometry.coordinates).toHaveLength(2);
   const b=saved.boundary;
@@ -177,11 +177,12 @@ test('the country outline covers every country of an area across a border', asyn
   await take('South Sudan','Western Equatoria');
   await page.locator('#area-boundary-add').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
+  // APPLIED, THE DIALOG IS GONE (cfg-2, 0.237: the standard dialog is removed on close, not kept hidden).
   const kept=async()=>{
-    await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
+    await expect(page.locator('#area-dialog')).toHaveCount(0,{timeout:20000});
     return page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
       .nodes.find(n=>n.type==='study_area').params.countryOutline);};
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   let outline=await kept();
   expect(outline.geometry.type).toBe('MultiPolygon');
   expect(outline.geometry.coordinates).toHaveLength(2);
@@ -197,7 +198,7 @@ test('the country outline covers every country of an area across a border', asyn
   await page.locator('#area-boundary-remove').click();
   await expect(page.locator('#area-boundary-terms')).not.toContainText('Western Equatoria');
   await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   outline=await kept();
   expect(outline.geometry.type).toBe('Polygon');
   expect(outline.provenance.boundaryID).toBe('COD-ADM0-33333333');
@@ -218,7 +219,7 @@ test('reopened after a reload, removing a country keeps the other country outlin
   await page.locator('#area-boundary-add').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
   await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   // Saved before the page is left: both countries' outlines on the step.
   // Saved before the page is left, in both places a reload of the example reads (the workflow and the example's own copy).
   await expect.poll(()=>page.evaluate(()=>{
@@ -240,7 +241,7 @@ test('reopened after a reload, removing a country keeps the other country outlin
   await page.locator('#area-boundary-remove').click();
   await expect(page.locator('#area-boundary-terms')).not.toContainText('Western Equatoria');
   await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   // APPLY SAVES ONCE THE OUTLINE IS READ, after the click returns (seen in the gate, 2026-12-15: read at once, under
   // load, the workflow still held the outline from before the removal). Waited for, not read at once.
   const outlineSaved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
@@ -267,7 +268,7 @@ test('Apply pressed while the remaining country outline is read saves that outli
   await page.locator('#area-boundary-add').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Western Equatoria');
   await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect.poll(async()=>(await storedArea(page)).geometry?.coordinates?.length??0).toBe(2);
   // A new page, so no outline is held yet: the remaining country's is read again, and that reading is held open.
   await page.goto('/?example=hagelloch');await page.waitForSelector('html[data-ready]');
@@ -282,7 +283,7 @@ test('Apply pressed while the remaining country outline is read saves that outli
   await page.locator('#area-held').getByLabel(/Western Equatoria/).check();
   await page.locator('#area-boundary-remove').click();
   await expect(page.locator('#area-feedback')).toContainText('Reading the country outline');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   release();
   await expect.poll(()=>page.evaluate(()=>{const n=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
     .nodes.find(n=>n.type==='study_area').params.countryOutline;return n?{id:n.provenance.boundaryID,others:n.others?.length??0}:null;}),

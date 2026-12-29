@@ -44,7 +44,7 @@ import {rasterPanelsSvg,rasterOneMapSvg,overlapWords,densityImage,rampFor,scaleW
 import {mapPresentation,standaloneMapSvg} from './map-communication.js';
 import {withMapShading,metresPerPixel} from './presentation.js';
 import {rateTableKeys} from './rate.js';
-import {SERIES_TABLE_KEYS} from './case-series.js';
+import {seriesTableKeys} from './case-series.js';
 import {installCredentials} from './credentials-ui.js';
 import {saveToRepository} from './repository-save.js';
 import {PROJECT_ROLES,PROJECT_ROLE_LABEL,REPOSITORY_ROLES,proposedProjectRole,roleShortfall,readMembers,memberStatement,type ProjectRole,type RepositoryRole} from './project-roles.js';
@@ -57,17 +57,20 @@ import {openStepViewer,openTableViewer,shapeChange,stepLabels,tableViewOf,type T
 import {relateInspector,type RelateKit} from './relate-ui.js';
 import {joinInspector,type JoinKit} from './area-join-ui.js';
 import {openConfigDialog,setRunInFlight,runSettled} from './config-dialog.js';
+import {markDialogGuest,returnDialogGuests} from './dialog-guests.js';
 import {ISSUE_LABEL,unreadHeadline} from './data-issues.js';
 import {facilitiesInspector,type FacilitiesKit} from './facilities-ui.js';
 import type {RegisterEntry} from './facility-matching.js';
 import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
-import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
+import {declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
+import {pointsHandedOn} from './points-handed-on.js';
+import {tableHandedOn} from './table-handed-on.js';
 
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
-import {mapInspector,type MapKit} from './map-ui.js';
+import {mapInspector,openLayerManager,type MapKit} from './map-ui.js';
 import {SAMPLE_KEYS,days as sampleDays,sampledColumnOf} from './satellite-sample.js';
 import {productFor} from './satellite-products.js';
 import {rowsOf} from './regression.js';
@@ -107,7 +110,6 @@ import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
 import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
-function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 /** HOW MANY TIMES THE OPEN WORKFLOW HAS BEEN REPLACED. `replaceWorkflow` empties one object and refills it, so the
  *  object itself is never a new object and `w !== workflow` cannot tell a caller that the workflow it was handed has
  *  since become another one. Anything that awaits and then acts on the open workflow reads this before and after.
@@ -115,13 +117,13 @@ function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assig
 let workflowGeneration=0;
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);workflowGeneration++;}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase,GROUP_HANDLE} from './port-names.js';
-import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
+import {symbolOf,SYMBOL_WORDS,iconMarkup,symbolMarkup} from './port-symbols.js';
 import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portSourceId,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
 import {lineLayersOf,lineLayersSvg} from './map-lines.js';
-import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './map-layer-list.js';
+import {mapLayerList,type MapLayer} from './map-layer-list.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
 import {freedByDeleting,occupiedAcross,unreferencedDigests,workflowOccupies} from './workflow-storage.js';
@@ -133,6 +135,7 @@ import {chartFormName} from './chart-proposals.js';
 import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog,auditMarkup} from './notes-audit.js';
+import {drawingPlaceholder,fillDrawn} from './notes-figures-in-place.js';
 import {publicationParts,citedList,GALLERY,mapImageVisual,phyloTreeVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxMeets,composeInset,insetWidth,focusDiameter,insetBoxOf,focusBox,drawnBounds} from './map-inset.js';
@@ -446,7 +449,9 @@ let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=
 let incompleteShown=false;
 /** The workflow whose widgets were last checked for lying on top of one another (`layOutIfPiled`). */
 let layoutCheckedFor:string|null=null;
-let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
+/** Startup is over (the line that sets html[data-ready]); Run stays disabled until then. */
+let started=false;
+let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
 let lastRunMs:number|null=null;
@@ -774,6 +779,14 @@ function refreshNotesIfOpen(){
   refreshQueued=setTimeout(()=>{refreshQueued=undefined;
     if(redrawDraft){redrawDraft();return;}
     if(currentView==='notes')renderNotesView();},50);
+}
+/** A FIGURE DRAWN FOR NOTES GOES INTO ITS PLACE (0.237): Notes is not drawn again for it, so its tab bar, the reader's
+ *  scroll and focus stay. An open draft is still drawn again, as before, and Notes behind it is drawn when it closes. A
+ *  figure that could not be drawn changes more than its place, a chart becoming its table, so that still draws Notes. */
+function figureArrived(tag:string,svg:string){
+  if(redrawDraft){refreshNotesIfOpen();return;}
+  if(currentView!=='notes')return;
+  fillDrawn($('#notes-view'),tag,svg,html=>withObjectUrls(html,'notes'));
 }
 /** AN OPEN DRAFT REDRAWN when a figure it shows arrives (experiment 244, 2026-12-06): a map drawn after the draft opened
  *  stayed "Drawing the map…" until the kind was changed. Not while a part is being written, whose words would go. */
@@ -1120,7 +1133,7 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     case 'rate':return rateTableKeys(node.params);
     // A POOL'S TABLE (experiment 245): the group it pooled within, the study, and the statistic.
     case 'pool_estimates':{const p=node.params;return [...(p.groupBy?[p.groupBy]:[]),p.studyField||'study','statistic'];}
-    case 'case_series':return SERIES_TABLE_KEYS;
+    case 'case_series':return seriesTableKeys(node.params.period);
     case 'measure_distance':return Object.keys(distancesColumns(node));
     // PASS-THROUGHS, which keep the columns of the table they read. Found 2026-11-02 joining Nigeria's
     // change in coverage: the same "Connect a table first", past a select, over a connected table.
@@ -1144,7 +1157,7 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     // A QUERY'S COLUMNS are known once it has run (experiment 248).
     case 'query_tables':return result?.tables?.[node.id]?.keys??[];
     // A DESCRIPTION'S COLUMNS, named clear of by and within, are known once it has run (experiment 257).
-    case 'descriptive_statistics':return result?.tables?.[node.id]?.keys??[];
+    case 'descriptive_statistics':case 'time_to_event':return result?.tables?.[node.id]?.keys??[];
     // GENOMIC STEPS (experiment 259, Phase B): mutation calls, genetic links, and phylogenetic tip tables.
     case 'call_mutations':return result?.tables?.[node.id]?.keys??['sequence_id','strand','ref_start','ref_end','frameshift_count','stop_codon_count','pr_coverage_aa','pr_mutations','rt_coverage_aa','rt_mutations','in_coverage_aa','in_mutations'];
     case 'genetic_distance':return ['sequence_a','sequence_b','overlap_bp','differences'];
@@ -1282,7 +1295,7 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['sequence_input','call_mutations','genetic_distance','tree_input','descriptive_statistics','query_tables','contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary',
+export const STANDARD_INSPECTOR=new Set<NodeType>(['time_to_event','sequence_input','call_mutations','genetic_distance','tree_input','descriptive_statistics','query_tables','contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary',
   // THE LAST THREE, 0.234 item 10: Combined area, Fill interior gaps and Point grid, after the revisit the practitioner
   // asked for. Every live widget is now on the standard Inspector.
   'summarize_combined_area','fill_interior_gaps','point_grid']);
@@ -1987,7 +2000,7 @@ function render(){
   $('#workflow-state').textContent=busy?(runProgress?`Running · ${runProgress.done} of ${runProgress.of} ${runProgress.what}`:'Running locally…'):runFailed?'Run failed'
     :runIncomplete?'Not ready to run'
     :dirty?(result?'Changed · rerun to update':'Ready to run'):'✓ Run complete';
-  $('#run-button').disabled=busy;$('#run-button').innerHTML=busy?'<span class="run-spin" aria-hidden="true">◌</span> Running…':'<span>▶</span> Run workflow';
+  $('#run-button').disabled=busy||!started;$('#run-button').innerHTML=busy?'<span class="run-spin" aria-hidden="true">◌</span> Running…':'<span>▶</span> Run workflow';
   if(!busy)runProgress=null;
   drawRunProgress();
   $('#run-summary').textContent=result?(dirty?'Previous run · settings have changed':`${result.outputs.length} outputs · ${keptRunAt?`kept from the run of ${new Date(keptRunAt).toLocaleString()} · `:''}${lastRunMs===null?'':`ran in ${elapsedText(lastRunMs)} · `}${Math.round(result.trace.reduce((a,t)=>a+t.milliseconds,0))} ms computing`):'Run the workflow to see results';
@@ -2000,7 +2013,7 @@ function render(){
   // is inactive has to say so to be exempt from contrast (WCAG 1.4.3; the Section 508 audit, 2026-11-16).
   document.querySelectorAll<HTMLButtonElement>('.palette-node').forEach(b=>{b.disabled=busy;});
   document.body.classList.toggle('busy',busy);flow?.setBusy(busy);renderInspector();
-  $('#run-button').disabled=busy||!workflow.nodes.length;$('#new-workflow').disabled=busy;($('#add-workflow') as HTMLButtonElement).disabled=busy;$('#reset-example').disabled=busy||!workflow.nodes.length;$('#tidy-button').disabled=busy||workflow.nodes.length<2;
+  $('#run-button').disabled=busy||!started||!workflow.nodes.length;$('#new-workflow').disabled=busy;($('#add-workflow') as HTMLButtonElement).disabled=busy;$('#reset-example').disabled=busy||!workflow.nodes.length;$('#tidy-button').disabled=busy||workflow.nodes.length<2;
   // EVERY CONTROL WHOSE HANDLER OPENS WITH `if(busy)return` BELONGS ON THIS LINE, and the three
   // that open the project dialog did not. A guard that returns silently is invisible: the click
   // lands, nothing happens, no message appears, and the run that swallowed it is in a different
@@ -2036,7 +2049,9 @@ function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefi
   if(p.wide){const full=fittedNames(p.wide.keys,'','').full;return full&&`One row per ${full}`;}
   const full=!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;return full&&`Columns: ${full}`;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=every;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=every;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`
+    // FROM SATELLITE FILES (gis-2, 2026-12-25): read at each run from the files connected, so there is no GeoTIFF to choose.
+    :n.params.source==='satellite-files'?'Reads the satellite files connected':'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
 const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture',tree:'phylogenetic tree',moves:'drawing of the moves'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
@@ -2345,12 +2360,14 @@ function qualityViewFor(n:WorkflowNode):import('./data-quality-ui.js').QualityVi
   // WHAT IS HANDED ON: repairs, then the values edited by hand (experiment 214).
   const edited=applyFeatureEdits(applyRepairs(held.data?.features??[],repairs),editsAt(edits)),features=edited.features;
   const columns=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
-  return {title:`${n.params.label||TYPES[n.type].title} · data quality`,columns,
+  // POINT DATA'S DATES NOT IN THEIR DECLARED FORM, listed as Tabular data's are (fepi-1 follow-up, 0.237).
+  const findings=n.type==='point_input'?pointsHandedOn(n.params as WorkflowNode<'point_input'>['params']).findings:[];
+  return {title:`${n.params.label||TYPES[n.type].title} · data quality`,columns,...(findings.length?{findings}:{}),
     rows:features.map(f=>({...f.properties})),
     declared:declaredKinds(workflow,n.id),scales:scalesOf((n.params as {columns?:import('./column-metadata.js').ColumnDeclarations}).columns),repairs,
     onRepair:(column:string,to:'number'|'boolean'|'term')=>repairColumn(n.id,column,to),
     onRemoveRepair:(index:number)=>removeRepair(n.id,index),
-    ...(n.type==='point_input'?{onEditRecords:()=>openEditRecords(recordsViewOf(n.id)!,esc)}:{})};
+    ...(n.type==='point_input'?{onEditRecords:()=>openRecordsEditor(n.id)}:{})};
 }
 /** POINT DATA'S RECORDS, TO EDIT (experiment 214): values only; a point is not added or removed here, as it needs a place. */
 function pointRecordsView(n:WorkflowNode):RecordsView{
@@ -2362,17 +2379,36 @@ function pointRecordsView(n:WorkflowNode):RecordsView{
     recordIds:features.map(f=>String(f.id)),edits,staleEdits:edited.stale.length,
     onEdit:edit=>editCell(n.id,edit),onRemoveEdit:version=>removeEdit(n.id,version),onRestore:version=>restoreEdits(n.id,version)};
 }
+/** THE EDIT LOG WHILE EDIT RECORDS… IS OPEN (cfg-2, 0.237): a draft, written to the step only on Apply. Every writer
+ *  below appends to it rather than to the workflow, and every records view reads it. */
+let recordsDraft:{nodeId:string;edits:EditEntry[]}|null=null;
+/** SAID WHEN IT IS KEPT: while the draft is open nothing is kept yet, and a toast sits behind the dialog anyway. */
+const editSaid=(text:string)=>{if(!recordsDraft)toast(text);};
+function openRecordsEditor(nodeId:string):void{
+  const n=workflow.nodes.find(x=>x.id===nodeId);if(!n)return;
+  recordsDraft={nodeId,edits:structuredClone((n.params as {edits?:EditEntry[]}).edits??[])};
+  const held=JSON.stringify(recordsDraft.edits);
+  openEditRecords(recordsViewOf(nodeId)!,esc,{
+    apply:()=>{const d=recordsDraft;if(!d)return true;
+      if(JSON.stringify(d.edits)===held){recordsDraft=null;return true;}
+      const added=d.edits.length-JSON.parse(held).length;
+      const ok=change(w=>{const p=w.nodes.find(x=>x.id===nodeId)?.params as {edits?:EditEntry[]}|undefined;if(p)p.edits=d.edits;});
+      if(!ok)return false;
+      recordsDraft=null;toast(`${added} change${added===1?'':'s'} to the records kept on the step. Rerun to use ${added===1?'it':'them'}.`);return true;},
+    discard:()=>{recordsDraft=null;}});
+}
 /** AN EDIT MADE IN EDIT RECORDS…, added to the step's log as its next version (experiment 214); nothing is deleted. */
-const appendEdit=(nodeId:string,entry:(v:number)=>EditEntry)=>change(w=>{const p=w.nodes.find(x=>x.id===nodeId)!.params as {edits?:EditEntry[]};
-  const log=p.edits??[];p.edits=[...log,entry(log.length+1)];});
+const appendEdit=(nodeId:string,entry:(v:number)=>EditEntry)=>appendEdits(nodeId,first=>[entry(first)]);
 /** SEVERAL ENTRIES, ONE CHANGE (2026-11-24). Correcting a subject's name in the wide view corrects every melted row
  *  that subject has, and those must land together: appended one at a time they would be several undo steps for one
  *  correction, and a run between them would read a table half renamed. */
-const appendEdits=(nodeId:string,entries:(first:number)=>EditEntry[])=>change(w=>{const p=w.nodes.find(x=>x.id===nodeId)!.params as {edits?:EditEntry[]};
-  const log=p.edits??[];p.edits=[...log,...entries(log.length+1)];});
+function appendEdits(nodeId:string,entries:(first:number)=>EditEntry[]):boolean{
+  if(recordsDraft?.nodeId===nodeId){const log=recordsDraft.edits;recordsDraft.edits=[...log,...entries(log.length+1)];return true;}
+  return change(w=>{const p=w.nodes.find(x=>x.id===nodeId)!.params as {edits?:EditEntry[]};
+    const log=p.edits??[];p.edits=[...log,...entries(log.length+1)];});}
 function editCell(nodeId:string,edit:CellEdit):RecordsView|undefined{
   if(!appendEdit(nodeId,version=>({...edit,version})))return undefined;
-  toast(`${edit.column} of ${edit.record} edited by hand. Rerun to use it.`);
+  editSaid(`${edit.column} of ${edit.record} edited by hand. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 /** TAKEN BACK, as a new version that revokes the one that made it. */
@@ -2383,10 +2419,12 @@ function removeEdit(nodeId:string,made:number):RecordsView|undefined{
 /** RESTORED, as a new version whose values are those of an earlier one; 0 is the records as imported. */
 function restoreEdits(nodeId:string,to:number):RecordsView|undefined{
   if(!appendEdit(nodeId,version=>({version,restore:to,at:new Date().toISOString()})))return undefined;
-  toast(to?`Version ${to} restored, as a new version. Rerun to use it.`:'The records as imported restored, as a new version. Rerun to use it.');
+  editSaid(to?`Version ${to} restored, as a new version. Rerun to use it.`:'The records as imported restored, as a new version. Rerun to use it.');
   return recordsViewOf(nodeId);
 }
-const recordsViewOf=(nodeId:string):RecordsView|undefined=>{const n=workflow.nodes.find(x=>x.id===nodeId);
+const recordsViewOf=(nodeId:string):RecordsView|undefined=>{const found=workflow.nodes.find(x=>x.id===nodeId);
+  // THE DRAFT'S LOG IN PLACE OF THE STEP'S, while Edit records… is open on it.
+  const n=found&&recordsDraft?.nodeId===nodeId?{...found,params:{...found.params,edits:recordsDraft.edits}} as WorkflowNode:found;
   return !n?undefined:n.type==='table_input'?tableRecordsView(n as WorkflowNode<'table_input'>):pointRecordsView(n);};
 function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-ui.js').QualityView{
   const table=n.params,edits=table.edits??[];
@@ -2421,14 +2459,16 @@ function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-
       ...Object.fromEntries(frame.columns.map((name,i)=>[name,r.cells[i]??null]))}))
     :data.rows.map(row=>data.valueField?{...row.key,[data.valueField]:row.value}:{...row.key});
   return {title:`${n.params.label||'Tabular data'} · data quality`,
-    findings:[...(table.data.findings??[]),...metadataFindings(table.data,table.columns,table.dictionaryCheck,table.wide)],
+    // VALUES IN ANOTHER UNIT, AND DATES NOT IN THEIR DECLARED FORM, listed with the rest (fepi-1, 0.237): they were said
+    // only in the Inspector's line, and Data quality, where the rows are corrected, did not list them.
+    findings:[...(table.data.findings??[]),...tableHandedOn(table).findings,...metadataFindings(table.data,table.columns,table.dictionaryCheck,table.wide)],
     columns,
     rows,
     declared:declaredKinds(workflow,n.id),scales:scalesOf(table.columns),repairs:[],
     // A tabular import casts its value column at import, and a cell it cannot read is a finding
     // kept as unknown. No repair is offered here yet. 117, 164.
     onRepair:()=>{},onRemoveRepair:()=>{},
-    onEditRecords:()=>openEditRecords(tableRecordsView(n),esc)};
+    onEditRecords:()=>openRecordsEditor(n.id)};
 }
 
 /** TABULAR DATA'S RECORDS, TO EDIT (experiment 214; out of Data quality in 0.218): the file's shape, as Data quality and
@@ -2466,7 +2506,7 @@ function addTableRecord(nodeId:string,values:Record<string,string|null>,frame:Re
       ...(data.valueField?{[data.valueField]:values[column]??null}:{})}))
     :[values];
   if(!appendEdits(nodeId,first=>stored.map((added,i)=>({record:`added ${first+i}`,added,at,version:first+i}))))return undefined;
-  toast(`A record added by hand${stored.length>1?`, as ${stored.length} stored rows`:''}. Rerun to use it.`);
+  editSaid(`A record added by hand${stored.length>1?`, as ${stored.length} stored rows`:''}. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 /** A RECORD REMOVED: each stored row behind it, with the values it held, so it is removed only while it still holds them. */
@@ -2477,7 +2517,7 @@ function removeTableRecord(nodeId:string,record:string,frame:ReturnType<typeof w
   const held=(i:number)=>{const row=data.rows[i]!;
     return {...Object.fromEntries(data.keys.map(k=>[k,valueText(row.key[k])])),...(data.valueField?{[data.valueField]:valueText(row.value)}:{})};};
   if(!appendEdits(nodeId,first=>indexes.map((i,k)=>({record:ids[i]!,removed:held(i),at,version:first+k}))))return undefined;
-  toast(`${record} removed by hand${indexes.length>1?`, ${indexes.length} stored rows`:''}. Rerun to use it.`);
+  editSaid(`${record} removed by hand${indexes.length>1?`, ${indexes.length} stored rows`:''}. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 
@@ -2505,7 +2545,7 @@ function editWideCell(nodeId:string,edit:CellEdit,frame:ReturnType<typeof wideFr
     :row.from.rows.map(r=>({record:ids[r]!,column:edit.column,from:edit.from,to:edit.to,at:edit.at}));
   if(!made.length)return undefined;
   if(!appendEdits(nodeId,first=>made.map((m,i)=>({...m,version:first+i}))))return undefined;
-  toast(`${edit.column} of ${edit.record} edited by hand${made.length>1?`, on ${made.length} records`:''}. Rerun to use it.`);
+  editSaid(`${edit.column} of ${edit.record} edited by hand${made.length>1?`, on ${made.length} records`:''}. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 
@@ -2630,7 +2670,7 @@ function renderLibrary(search=''){
       :type==='genetic_distance'?{type:'genetic_distance' as const,params:{label:'Genetic distance',metric:'tn93' as const,ambiguityMode:'resolve' as const,maxDistance:0.015,minOverlap:100,maskPreset:'none' as const}}
       :type==='tree_input'?{type:'tree_input' as const,params:{label:'Phylogenetic tree',branchUnit:'unknown' as const}}
       :type==='point_grid'?{type:'point_grid' as const,params:{label:'Point grid',spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='query_tables'?{type:'query_tables' as const,params:{label:'Query tables with SQL'}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='descriptive_statistics'?{type:'descriptive_statistics' as const,params:{label:'Descriptive statistics'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='contour_lines'?{type:'contour_lines' as const,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:CONTOUR_SHAPE,toleranceM:CONTOUR_TOLERANCE_M}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
-      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_records'?{type:'deduplicate_records' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc','pubmed'] as ('openalex'|'europe-pmc'|'pmc'|'pubmed')[]}}
+      :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='time_to_event'?{type:'time_to_event' as const,params:{label:'Time to event',eventValues:[]}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_records'?{type:'deduplicate_records' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc','pubmed'] as ('openalex'|'europe-pmc'|'pmc'|'pubmed')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
     // wrong anywhere else and said nothing about it. Suggest the zone the workflow's own data is
@@ -2759,12 +2799,12 @@ function tableOnPort(w:Workflow,nodeId:string,port:string):import('./data-table.
   const edge=w.edges.find(e=>e.to===nodeId&&e.port===port);
   const from=edge&&w.nodes.find(x=>x.id===edge.from);
   if(!from)return null;
+  // THE TABLE AS THE RUN HANDS IT ON (fepi-1, 0.237): edits, confirmed units and declared date forms, so a preview
+  // describes the table the run will read.
   if(from.type==='table_input'){
     const p=from.params;
-    if(p.convertOnRun&&p.sourceTable&&p.wide)
-      return declaredWide(wideDataTable(p.sourceTable,
-        {...p.wide,valueField:p.valueField,...(p.unit?{unit:p.unit}:{})}),p.wide);
-    return p.data.rows.length?declaredWide(p.data,p.wide):null;
+    if(!(p.convertOnRun&&p.sourceTable&&p.wide)&&!p.data.rows.length)return null;
+    return tableHandedOn(p).table;
   }
   // A point layer that holds its points is a table already, before a run (experiment 200).
   if(from.type==='point_input')return pointsAsTable(from.params.data);
@@ -2873,7 +2913,7 @@ function renderInspector(){
     content+=lineInspector.markup(n,lineKit());
   }else if(Object.hasOwn(GENOMIC_STEP_INSPECTORS,n.type)){
     content+=(GENOMIC_STEP_INSPECTORS[n.type as keyof typeof GENOMIC_STEP_INSPECTORS] as OwnInspector<NodeType>).markup(n as never,genomicKit());
-  }else if(n.type==='descriptive_statistics'||n.type==='query_tables'||n.type==='regression'||n.type==='select_rows'||n.type==='one_row_per_value'||n.type==='pool_estimates'||n.type==='spatial_autocorrelation'||n.type==='group_table'||n.type==='two_by_two'){
+  }else if(n.type==='descriptive_statistics'||n.type==='query_tables'||n.type==='regression'||n.type==='select_rows'||n.type==='one_row_per_value'||n.type==='pool_estimates'||n.type==='spatial_autocorrelation'||n.type==='group_table'||n.type==='two_by_two'||n.type==='time_to_event'){
     // MOVED OUT OF APP.TS (table-steps-ui.ts, 2026-11-22).
     content+=(TABLE_STEP_INSPECTORS[n.type as keyof typeof TABLE_STEP_INSPECTORS] as OwnInspector<NodeType>).markup(n as never,tableStepKit());
   }else if(n.type==='contour_lines'){
@@ -2925,6 +2965,19 @@ function renderInspector(){
   // NO COORDINATE REFERENCE SYSTEM IN THE INSPECTOR (the practitioner, 2026-11-28): WGS84 is the default every step
   // stores, a step using another names it, and it is shown in Configure (config-dialog.ts, SPATIAL_REFERENCE).
   // A map can always take another point layer: there is no mode in which it cannot draw points.
+  // WHAT THE HOVER TIPS SAY, SAID HERE TOO (ui-5, 0.237): the kind of output, shown on the canvas only while a mouse
+  // hovers an 11 px connector, and a table's every column, shown only in the description's hover box. IN THE RESULT
+  // SECTION, not a section of its own: 186 fixes the sections and their order, and what a step gives is its result.
+  // A step with no Result section has the lines just above Learn and record, under no heading.
+  const gives=TYPES[n.type].output;
+  if(gives){const tp=n.type==='table_input'?(n as WorkflowNode<'table_input'>).params:undefined;
+    // EVERY COLUMN, whether or not the node's own line had room for them all.
+    const columns=tp?(tableNodeColumns(tp)??(tp.keys.length?`Columns: ${tp.keys.join(', ')}${tp.valueField?` \u2192 ${tp.valueField}`:''}`:undefined)):undefined;
+    const lines=`<p class="standard-state" data-step-gives>${symbolMarkup(symbolOf(gives))}${esc(SYMBOL_WORDS[symbolOf(gives)])}</p>`
+      +(columns?`<p class="standard-state" data-step-columns>${esc(columns)}</p>`:'');
+    const result=content.indexOf('data-standard-section="result"');
+    const close=result<0?-1:content.indexOf('</section>',result);
+    content=close<0?content+`<div class="step-gives">${lines}</div>`:content.slice(0,close)+lines+content.slice(close);}
   const galleryLine=galleryInspectorLine(n);
   if(galleryLine)content+=standardSection('Gallery',galleryLine);
   content+=standardSection('Story map',storyInspectorSection(n));
@@ -3274,7 +3327,7 @@ function renderInspector(){
       await readFetchedInto(n.id,file);
     }catch(error){button.disabled=false;say.textContent=` ${error instanceof Error?error.message:'The table could not be fetched.'}`;}
   });
-  optionalElement('#table-edit-records')?.addEventListener('click',()=>openEditRecords(tableRecordsView(getNode(workflow,n.id,'table_input')),esc));
+  optionalElement('#table-edit-records')?.addEventListener('click',()=>openRecordsEditor(n.id));
   optionalElement('#table-quality')?.addEventListener('click',()=>{
     openDataQuality(tableQualityView(getNode(workflow,n.id,'table_input')),esc);
   });
@@ -3286,7 +3339,7 @@ function renderInspector(){
     const features=points.data.features??[];
     const columns=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
     openColumnsDialog({title:n.params.label||'Point data',columns,held:points.columns??{},row:'record',...(points.record?{record:points.record}:{}),
-      rows:features.map(f=>columns.map(c=>{const v=f.properties?.[c];return v===null||v===undefined?'':String(v);})),
+      rows:features.map(f=>columns.map(c=>{const v=f.properties?.[c];return v===null||v===undefined?'':String(v);})),dates:true,
       ...(points.dictionary?{imported:{name:points.dictionary.name,sheets:points.dictionary.sheets}}:{}),
       onSave:async(declared,check,loaded,record)=>{
         const dictionary:TableDictionary|undefined=loaded?{name:loaded.name,sha256:await contentHash(loaded.bytes as Uint8Array<ArrayBuffer>),
@@ -3309,7 +3362,7 @@ function renderInspector(){
     const archive=table.remote?await archiveOnDevice(table.remote):undefined;
     const key=dictionaryKey(table),own=key?ownDictionaries()[key]:undefined;
     openColumnsDialog({title:n.params.label||'Tabular data',columns,held:table.columns??{},...(table.record?{record:table.record}:{}),
-      rows:fileRows(table.data,table.wide),
+      rows:fileRows(applyTableEdits(table.data,editsAt(table.edits??[])).table,table.wide),dates:true,
       ...(archive?{archive:{entries:archive.entries,read:async entry=>archive.read(entry)}}:{}),
       ...(own?{own:{name:own.name,entries:new Map(Object.entries(own.entries)),savedAt:own.savedAt}}:{}),
       ...(table.dictionary?{imported:{name:table.dictionary.name,sheets:table.dictionary.sheets}}:{}),
@@ -3388,7 +3441,7 @@ function renderInspector(){
             +`The records this step holds are unchanged — removing the declaration restores them.`:'')},esc);
     }));
   $('#inspector-content').querySelectorAll<HTMLButtonElement>('[data-edit-records]').forEach(el=>
-    el.addEventListener('click',()=>openEditRecords(pointRecordsView(n),esc)));
+    el.addEventListener('click',()=>openRecordsEditor(n.id)));
   $('#inspector-content').querySelectorAll<HTMLButtonElement>('[data-records-quality]').forEach(el=>
     el.addEventListener('click',()=>openDataQuality(qualityViewFor(n),esc)));
   $('#inspector-content').querySelectorAll<HTMLSelectElement>('[data-records-rows]').forEach(el=>
@@ -3400,7 +3453,6 @@ function renderInspector(){
   if(n.type==='apply_ruleset')rulesetInspector.wire(n,rulesetKit(),document);
   if(n.type==='measure_distance')distanceInspector.wire(n,distanceKit(),document);
 
-  optionalElement('#replace-data')?.addEventListener('click',()=>{importNode=n.id;$('#geojson-file').click();});
   // Every label form, one handler. Saving on change stays -- nothing typed is lost by not
   // pressing the button -- and an empty label is refused rather than written onto the canvas.
   document.querySelectorAll<HTMLFormElement>('[data-label-form]').forEach(form=>{
@@ -4987,7 +5039,10 @@ function seriesRateKit():SeriesRateKit{
     rateColumns:id=>{const node=getNode(workflow,id,'rate'),table=node.params.source==='table'?tableOnPort(workflow,id,'records'):null;
       const up=workflow.nodes.find(m=>m.id===workflow.edges.find(e=>e.to===id&&e.port==='records')?.from);
       return {table:table??undefined,columns:table?[...table.keys,table.valueField]
-        :node.params.source==='table'&&up?[...Object.keys(upstreamKeyValues(node)??{}),...(upstreamValueField(up)?[upstreamValueField(up)!]:[])]:[]};},
+        :node.params.source==='table'&&up?[...Object.keys(upstreamKeyValues(node)??{}),...(upstreamValueField(up)?[upstreamValueField(up)!]:[])]
+        // A POLYGON LAYER'S COLUMNS (TODO item 42): those it holds, else those its last run carried, while that run is current.
+        :node.params.source==='polygons'&&up?(()=>{const held=(up.params as {data?:{features?:{properties?:Record<string,unknown>}[]}}).data?.features;
+          return held?.length?[...new Set(held.flatMap(f=>Object.keys(f.properties??{})))]:!dirty?result?.computed?.[up.id]?.columns??[]:[];})():[]};},
     feedsAnything:id=>workflow.edges.some(e=>e.from===id),
     // THE REGISTER ON CASES BY PERIOD (fepi-4), where one is connected and can be read without a run.
     registerOn:id=>tableOnPort(workflow,id,'register')??undefined,
@@ -5244,7 +5299,9 @@ function rasterKit():RasterKit{
   return {...stepKit(),facts:id=>result?.receipts?.find(r=>r.nodeId===id)?.facts,ran:()=>!!result,
     keepChange:edit=>change(edit,{requirePersistence:true}),
     prepare:n=>prepareRasterStep(n),previewClip:(n,e)=>previewClipStep(n,e),downloadClipped:(n,e)=>downloadClipped(n,e),
-    addMap:n=>addRasterMap(n),presence:(n,host)=>rasterPresence(n,host)};
+    addMap:n=>addRasterMap(n),presence:(n,host)=>rasterPresence(n,host),
+    method:id=>(result?.receipts?.find(r=>r.nodeId===id) as {method?:string}|undefined)?.method,
+    product:id=>{const n=workflow.nodes.find(x=>x.id===id);return n?samplerProduct(n):null;}};
 }
 /** STUDY AREA'S MAP, kept here: it reads the project's other study areas from storage and says what landed. */
 function editStudyArea(nodeId:string):void{
@@ -6186,13 +6243,13 @@ function renderNotesView(){
     if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;
     const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesChartSvg.get(key);
     if(drawn!==undefined)return drawn||null;
-    notesChartSvg.set(key,'<p class="muted">Drawing the chart\u2026</p>');
+    notesChartSvg.set(key,drawingPlaceholder(`chart|${key}`,'chart',esc));
     standaloneChartSvg(output.chart,node.params,(()=>{
       // THE STEP'S NAME, not its id, as the Results tab says it (2026-11-14: the write-up read "Source: group_table-17946…").
       const from=held.workflow.edges.find(e=>e.to===nodeId)?.from;
       return {sourceId:from,runId:held.run.runId,sourceLabel:held.workflow.nodes.find(n=>n.id===from)?.params.label};})(),
       width?{width}:{})
-      .then(svg=>{notesChartSvg.set(key,svg);refreshNotesIfOpen();},
+      .then(svg=>{notesChartSvg.set(key,svg);figureArrived(`chart|${key}`,svg);},
         error=>{notesChartSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesChartSvg.get(key)!;
   };
@@ -6203,9 +6260,9 @@ function renderNotesView(){
     if(output?.kind!=='network'||!output.graph||!node)return null;
     const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}:${width??''}`,drawn=notesNetworkSvg.get(key);
     if(drawn!==undefined)return drawn||null;
-    notesNetworkSvg.set(key,'<p class="muted">Drawing the network\u2026</p>');
+    notesNetworkSvg.set(key,drawingPlaceholder(`network|${key}`,'network',esc));
     void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form,...(width?{width}:{})}))
-      .then(svg=>{notesNetworkSvg.set(key,svg);refreshNotesIfOpen();},
+      .then(svg=>{notesNetworkSvg.set(key,svg);figureArrived(`network|${key}`,svg);},
         error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesNetworkSvg.get(key)!;
   };
@@ -6220,7 +6277,7 @@ function renderNotesView(){
     // Its layers as the workflow keeps them, never as the page's checkboxes happen to be.
     const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesMapSvg.get(key);
     if(drawn!==undefined)return drawn||null;
-    notesMapSvg.set(key,'<p class="muted">Drawing the map\u2026</p>');
+    notesMapSvg.set(key,drawingPlaceholder(`map|${key}`,'map',esc));
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg') as SVGSVGElement;
     svg.setAttribute('viewBox','0 0 850 295');
     const kept=new Set<string>(mapLayerList(node,held.workflow.edges,id=>held.workflow.nodes.find(n=>n.id===id)?.params.label,
@@ -6233,7 +6290,7 @@ function renderNotesView(){
       notesMapSvg.set(key,standaloneMapSvg(svg.innerHTML,svg.getAttribute('viewBox')||frameBoxOf(svg.innerHTML),
         mapPresentation(node,output,held.workflow),
         {...width?{width}:{},...plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:{}}));
-      refreshNotesIfOpen();
+      figureArrived(`map|${key}`,notesMapSvg.get(key)!);
     },error=>{notesMapSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesMapSvg.get(key)!;
   };
@@ -6421,7 +6478,14 @@ function renderNotesView(){
       const isMap=node?.type==='map_output';
       const mapNode=(isMap?node:wf?.nodes.find(n=>n.type==='map_output'&&wf.edges.some(e=>e.from===mark.node&&e.to===n.id))) as WorkflowNode<'map_output'>|undefined;
       const out=mapNode?held!.run.outputs?.find(o=>o.nodeId===mapNode.id):undefined;
-      const layers=out as unknown as import('./catchment-map.js').MapLayers|undefined;
+      // THE PLATE TRAVELS WITH THE LAYERS here too (the practitioner, 2026-12-28: "Map2 does not seem to show up on the
+      // Story Map map even if there is a checkbox"): a run's output does not carry a georeferenced image, so the Results
+      // map adds it from the Map step's canvas (withPlate) and the story map, reading the output alone, never drew it.
+      // Read off the chapter's own workflow, which is not the open one.
+      const plates=mapNode&&wf?groundImagesFor(mapNode.id,wf).map(p=>({data:p.data,bounds:p.bounds,opacity:p.opacity,label:mapImageCredit(p),
+        ...(p.corners?{corners:p.corners,width:p.width,height:p.height}:{})})):[];
+      const output=out as unknown as import('./catchment-map.js').MapLayers|undefined;
+      const layers=output&&plates.length?{...output,plate:plates[0]!,...(plates.length>1?{plates}:{})}:output;
       const lines=storyLinesIn(held?.run,mark.node,isMap);
       // A LEG'S VALUE TRIMMED, as legsInOrder reads it (PR #42's review).
       const chosen=story?.journey&&mark.legs?lines.filter(f=>mark.legs!.includes(String(f.properties?.[story.journey!.order]??'').trim())):lines;
@@ -7714,13 +7778,13 @@ function placeManualFloat():void{
     }
   }
 }
-new MutationObserver(placeManualFloat).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+new MutationObserver(records=>{returnDialogGuests(records);placeManualFloat();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 function renderManualFloat(resume=false):void{
   const state=detachedManual(),manual=manualByDigest(state?.digest);
   let panel=document.getElementById('manual-float');
   if(!state||!manual){panel?.remove();return;}
   if(!panel){
-    panel=document.createElement('aside');panel.id='manual-float';panel.className='manual-float';
+    panel=document.createElement('aside');panel.id='manual-float';panel.className='manual-float';markDialogGuest(panel);
     panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Manual');
     document.body.append(panel);placeManualFloat();
   }
@@ -9079,12 +9143,20 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
 // lock; opening the files again is the cost.
 {const warning=document.createElement('div');warning.id='lock-warning';warning.className='lock-warning';warning.setAttribute('role','alert');warning.hidden=true;
  document.body.append(warning);let shown='';
- const tick=()=>{
+ // ABOVE AN OPEN DIALOG TOO (id-1, 0.237). A modal dialog makes everything outside it inert and draws over it, so a
+ // warning on the page could be neither seen nor pressed while the catalog, Configure or any other dialog was open:
+ // the lock came with no usable warning. It is kept inside the topmost open modal, and back on the page once none is.
+ const place=()=>{const modals=document.querySelectorAll('dialog:modal');
+   // ONLY WHILE IT SHOWS: hidden, it stays on the page, so no dialog holds a stray alert.
+   const home=(!warning.hidden&&modals[modals.length-1] as HTMLElement|undefined)||document.body;
+   if(warning.parentElement!==home)home.append(warning);};
+ setInterval(place,1_000);
+ const tick=()=>{place();
    const left=[['Your credentials',credentials?.untilLock??null],['Your identity',identityUntilLock()]] as [string,number|null][];
    const soon=left.filter(([,ms])=>ms!==null&&ms<=60_000);
    const text=soon.length?`${soon.map(([who])=>who).join(' and ')} will lock in under a minute without use.`:'';
    if(text===shown)return;shown=text;
-   warning.hidden=!text;
+   warning.hidden=!text;place();
    if(text){warning.innerHTML=`<span>${esc(text)}</span><button type="button" class="button" id="lock-keep">Keep them open</button>`;
      ($('#lock-keep') as HTMLButtonElement).onclick=()=>{credentials?.keepOpen();identityKeepOpen();warning.hidden=true;shown='';};}};
  setInterval(tick,5_000);}
@@ -9201,7 +9273,6 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   if(owner&&!next.workflowKey){next.workflowKey=mintWorkflowKey(owner.id,projects);next.exampleId=undefined;}
   const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');
   if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();markImported();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
-$('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source step no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 /** A RASTER'S CELLS, WRITTEN AS A LIST, no data as null, as a receipt always wrote them: a typed array (2026-11-13) would
  *  otherwise be written as an object keyed "0", "1", ... */
 const cellsAsList=(_key:string,value:unknown)=>value instanceof Float32Array||value instanceof Float64Array?Array.from(value,v=>Number.isNaN(v)?null:v):value;
@@ -9223,118 +9294,10 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick
  *  static map, whose state lives in `hiddenMapLayers` -- a Map in memory, lost on reload and
  *  absent from the saved workflow. Two visibility controls for one map is one too many, and the
  *  one that persists should win; that is the next step and is recorded rather than half-done. */
-let layerDialogNode:string|null=null;
-const layersFor=(node:WorkflowNode<'map_output'>):MapLayer[]=>{
-  const out=result?.outputs.find(o=>o.nodeId===node.id);
-  return mapLayerList(node,workflow.edges,
-    id=>workflow.nodes.find(n=>n.id===id)?.params.label,
-    out?.polygons?[{port:'polygons',members:membersOfPolygons(out.polygons)}]:[],
-    layerOrigins(out?.pointLayers));
-};
-const KIND_WORD:Record<string,string>={AreaLayer:'study area',PointsLayer:'points',
-  PolygonsLayer:'polygons',RasterLayer:'raster',NetworkLayer:'street network',LinesLayer:'lines',BasemapLayer:'basemap'};
-function renderLayerDialog(){
-  if(!layerDialogNode)return;
-  const node=getNode(workflow,layerDialogNode,'map_output'),list=layersFor(node);
-  $('#layer-dialog-rows').innerHTML=list.length?list.map((layer,index)=>
-    `<div class="layer-row" role="listitem" data-layer-row="${esc(layer.id)}">`
-    +`<span class="layer-row-move">`
-    +`<button class="icon-button" data-layer-move="${esc(layer.id)}" data-direction="up" aria-label="Draw ${esc(layer.label)} lower" ${index===0?'disabled':''}>↑</button>`
-    +`<button class="icon-button" data-layer-move="${esc(layer.id)}" data-direction="down" aria-label="Draw ${esc(layer.label)} higher" ${index===list.length-1?'disabled':''}>↓</button>`
-    +`</span>`
-    +`<label class="layer-row-visible"><input type="checkbox" data-layer-visible="${esc(layer.id)}" ${layer.drawn?'checked':''}><span class="visually-hidden">Draw ${esc(layer.label)}</span></label>`
-    // A LAYER'S NAME IS NOT EDITED HERE. The practitioner, 2026-10-29: *"this form allow me to
-    // edit the inherited label of the polygon layer. It should not be editable."* It inherits
-    // from the thing that owns it -- the widget's own label, a collected layer's name, a pin
-    // class's value -- and a second place to type it is a second name for one thing, free to
-    // disagree with the first. Shown, with where it came from, and changed at the source.
-    +`<span class="layer-row-label" data-layer-label="${esc(layer.id)}">${esc(layer.label)}</span>`
-    +`<select class="layer-row-group" data-layer-group="${esc(layer.id)}" aria-label="Group for ${esc(layer.label)}">`
-      +`<option value="">No group</option>`
-      +(node.params.layerGroups||[]).map(group=>
-        `<option value="${esc(group.id)}" ${layer.group?.id===group.id?'selected':''}>${esc(group.label)}</option>`).join('')
-      +`</select>`
-    +`<span class="muted layer-row-kind">${esc(KIND_WORD[layer.kind]||layer.kind)}${layer.parts?` · ${layer.parts.toLocaleString('en-US')}${layer.origin==='within'?' parts':''}`:''}<br><span class="layer-row-origin">${layer.origin==='within'?'named by the data':'named by the widget'}</span></span>`
-    +`</div>`).join('')
-    :'<p class="muted">Nothing is connected to this map yet, so it has no layers to manage.</p>';
-  // WHAT IS REFUSED IS SAID HERE, and it is never a combination of kinds. A kind decides how a
-  // layer is drawn, not whether it may be there.
-  const drawn=list.filter(l=>l.drawn);
-  $('#layer-dialog-note').textContent=!list.length
-    ?'Connect a study area, points, polygons, lines, a raster or a street network.'
-    :!drawn.length?'Every layer is switched off, so this map has nothing to draw. Switch one back on.'
-    :`Drawn bottom to top: ${drawn.map(l=>l.label).join(' → ')}.`
-      +(drawn.length<list.length?` ${list.length-drawn.length} switched off, still connected.`:'');
-}
-function editLayer(id:string,patch:{label?:string;group?:string;drawn?:boolean}){
-  if(!layerDialogNode)return;
-  change(w=>{
-    const node=getNode(w,layerDialogNode!,'map_output');
-    const held={...(node.params.layers||{})},next:Record<string,unknown>={...held[id],...patch};
-    // A setting that says nothing is removed rather than stored empty, so a layer the
-    // practitioner cleared behaves exactly like one they never touched -- including taking a new
-    // default when the node it comes from is renamed.
-    for(const key of ['label','group'])if(typeof next[key]==='string'&&!(next[key] as string).trim())delete next[key];
-    if(next.drawn===true)delete next.drawn;
-    if(Object.keys(next).length)held[id]=next as typeof held[string];else delete held[id];
-    node.params.layers=held;
-  });
-  renderLayerDialog();
-}
-$('#layer-dialog-rows').addEventListener('change',event=>{
-  const target=event.target as HTMLInputElement,id=target.getAttribute('data-layer-visible');
-  if(id){editLayer(id,{drawn:target.checked});return;}
-  const grouped=target.getAttribute('data-layer-group');
-  if(grouped)editLayer(grouped,{group:target.value});
-});
-$('#layer-dialog-rows').addEventListener('click',event=>{
-  const button=(event.target as HTMLElement).closest('[data-layer-move]') as HTMLElement|null;
-  if(!button||!layerDialogNode)return;
-  const id=button.getAttribute('data-layer-move')!,up=button.getAttribute('data-direction')==='up';
-  const list=layersFor(getNode(workflow,layerDialogNode,'map_output'));
-  const at=list.findIndex(l=>l.id===id),swap=up?at-1:at+1;
-  if(at<0||swap<0||swap>=list.length)return;
-  // THE WHOLE STACK IS WRITTEN, not the two that moved. A position is relative, so recording
-  // only the pair would leave the rest at defaults that no longer sit either side of them.
-  const next=[...list];[next[at],next[swap]]=[next[swap],next[at]];
-  change(w=>{
-    const node=getNode(w,layerDialogNode!,'map_output'),held={...(node.params.layers||{})};
-    next.forEach((layer,index)=>{held[layer.id]={...held[layer.id],index};});
-    node.params.layers=held;
-  });
-  renderLayerDialog();
-  ($('#layer-dialog-rows').querySelector(`[data-layer-row="${CSS.escape(id)}"] [data-direction="${up?'up':'down'}"]`) as HTMLElement|null)?.focus();
-});
-$('#layer-dialog-declare').onclick=()=>{
-  if(!layerDialogNode)return;
-  // DECLARED FIRST, JOINED AFTER. The group exists with a name and a position before any layer is
-  // in it, which is what makes it one thing to rename and one block to move.
-  const node=getNode(workflow,layerDialogNode,'map_output');
-  const held=node.params.layerGroups||[];
-  const field=$('#layer-group-name') as HTMLInputElement;
-  const label=field.value.trim();
-  if(!label){$('#layer-dialog-note').textContent='A group needs a name before layers can be added to it.';field.focus();return;}
-  change(w=>{
-    const target=getNode(w,layerDialogNode!,'map_output');
-    target.params.layerGroups=[...held,
-      {id:`group-${Date.now().toString(36)}-${held.length}`,label:label.slice(0,LAYER_LABEL_LIMIT),index:held.length}];
-  });
-  field.value='';
-  renderLayerDialog();
-};
-$('#layer-dialog-reset').onclick=()=>{
-  if(!layerDialogNode)return;
-  change(w=>{const node=getNode(w,layerDialogNode!,'map_output');
-    delete node.params.layers;delete node.params.layerGroups;});
-  renderLayerDialog();
-};
-for(const id of ['#layer-dialog-close','#layer-dialog-done'] as const)
-  $(id).onclick=()=>{($('#layer-dialog') as HTMLDialogElement).close();layerDialogNode=null;};
+// MANAGE LAYERS… lives with the Map widget, in the standard dialog (cfg-2, 0.237): src/map-ui.ts, openLayerManager.
 document.addEventListener('click',event=>{
   const open=(event.target as HTMLElement).closest('[data-manage-layers]') as HTMLElement|null;
-  if(!open)return;
-  layerDialogNode=open.getAttribute('data-manage-layers');renderLayerDialog();
-  ($('#layer-dialog') as HTMLDialogElement).showModal();
+  if(open)openLayerManager(open.getAttribute('data-manage-layers')!);
 });
 // THE NOTES TAB'S OWN CONTROLS: open one, add one, move one.
 document.addEventListener('click',event=>{
@@ -9631,6 +9594,9 @@ setInterval(()=>networkDownloadTick(busy),1000);
 if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').dispatchEvent(new Event('change'));
 // A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
 refitWhenFontsLoad(render);
+// RUN AND THE VIEW TABS CAN BE PRESSED FROM HERE, not before: a press before the handler was bound and the stored payloads restored was
+// lost without a word (WebKit verify, 2026-12-26, two runs, two tests). They are disabled in the markup until now; the tabs since project-view hit the same on 2026-12-26.
+started=true;document.querySelectorAll<HTMLButtonElement>('button[data-view]').forEach(b=>{b.disabled=false;});$('#run-button').disabled=busy||!workflow.nodes.length;
 document.documentElement.dataset.ready='true';
 // THE START SUCCEEDED, so the one retry index.html keeps for an aborted module is spent on the next failure and not on
 // this tab's history. Cleared here rather than on `load`, which fires for a failed start too.

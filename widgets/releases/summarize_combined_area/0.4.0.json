@@ -1,0 +1,98 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:summarize_combined_area",
+ "version": "0.4.0",
+ "nodeType": "summarize_combined_area",
+ "title": "Combined area",
+ "released": "2026-12-26",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['summarize_combined_area']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "polygons",
+    "type": "polygons"
+   },
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "area2",
+    "type": "area"
+   }
+  ],
+  "output": "polygons",
+  "note": "Every port is declared; what the widget yields follows what is connected. Areas in, an area out; polygons in, a polygons result out."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:CombinedArea",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Emits an fw:CombinedArea activity carrying fw:partCount, fw:combinedPieceCount, fw:partsAreaSquareMetres, fw:combinedAreaSquareMetres and fw:metricCRS, and prov:used the polygon source. Both areas are emitted so overlap is a number rather than something a reader infers, and the piece count is emitted because areas that do not touch stay separate. The emitted terms are the area path's, added 2026-10-22: the polygons path's own assertions are unchanged and are made by combined-area.ts. Combined by a column (0.4.0, gis-5), the polygons path adds fw:groupedBy, fw:groupCount and each fw:summedColumn.",
+  "emits": {
+   "classes": [
+    "AreaCombination",
+    "CombinedArea",
+    "StudyArea"
+   ],
+   "properties": [
+    "combinedAreaSquareMetres",
+    "combinedPieceCount",
+    "groupCount",
+    "groupedBy",
+    "method",
+    "partCount",
+    "partsAreaSquareMetres",
+    "ringCount",
+    "summedColumn"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/combined-area.ts",
+   "src/core.ts",
+   "src/palette.ts",
+   "kernel/src/union.rs",
+   "src/polygon-union.ts"
+  ],
+  "definition": "src/combined-area.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Combine by a column: one polygon per value of a column, the union of the polygons holding it, with how many parts it holds."
+  },
+  {
+   "kind": "added",
+   "description": "Sum these number columns: chosen columns, such as population, added up over each polygon's parts; empty values and values that are not numbers are left out and counted."
+  },
+  {
+   "kind": "changed",
+   "description": "Polygons with no value in the column become one polygon with the value empty, and the step says how many."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Five unit checks cover two overlapping squares becoming one piece with the overlap reported (20,000 square metres of parts, 15,000 combined); disjoint areas staying separate and being counted, with the parts and the combination agreeing when nothing overlaps; one area combining to itself; refusal of empty input and of a bad zone; and the limitation travelling in both the notes and the receipt. One further check chains summarize_hull into this widget, which is the order NB03 uses, and asserts the combination is no smaller than the larger hull. Not established: that combining is appropriate. It answers whether anywhere is covered and not how well, and a practitioner wanting the second needs the parts.\n\nUnit: tests/polygons-dissolve-by-a-column.test.mjs (failing before the change). Browser: tests/polygons-dissolve-by-a-column.browser.mjs."
+ }
+}

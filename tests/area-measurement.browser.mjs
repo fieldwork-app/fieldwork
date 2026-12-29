@@ -40,7 +40,7 @@ const unit=async value=>{await page.locator('#configure-step').click();await pag
   const quads=await page.evaluate(async input=>{const worker=new Worker('./build/reasoning-worker.js');return await new Promise((resolve,reject)=>{worker.onmessage=({data})=>{worker.terminate();data.error?reject(new Error(data.error)):resolve(data.quads);};worker.onerror=e=>{worker.terminate();reject(new Error(e.message));};worker.postMessage({id:1,input});});},ontology+'\n'+computed.facts+'\n{ ?activity prov:generated ?measurement. ?measurement a fw:AreaMeasurement; qudt:unit <http://qudt.org/vocab/unit/M2>. } => { ?activity <urn:test:measurementLinked> true. }.');
   assert.equal(quads.filter(q=>q.predicate==='urn:test:measurementLinked'&&q.object==='true').length,1);
   await select('area-test');await page.locator('#configure-step').click();await page.locator('#area-online').uncheck();
-  await page.getByText('Enter bounding coordinates',{exact:true}).click();await page.locator('#area-east').fill('25.9');await page.locator('#area-use-bounds').click();await page.locator('#area-apply').click();
+  await page.getByText('Enter bounding coordinates',{exact:true}).click();await page.locator('#area-east').fill('25.9');await page.locator('#area-use-bounds').click();await page.locator('#area-dialog #config-apply').click();
   await expect(page.locator('#workflow-state')).toContainText('Changed');await run();
   const smaller=bboxPolygon(25.89,-24.7,25.9,-24.68);await expect(page.locator('#result-metrics')).toContainText(formatArea(calculateArea(smaller,'mi2')));
   await select(measureId);await unit('acre');await run();
@@ -74,7 +74,7 @@ const unit=async value=>{await page.locator('#configure-step').click();await pag
   assert.deepEqual(check.rows.map(r=>r.relation).sort(),['Boundary','Inside','MissingLocation','Outside']);
   assert.match(chained.receipts.find(r=>r.nodeId==='map').input,/geo:hasMetricArea/);
   await select('scope');await page.locator('#configure-step').click();await page.locator('#area-online').uncheck();
-  await page.getByText('Enter bounding coordinates',{exact:true}).click();await page.locator('#area-east').fill('25.925');await page.locator('#area-use-bounds').click();await page.locator('#area-apply').click();await run();
+  await page.getByText('Enter bounding coordinates',{exact:true}).click();await page.locator('#area-east').fill('25.925');await page.locator('#area-use-bounds').click();await page.locator('#area-dialog #config-apply').click();await run();
   const expanded=await downloadChain(),expandedCheck=expanded.outputs.find(o=>o.kind==='spatial-map');
   assert.ok(expandedCheck.measurement.squareMetres>check.measurement.squareMetres);
   // Widening the boundary moves the outside record inside, which is the point of the chain.

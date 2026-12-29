@@ -16,7 +16,7 @@ test('every text in a publication figure is 14 px or more as drawn on the page',
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   const paper=page.locator('#publication-view .publication-page');
   await expect(paper.locator('[data-figure="map"] svg').first()).toBeVisible({timeout:120000});
   await expect(paper.locator('[data-figure="chart"] svg').first()).toBeVisible({timeout:120000});

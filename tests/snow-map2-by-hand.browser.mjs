@@ -14,6 +14,9 @@ const skip=existsSync(REPO)?false:'example-1855-cholera-south-london is not chec
 
 test('Snow’s Map 2: the plate offered from its repository, placed north-up by four recorded features',async({page})=>{test.skip(!!skip,skip);
   test.setTimeout(180_000);
+  // TIMING, to the log (2026-12-25): WebKit on CI passed this test until cedbd0bb, then ran past 180 s twice with no
+  // change to what it uses; each mark says how long the test had run when that step was done.
+  const started=Date.now(),mark=step=>console.log(`[snow-map2 timing] ${step}: ${((Date.now()-started)/1000).toFixed(1)} s`);
   const errors=collectPageErrors(page);
   let plateFetched=0;
   await page.route(/raw\.githubusercontent\.com/,route=>{const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
@@ -31,12 +34,15 @@ test('Snow’s Map 2: the plate offered from its repository, placed north-up by 
   await expect(page.locator('#inspector-content')).toContainText('A worked example names 4 features to find');
   // NOT FETCHED UNTIL ASKED: the plate stays in the repository until the learner chooses it.
   expect(plateFetched).toBe(0);
+  mark('example opened, plate step selected');
   await page.locator('#configure-step').click();
   const dialog=page.locator('#map-image-config');
   await expect(dialog).toContainText('Scan from the UCLA Department of Epidemiology, John Snow website (R. R. Frerichs).');
+  mark('dialog open');
   await dialog.locator('#map-image-offered').click();
   await expect(dialog).toContainText('map2-ucla.jpg: 12,828 × 10,097 pixels',{timeout:60_000});
   expect(plateFetched).toBe(1);
+  mark('scan loaded');
   const g=JSON.parse(readFileSync(REPO+'geo/map2-georeference.json','utf8'));
   for(const [index,c] of g.controlPoints.entries()){
     if(index>0)await dialog.locator('#geo-add-point').click();
@@ -46,19 +52,25 @@ test('Snow’s Map 2: the plate offered from its repository, placed north-up by 
       await row.locator(`[data-geo-field="${field}"]`).fill(String(Math.round(value*1e5)/1e5));
       await row.locator(`[data-geo-field="${field}"]`).dispatchEvent('change');
       await page.evaluate(()=>new Promise(r=>setTimeout(r,0)));
+      mark(`point ${index+1}, ${field} changed`);
     }
     await expect(dialog.locator('#geo-found')).toContainText('On the image: on the feature. On today\'s map: on the feature.');
+    mark(`point ${index+1} entered`);
   }
   // The recorded fit's errors, as geo/map2-georeference.json gives them: about 90 m, the largest at the Oval.
   await expect(dialog.locator('#geo-fit')).toContainText(/Placed from 4 points: errors \d+ m root mean square, largest \d+ m at Kennington Oval\./);
+  mark('fit shown');
   await dialog.locator('#config-apply').click();
   await expect(dialog).toBeHidden();
+  mark('applied');
   await expect(page.locator('#inspector-content')).toContainText('placed by 4 matched points');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90_000});
+  mark('run complete');
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('#map image[data-map-image]')).toHaveCount(1,{timeout:20_000});
   await expect(page.locator('#example-note')).not.toContainText('Built on');
+  mark('plate drawn on the map');
   await page.screenshot({path:'test-results/snow-map2-by-hand.png'});
   expect(errors).toEqual([]);
 });

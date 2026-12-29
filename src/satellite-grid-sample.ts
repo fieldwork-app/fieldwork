@@ -26,9 +26,13 @@ export interface GridLayer {label:string; variable:string; column:string; qualit
 /** `projection` 'geographic' is a north-up EPSG:4326 grid (Copernicus DEM, experiment 235), read without projecting.
  *  `fill` null: the files declare no value for nothing retrieved. `timeless`: one surface, not a series, so it is
  *  searched without dates and its rows are not periods. */
-export interface GridReader {format:'modis-cog'|'cog-geographic'; readOn:string; layers:Record<string,GridLayer>; scale:number; statedScale?:number;
-  fill:number|null; unit:string; projection:'modis-sinusoidal'|'geographic'; period?:string; timeless?:boolean;
-  quality:{default:ModisQualityRule; rules?:ModisQualityRule[]; note:string}; token:string}
+export interface GridReader {format:'modis-cog'|'cog-geographic'|'cog-utm'; readOn:string; layers:Record<string,GridLayer>; scale:number; statedScale?:number;
+  /** Added to a stored value after the scale, where a file's item states none (`raster:bands`). */
+  offset?:number;
+  fill:number|null; unit:string; projection:'modis-sinusoidal'|'geographic'|'utm'; period?:string; timeless?:boolean;
+  quality:{default:ModisQualityRule; rules?:ModisQualityRule[]; note:string};
+  /** Where an anonymous token for the files is fetched. None: the files are open to read as they are (Earth Search). */
+  token?:string}
 /** The quality rules a reader offers: its own list, or temperature's three. */
 export const rulesOf=(reader:GridReader):ModisQualityRule[]=>reader.quality.rules??['produced-2k','good','produced'];
 const unitOf=(reader:GridReader,layer:GridLayer)=>layer.unit??reader.unit;
@@ -45,7 +49,7 @@ export const layerPhrase=(layer:GridLayer):string=>layer.measures?layer.label:`$
 const READERS=(fieldwork as unknown as {readers:Record<string,{format?:string}|string>}).readers;
 export const gridReaderFor=(product:SatelliteProduct):GridReader|null=>{
   const found=READERS[product.route.id];
-  return typeof found==='object'&&(found.format==='modis-cog'||found.format==='cog-geographic')?found as unknown as GridReader:null;};
+  return typeof found==='object'&&(found.format==='modis-cog'||found.format==='cog-geographic'||found.format==='cog-utm')?found as unknown as GridReader:null;};
 
 /** A place to read: an area, its parts gathered, or a point. */
 export type Place={id:string; name:string; kind:'area'; boundary:Boundary}|{id:string; name:string; kind:'point'; lon:number; lat:number};
@@ -80,7 +84,8 @@ export interface TagCheck {files:number; stated:number; saved?:number; pointRegi
 type Open=(url:string)=>Promise<Image>;
 
 const tokens=new Map<string,{token:string;expires:number}>();
-export async function tokenFor(endpoint:string,fetcher:typeof fetch):Promise<string>{
+export async function tokenFor(endpoint:string|undefined,fetcher:typeof fetch):Promise<string|null>{
+  if(!endpoint)return null;
   const held=tokens.get(endpoint);
   if(held&&held.expires-Date.now()>5*60_000)return held.token;
   let response:Response;
@@ -133,6 +138,9 @@ const placesKey=(places:readonly Place[])=>{
 export async function readGridFiles(items:readonly CatalogItem[],reader:GridReader,layerKey:string,rule:ModisQualityRule,
   places:readonly Place[],open:Open,fetcher:typeof fetch=fetch,onFile:(done:number,of:number)=>void=()=>{},
   tags:TagCheck={files:0,stated:0},options:ReadOptions={}):Promise<PlaceReading[]>{
+  // A UTM PRODUCT (gis-2) is read into a raster in its own zone first; reading its files here at places is not built.
+  if(reader.projection==='utm')throw new Error('These files are in a UTM zone: read them with Raster input from satellite files, '
+    +'then connect that raster to Sample a raster.');
   const layer=reader.layers[layerKey];
   if(!layer)throw new Error(`This product has no "${layerKey}" layer. It has ${Object.keys(reader.layers).join(', ')}.`);
   const concurrency=Math.max(1,Math.floor(options.concurrency??GRID_CONCURRENCY));
@@ -144,11 +152,11 @@ export async function readGridFiles(items:readonly CatalogItem[],reader:GridRead
   const projected:Projected[]=places.map(p=>p.kind==='area'?{b:reader.projection==='geographic'?p.boundary:projectBoundary(p.boundary,project)}:{xy:project(p.lon,p.lat)});
   const masks=new Map<string,({window:[number,number,number,number];mask:Uint8Array}|null)[]>();
   const results:FileResult[]=new Array(items.length);
-  let token:string|null=null;
+  let token:string|null|undefined;
   const readOne=async(item:CatalogItem):Promise<FileResult>=>{
-    token??=await tokenFor(reader.token,fetcher);
+    if(token===undefined)token=await tokenFor(reader.token,fetcher);
     const href=(variable:string)=>{const f=item.files.find(x=>x.key===variable);
-      if(!f)throw new Error(`Item ${item.id} has no ${variable} file.`);return `${f.href}${f.href.includes('?')?'&':'?'}${token}`;};
+      if(!f)throw new Error(`Item ${item.id} has no ${variable} file.`);return token?`${f.href}${f.href.includes('?')?'&':'?'}${token}`:f.href;};
     // THE QUALITY FILE ONLY WHERE A RULE READS IT (0.214): under "all cells" every cell with a value passes, and opening it
     // cost a header and a window a file for nothing (48 files: 144 opened, now 96).
     const quality=layer.quality&&rule!=='all-cells'?layer.quality:undefined;

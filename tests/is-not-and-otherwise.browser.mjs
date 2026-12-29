@@ -83,7 +83,7 @@ test(`rules are blocks with their words, legible in ${theme}; is not and an othe
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="r"]').click();
-  await expect(page.locator('[data-standard-section="result"]')).toContainText('because a column has an otherwise');
+  await expect(page.locator('[data-standard-section="result"]')).toContainText('4 records took "Cannot be classified" for class, the value given when no rule gives one');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='r').params.authored);
   expect(saved.otherwise).toEqual([{predicate:'fwa:class',value:'fwa:Cannot_be_classified'}]);
   expect(saved.rules[2].any[0].all.filter(c=>c.comparator==='notEquals').length).toBe(2);

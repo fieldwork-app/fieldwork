@@ -73,8 +73,8 @@ test(`measure a table of ${N} rows`,async({page,browserName})=>{
     for(const box of await page.locator('#table-keys input[type="checkbox"]').all()){
       const v=await box.getAttribute('value');if(v)await box.setChecked(keys.includes(v));}
     const ok=await timed(`import ${name}: save`,async()=>{
-      await page.locator('#table-save').click();
-      await expect(page.locator('#table-save')).toBeHidden({timeout:LIMIT});
+      await page.locator('#table-dialog #config-apply').click();
+      await expect(page.locator('#table-dialog #config-apply')).toBeHidden({timeout:LIMIT});
       await expect.poll(async()=>(await saved(page)).nodes.find(n=>n.id===id)?.params?.dataRef,{timeout:LIMIT}).toBeTruthy();});
     return ok?id:null;
   };

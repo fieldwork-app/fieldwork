@@ -50,8 +50,8 @@ test('the tab maps every pinned gauge, reads a country’s index with its dictio
   // 22 columns: the column lists are summarised in the dialog (more than twenty), so the read is known by its status.
   await expect(page.locator('#table-status')).toContainText(`${phl.stations} rows ×`,{timeout:60000});
   await expect(page.locator('#table-gauges-says')).toContainText(`its data dictionary, ${catalogue.columns.path}, has 22 variables`);
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   await expect.poll(async()=>(await storedTable(page)).remote?.sha256).toBe(phl.table.sha256);
   const params=await storedTable(page);
   expect(params.remote.url).toBe(catalogue.raw+phl.table.path);
@@ -70,5 +70,5 @@ test('a gauges table whose bytes differ from the pin is refused, and nothing is 
   await page.locator('#gauge-country').selectOption('NGA');
   await page.locator('[data-gauges="NGA"]').click();
   await expect(page.locator('#table-error')).toContainText('is not the file Fieldwork pinned');
-  await expect(page.locator('#table-save')).toBeDisabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeDisabled();
 });

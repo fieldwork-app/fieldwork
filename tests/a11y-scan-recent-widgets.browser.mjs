@@ -66,8 +66,8 @@ for(const {id,widgets} of EXAMPLES)test(`${id.split(':').pop()}: ${widgets.join(
   expect(report(info,found,`recent-${id.split(':').pop()}`)).toEqual([]);
 });
 
-// The three no example uses, from the made-up tables of tests/pool-estimates.browser.mjs, tests/one-row-per-value.browser.mjs
-// and (2026-12-14) tests/descriptive-statistics.browser.mjs, described by sex.
+// The four no example uses, from the made-up tables of tests/pool-estimates.browser.mjs, tests/one-row-per-value.browser.mjs,
+// (2026-12-14) tests/descriptive-statistics.browser.mjs, described by sex, and (2026-12-26) a made-up line list followed to death.
 const studies=[['S1',12,100],['S2',3,40],['S3',0,30],['S4',25,150],['S5',8,60]];
 const poolRows=studies.flatMap(([study,events,total])=>[{key:{study,measure:'events'},value:events},{key:{study,measure:'total'},value:total}]);
 const keys=['Task','Assigned to'];
@@ -86,10 +86,17 @@ const NODES=[
     data:{kind:'data-table',keys:['id','sex','outcome'],valueField:'age',primaryKey:['id'],
       rows:[['1','F','recovered',30],['2','M','died',40],['3','F','recovered',50],['4','M','',null]].map(([id,sex,outcome,age])=>({key:{id,sex,outcome},value:age})),
       rowCount:4,missingValueCount:1}}},
-  {id:'describe',type:'descriptive_statistics',x:320,y:480,params:{label:'Described by sex',by:'sex'}}];
-const EDGES=[{id:'e1',from:'studies',to:'pool',port:'studies'},{id:'e2',from:'tasks',to:'split',port:'records'},{id:'e3',from:'people',to:'describe',port:'records'}];
+  {id:'describe',type:'descriptive_statistics',x:320,y:480,params:{label:'Described by sex',by:'sex'}},
+  {id:'cohort',type:'table_input',x:40,y:700,params:{label:'Followed',keys:['id','admitted','ended','outcome'],valueField:'sex',
+    data:{kind:'data-table',keys:['id','admitted','ended','outcome'],valueField:'sex',primaryKey:['id'],
+      rows:[['1','2015-05-20','2015-05-30','died','F'],['2','2015-05-21','2015-06-10','discharged','M'],['3','2015-05-22','2015-06-01','died','M'],['4','2015-05-23','','','F']]
+        .map(([id,admitted,ended,outcome,sex])=>({key:{id,admitted,ended,outcome},value:sex})),rowCount:4,missingValueCount:0}}},
+  {id:'survival',type:'time_to_event',x:320,y:700,params:{label:'Days to death',startField:'admitted',endField:'ended',eventField:'outcome',
+    eventValues:['died'],followUpEnds:'2015-07-01',groupBy:'sex',riskAtDays:[14]}}];
+const EDGES=[{id:'e1',from:'studies',to:'pool',port:'studies'},{id:'e2',from:'tasks',to:'split',port:'records'},{id:'e3',from:'people',to:'describe',port:'records'},
+  {id:'e4',from:'cohort',to:'survival',port:'records'}];
 
-test('pool_estimates, one_row_per_value and descriptive_statistics, each Inspector and its dialogs',async({page,browserName},info)=>{
+test('pool_estimates, one_row_per_value, descriptive_statistics and time_to_event, each Inspector and its dialogs',async({page,browserName},info)=>{
   test.skip(browserName==='webkit','Inspector markup is scanned on Chromium, as in tests/a11y-scan.browser.mjs');
   test.setTimeout(300000);
   const found=[],scan=scanner(page,info,found);
@@ -105,6 +112,6 @@ test('pool_estimates, one_row_per_value and descriptive_statistics, each Inspect
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|Not ready|failed/i,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
-  await scanInspectors(page,scan,{ids:['pool','split','describe'],label:'blank',theme:'light'});
+  await scanInspectors(page,scan,{ids:['pool','split','describe','survival'],label:'blank',theme:'light'});
   expect(report(info,found,'recent-blank')).toEqual([]);
 });

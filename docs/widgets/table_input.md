@@ -1,12 +1,12 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-15_
+_Created 2026-11-02 · Updated 2026-12-28_
 
-**A source.** It reads a CSV, Excel or Stata file into a table.
+**A source.** It reads a CSV, Excel, Stata or Parquet file into a table.
 
 ## What it does
 
-It reads a CSV, Excel (`.xlsx`) or Stata (`.dta`) file in wide or long shape and hands a table to the next step. An absent value is kept as
+It reads a CSV, Excel (`.xlsx`), Stata (`.dta`) or Parquet (`.parquet`) file in wide or long shape and hands a table to the next step. An absent value is kept as
 unknown, never read as zero.
 
 ## How to use it
@@ -19,11 +19,15 @@ opens the import.
 2. Tick the key columns and choose the value column or columns. A file with no number column, such as a list of
    search terms, needs no value column: leave them all unticked and it is read as a list, one row per line.
 3. Under **What identifies a row?**, mark any primary and secondary keys.
-4. **Apply.** Nothing changes until you do; **Cancel** or **×** leaves the step as it was.
+4. **Apply.** Nothing changes until you do; **Cancel**, **×** or Escape leaves the step as it was, and asks first once a
+   file is read or a setting chosen.
 
 After it, the Inspector's **Result** says how many rows were read and how many values are absent, what Data quality
 found, and how many columns are described, with **Quick look at the table**, **Data quality** and **Describe
 columns…**. If it names a Data quality finding, open it before relying on the table.
+
+In the dialog, **Before** shows the file as published 40 rows and 40 columns at a time, with the key columns on every
+page. **Previous rows**, **Next rows**, **Previous columns** and **Next columns** move through the rest.
 
 **Quick look** shows 2,000 rows at a time. Beside the row count, **Previous** and **Next** move through the rest.
 
@@ -44,6 +48,26 @@ saving as `.xlsx` or CSV first.
 A Stata file, from Stata 8 onward, is read as Stata wrote it and then set up as a CSV is. Numbers are as stored. A
 missing value, `.` or `.a` to `.z`, is empty, never zero. A variable Stata formats as a date is read as a date. Value
 labels are not applied: codes stay as stored, and the import says which variables carry labels.
+
+## Parquet files
+
+A Parquet file is read in its columns and then set up as a CSV is. Each cell is written as text the way a CSV of the
+same table would show it:
+
+- a date is year-month-day;
+- a time is year-month-day and its time, ending in `Z` where the file says it is UTC;
+- a decimal keeps the places the file declares, so 0.10 stays 0.10;
+- a large whole number is kept exactly;
+- a list or group of values is written as JSON, and a geometry as GeoJSON;
+- a missing value is empty.
+
+The import says the file's rows, columns and row groups, and which columns were written as JSON, UTC or decimals.
+
+## Separators
+
+A CSV's header line decides what separates its columns: commas, semicolons or tabs, outside quotes. A file saved from
+a spreadsheet set for French, Spanish or German is often separated by semicolons. The import says when it is not
+commas.
 
 ## From an address
 
@@ -246,6 +270,24 @@ class)*, proposes the codes and **no order**, because a factor is R's word for c
 one is yours to say. Data quality then counts a column of categories, in its order, with what each code means, and
 gives it no median.
 
+**Its part in the survey's design.** For a sample survey, say which column is **the sampling weight**, which is
+**the stratum** and which is **the cluster (primary sampling unit)**. Each part is one column's: give two columns the
+same part and nothing is saved until one is changed. Quick look and Data quality show the part beside the column's
+scale, and the steps after the table receive it with the table.
+
+**Its dates are written.** Where a column's dates are not written year-month-day, say how they are: *day/month/year*
+(18/03/2026), *month/day/year* (03/18/2026), *day, month name, year* (18-Mar-2026, 18 mars 2026, 18-mar-2026; month names in English, French, Spanish or
+Portuguese, with or without accents), *Excel serial number* (46099), or
+*DHIS2 week* (2026W12, 2026SunW12, 2026SatW12, read as the week's first day). Under the choice, the dialog counts how
+many of the column's cells it reads as dates and how many do not fit. Once saved, the steps after the table read
+each date that fits as year-month-day. A cell already written year-month-day is read as it is, where it is a
+day: 2026-02-30 is listed with the dates that do not fit. A time after the date,
+such as 18/03/2026 14:05, is kept. A two-digit year is not read.
+
+Nothing is guessed: 03/04/2026 is 3 April or 4 March, and only the form you choose says which. A cell that does not
+fit, such as 31/02/2026, is listed in Data quality and passed on as written, so a step after counts it as undated.
+Correct it in **Edit records…**. Quick look and Edit records show the cells as the file wrote them.
+
 ## Where it came from
 
 **Describe source…** on the step says where the table came from: what it is, who published it, its **DOI or web
@@ -264,6 +306,8 @@ A file is not refused for a quality problem. Every row is kept, the step's Resul
 - rows repeating a key value
 - rows with no value in a key column
 - values that are not numbers, kept as unknown and never as zero
+- values in another unit than the column's confirmed unit
+- dates that do not fit the column's declared form
 
 A finding left unresolved goes into the write-up as a machined limitation.
 
@@ -274,9 +318,9 @@ long and offers to read it so. Read as wide anyway, every row is kept and each r
 
 ## Editing records by hand
 
-**Edit records…**, in the Inspector or in **Data quality**, shows the records as the steps after this one read them, a
-page at a time, each value in a box. Change a value and leave the box: it is kept as an **edit** on this step, with the
-value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An empty value can
+**Edit records…**, in the Inspector or in **Data quality**, shows the records with their edits, a page at a time, each
+value in a box. Dates are shown as the file wrote them, before their declared form is read. Change a value and leave the box: it becomes an **edit**, with the
+value it replaced and when, and the run applies it to a copy of the records. Nothing is kept until **Apply**, which keeps every edit and every record added or removed as one change on the step (one Undo takes it back); Cancel asks before discarding them. The file is not changed. An empty value can
 be filled the same way; such edits are counted apart, because a supplied value is not a reading.
 
 **Add a record** takes a value for each column and adds the record at the end. In a wide table, the column that names
@@ -296,6 +340,64 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-28 · Excel serials past 9999, blank first lines, and early years from Parquet (0.38.2)
+
+**Fixed:** A date column written as Excel serial numbers listed a number past 2,958,465 (9999-12-31, Excel’s last day), such as a mistyped 20260318, as a date in the year 57369, and a larger one stopped the read. Each is now listed in **Data quality** as after Excel’s last day. A CSV opening on blank lines takes its separator from the first line that holds anything. A Parquet date before the year 1000 is written with four digits of year.
+
+### 2026-12-27 · A data dictionary separated by semicolons or tabs (0.38.1)
+
+**Fixed:** a data dictionary given as a CSV in **Describe columns…** is read with its own separator, commas, semicolons
+or tabs, as the table itself is. One separated by semicolons was read as one column.
+
+### 2026-12-27 · Parquet files, and CSVs separated by semicolons or tabs (0.38.0)
+
+**Added:** a Parquet file is read as a table, from a file or from an address. Dates, times, decimals, large whole
+numbers, lists and geometry are written as text the way a CSV of the same table would show them, and the import says
+which columns were. **Fixed:** a CSV file separated by semicolons or tabs was read as one column without a word. Its
+header line now decides the separator, and the import says when it is not commas.
+
+### 2026-12-25 · Before shows the file a page at a time (0.37.0)
+
+**Changed:** in the dialog, **Before** shows 40 rows and 40 columns of the file at a time, with the key columns on every
+page, and buttons for the next and previous rows and columns. It showed the first 1,000 rows of every column, which for a
+file of 230 columns, such as the Sri Lanka leptospirosis study, made every choice in the dialog take seconds. Keep these
+and Done on that file went from 14 seconds to under one.
+
+### 2026-12-24 · Month names in French, Spanish and Portuguese (0.36.0)
+
+**Added:** a column whose dates are written *day, month name, year* now reads its months in French, Spanish and
+Portuguese as well as English, full or short, with or without accents: 18 mars 2026, 2-ene-2026, 12 out 2025. The
+order of day, month and year is still the one you choose. A month in another language is not read.
+
+**Fixed:** a cell already written year-month-day is read as it is only where it is a day and its time is hh:mm.
+2026-02-30 and 25:99 were passed on as dates; they are now listed in Data quality.
+
+### 2026-12-24 · Configure… in the standard dialog (0.35.0)
+
+**Changed:** Configure… is the standard step dialog in full. Cancel, × and Escape now ask before discarding a file read
+and the settings chosen, where they discarded them without asking; an Apply pressed during a run waits for the run and
+then applies, as in every step dialog; a refusal is said in the dialog's message, above Apply.
+
+### 2026-12-24 · Edit records… keeps its edits on Apply (0.34.0)
+
+**Changed:** Edit records… is the standard step dialog. Each edit, added record and removed record was kept on the step
+the moment it was made; now they are a draft until **Apply**, which keeps them as one change, and Cancel, × and Escape
+ask before discarding, as in every step dialog.
+
+### 2026-12-24 · Dates written as the file writes them (0.33.0)
+
+**Added:** **Its dates are written**, in Describe columns…: day/month/year, month/day/year, day month-name year, an
+Excel serial number or a DHIS2 week. The steps after the table read those dates. A cell that does not fit is listed in
+Data quality. The file is not changed.
+
+**Changed:** a step's preview reads the table with its edits and its confirmed units, as the run does. Data quality's
+Findings now list values in another unit.
+
+### 2026-12-23 · A survey's design, declared (0.32.0)
+
+**Added:** **Its part in the survey's design**, in Describe columns…: the sampling weight, the stratum or the cluster,
+one column each.
 
 ### 2026-12-15 · A wide table's records named (0.31.1)
 

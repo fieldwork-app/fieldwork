@@ -1,6 +1,6 @@
 # Travel time over ground
 
-_Created 2026-11-24 · Updated 2026-12-05_
+_Created 2026-11-24 · Updated 2026-12-25_
 
 **A spatial operation.** It takes a friction surface, the places a walk starts from and the places you want an answer
 for, and writes onto each of those places the time to the nearest starting point.
@@ -50,6 +50,12 @@ All three are needed. A street network cannot be connected here — that is a di
   surface, or read a coarser one.
 
 ## History
+
+### 2026-12-25 · A friction surface in UTM (0.3.0)
+
+**Added:** a friction surface in WGS84 UTM is walked in its own zone. The origins and places are taken into it, and each
+cell is as wide and as tall as the grid states, in metres, on every row. The receipt gives the cell's size as the grid
+states it.
 
 ### 2026-12-02 · Computed by the kernel (0.2.0)
 

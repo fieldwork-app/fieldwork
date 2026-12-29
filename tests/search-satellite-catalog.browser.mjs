@@ -55,7 +55,7 @@ test('a NO2 product, the five boroughs, and the overpasses of 7 June 2023, each 
   await expect(dialog.locator('a[href="https://doi.org/10.5270/S5P-9bnp8q8"]')).toBeVisible();
   await page.screenshot({path:'test-results/search-satellite-catalog.png'});
   await dialog.locator('[data-cat-keep]').nth(1).uncheck();
-  await dialog.locator('#cat-close').click();
+  await dialog.locator('#config-apply').click();
   await expect(page.locator('#inspector-content')).toContainText('2 found, 1 kept');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
   expect(saved.nodes.find(n=>n.id==='search').params.kept).toHaveLength(1);
@@ -96,7 +96,7 @@ test('with no Study area, the area is typed in the dialog, checked as typed, dra
   await search.click();
   await expect(dialog).toContainText('1 L2__NO2___ item in sentinel-5p-l2-netcdf over the typed extent');
   expect(requested[0]).toContain('bbox=-74.26%2C40.49%2C-73.7%2C40.92');
-  await dialog.locator('#cat-close').click();
+  await dialog.locator('#config-apply').click();
   await expect(page.locator('#inspector-content')).toContainText('typed extent: W -74.26, S 40.49, E -73.7, N 40.92');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
   expect(saved.nodes.find(n=>n.id==='search').params.box).toEqual([-74.26,40.49,-73.7,40.92]);
@@ -154,7 +154,7 @@ test('a search finding Terra and Aqua keeps or drops each satellite\'s files at 
   await dialog.locator('[data-cat-keep="MYD11A2.A2024001.h13v11.061"]').focus();await page.keyboard.press('Space');
   await expect(dialog.locator('[data-cat-keep="MYD11A2.A2024001.h13v11.061"]')).toBeFocused();
   await satellites.locator('[data-cat-platform="aqua"]').uncheck();
-  await dialog.locator('#cat-close').click();
+  await dialog.locator('#config-apply').click();
   await expect(page.locator('#inspector-content .detail-row',{hasText:'Items'})).toContainText('5 found, 3 kept');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
   expect(saved.nodes.find(n=>n.id==='search').params.kept.every(id=>id.startsWith('MOD11A2'))).toBe(true);

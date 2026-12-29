@@ -1,0 +1,302 @@
+{
+ "boundaries": {
+  "RWA/ADM2": {
+   "gis4": {
+    "1 km (0.008333°)": {
+     "units": 30,
+     "unitsWithNoCell": 0,
+     "shareWithNoCell": 0.0,
+     "largestUnitWithNoCellKm2": null,
+     "areaErrorMedian": 0.0042,
+     "areaErrorP95": 0.0152,
+     "unitsOver10pc": 0
+    },
+    "CHIRPS 0.05°": {
+     "units": 30,
+     "unitsWithNoCell": 0,
+     "shareWithNoCell": 0.0,
+     "largestUnitWithNoCellKm2": null,
+     "areaErrorMedian": 0.0331,
+     "areaErrorP95": 0.2521,
+     "unitsOver10pc": 3
+    },
+    "0.1°": {
+     "units": 30,
+     "unitsWithNoCell": 1,
+     "shareWithNoCell": 0.0333,
+     "largestUnitWithNoCellKm2": 167.02,
+     "areaErrorMedian": 0.092,
+     "areaErrorP95": 0.4011,
+     "unitsOver10pc": 13
+    },
+    "ERA5 0.25°": {
+     "units": 30,
+     "unitsWithNoCell": 6,
+     "shareWithNoCell": 0.2,
+     "largestUnitWithNoCellKm2": 960.2,
+     "areaErrorMedian": 0.2679,
+     "areaErrorP95": 0.9699,
+     "unitsOver10pc": 23
+    }
+   },
+   "gis3": {
+    "edges": 149308,
+    "edgesOver1km": 92,
+    "edgesOver10km": 2,
+    "longestEdgeKm": 15.0,
+    "maxDeviationM": 0.16,
+    "edgesDeviatingOver1m": 0,
+    "edgesDeviatingOver10m": 0,
+    "edgesDeviatingOver100m": 0
+   }
+  },
+  "COD/ADM2": {
+   "gis4": {
+    "1 km (0.008333°)": {
+     "units": 189,
+     "unitsWithNoCell": 0,
+     "shareWithNoCell": 0.0,
+     "largestUnitWithNoCellKm2": null,
+     "areaErrorMedian": 0.0045,
+     "areaErrorP95": 0.0347,
+     "unitsOver10pc": 2
+    },
+    "CHIRPS 0.05°": {
+     "units": 189,
+     "unitsWithNoCell": 10,
+     "shareWithNoCell": 0.0529,
+     "largestUnitWithNoCellKm2": 20.84,
+     "areaErrorMedian": 0.0081,
+     "areaErrorP95": 0.2341,
+     "unitsOver10pc": 16
+    },
+    "0.1°": {
+     "units": 189,
+     "unitsWithNoCell": 17,
+     "shareWithNoCell": 0.0899,
+     "largestUnitWithNoCellKm2": 81.87,
+     "areaErrorMedian": 0.0172,
+     "areaErrorP95": 0.5226,
+     "unitsOver10pc": 24
+    },
+    "ERA5 0.25°": {
+     "units": 189,
+     "unitsWithNoCell": 38,
+     "shareWithNoCell": 0.2011,
+     "largestUnitWithNoCellKm2": 761.62,
+     "areaErrorMedian": 0.0435,
+     "areaErrorP95": 0.3695,
+     "unitsOver10pc": 34
+    }
+   },
+   "gis3": {
+    "edges": 145950,
+    "edgesOver1km": 36366,
+    "edgesOver10km": 249,
+    "longestEdgeKm": 103.5,
+    "maxDeviationM": 31.15,
+    "edgesDeviatingOver1m": 17,
+    "edgesDeviatingOver10m": 1,
+    "edgesDeviatingOver100m": 0
+   }
+  },
+  "USA/ADM2": {
+   "gis4": {
+    "1 km (0.008333°)": {
+     "units": 3233,
+     "unitsWithNoCell": 0,
+     "shareWithNoCell": 0.0,
+     "largestUnitWithNoCellKm2": null,
+     "areaErrorMedian": 0.0034,
+     "areaErrorP95": 0.0161,
+     "unitsOver10pc": 3
+    },
+    "CHIRPS 0.05°": {
+     "units": 3233,
+     "unitsWithNoCell": 10,
+     "shareWithNoCell": 0.0031,
+     "largestUnitWithNoCellKm2": 33.17,
+     "areaErrorMedian": 0.0298,
+     "areaErrorP95": 0.1232,
+     "unitsOver10pc": 265
+    },
+    "0.1°": {
+     "units": 3233,
+     "unitsWithNoCell": 42,
+     "shareWithNoCell": 0.013,
+     "largestUnitWithNoCellKm2": 140.95,
+     "areaErrorMedian": 0.0727,
+     "areaErrorP95": 0.2729,
+     "unitsOver10pc": 1225
+    },
+    "ERA5 0.25°": {
+     "units": 3233,
+     "unitsWithNoCell": 188,
+     "shareWithNoCell": 0.0582,
+     "largestUnitWithNoCellKm2": 1347.14,
+     "areaErrorMedian": 0.1992,
+     "areaErrorP95": 0.6482,
+     "unitsOver10pc": 2157
+    }
+   },
+   "gis3": {
+    "edges": 214644,
+    "edgesOver1km": 132120,
+    "edgesOver10km": 14543,
+    "longestEdgeKm": 182.9,
+    "maxDeviationM": 117.45,
+    "edgesDeviatingOver1m": 12584,
+    "edgesDeviatingOver10m": 2776,
+    "edgesDeviatingOver100m": 44
+   }
+  },
+  "BRA/ADM2": {
+   "gis4": {
+    "1 km (0.008333°)": {
+     "units": 5570,
+     "unitsWithNoCell": 0,
+     "shareWithNoCell": 0.0,
+     "largestUnitWithNoCellKm2": null,
+     "areaErrorMedian": 0.0048,
+     "areaErrorP95": 0.0217,
+     "unitsOver10pc": 2
+    },
+    "CHIRPS 0.05°": {
+     "units": 5570,
+     "unitsWithNoCell": 14,
+     "shareWithNoCell": 0.0025,
+     "largestUnitWithNoCellKm2": 57.99,
+     "areaErrorMedian": 0.0496,
+     "areaErrorP95": 0.292,
+     "unitsOver10pc": 1571
+    },
+    "0.1°": {
+     "units": 5570,
+     "unitsWithNoCell": 263,
+     "shareWithNoCell": 0.0472,
+     "largestUnitWithNoCellKm2": 217.32,
+     "areaErrorMedian": 0.1266,
+     "areaErrorP95": 0.5956,
+     "unitsOver10pc": 3018
+    },
+    "ERA5 0.25°": {
+     "units": 5570,
+     "unitsWithNoCell": 2333,
+     "shareWithNoCell": 0.4189,
+     "largestUnitWithNoCellKm2": 1687.59,
+     "areaErrorMedian": 0.3284,
+     "areaErrorP95": 3.3415,
+     "unitsOver10pc": 2536
+    }
+   },
+   "gis3": {
+    "edges": 1637854,
+    "edgesOver1km": 90577,
+    "edgesOver10km": 2466,
+    "longestEdgeKm": 76.2,
+    "maxDeviationM": 25.45,
+    "edgesDeviatingOver1m": 499,
+    "edgesDeviatingOver10m": 4,
+    "edgesDeviatingOver100m": 0
+   }
+  }
+ },
+ "drawnBoxes": [
+  {
+   "latitude": 0.5,
+   "widthDeg": 1,
+   "edgeKm": 111.3,
+   "deviationM": 2.1
+  },
+  {
+   "latitude": 0.5,
+   "widthDeg": 5,
+   "edgeKm": 556.6,
+   "deviationM": 53.0
+  },
+  {
+   "latitude": 0.5,
+   "widthDeg": 10,
+   "edgeKm": 1113.2,
+   "deviationM": 212.6
+  },
+  {
+   "latitude": 0.5,
+   "widthDeg": 20,
+   "edgeKm": 2226.3,
+   "deviationM": 858.7
+  },
+  {
+   "latitude": 30.5,
+   "widthDeg": 1,
+   "edgeKm": 96.0,
+   "deviationM": 106.3
+  },
+  {
+   "latitude": 30.5,
+   "widthDeg": 5,
+   "edgeKm": 480.0,
+   "deviationM": 2658.9
+  },
+  {
+   "latitude": 30.5,
+   "widthDeg": 10,
+   "edgeKm": 959.7,
+   "deviationM": 10653.2
+  },
+  {
+   "latitude": 30.5,
+   "widthDeg": 20,
+   "edgeKm": 1917.4,
+   "deviationM": 42896.3
+  },
+  {
+   "latitude": 45.5,
+   "widthDeg": 1,
+   "edgeKm": 78.2,
+   "deviationM": 121.6
+  },
+  {
+   "latitude": 45.5,
+   "widthDeg": 5,
+   "edgeKm": 390.7,
+   "deviationM": 3041.4
+  },
+  {
+   "latitude": 45.5,
+   "widthDeg": 10,
+   "edgeKm": 781.1,
+   "deviationM": 12177.0
+  },
+  {
+   "latitude": 45.5,
+   "widthDeg": 20,
+   "edgeKm": 1559.1,
+   "deviationM": 48889.4
+  },
+  {
+   "latitude": 60.5,
+   "widthDeg": 1,
+   "edgeKm": 55.0,
+   "deviationM": 104.4
+  },
+  {
+   "latitude": 60.5,
+   "widthDeg": 5,
+   "edgeKm": 274.7,
+   "deviationM": 2609.0
+  },
+  {
+   "latitude": 60.5,
+   "widthDeg": 10,
+   "edgeKm": 549.0,
+   "deviationM": 10438.2
+  },
+  {
+   "latitude": 60.5,
+   "widthDeg": 20,
+   "edgeKm": 1094.9,
+   "deviationM": 41788.3
+  }
+ ]
+}

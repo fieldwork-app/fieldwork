@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-12-12_
+_Created 2026-10-28 · Updated 2026-12-28_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -12,9 +12,9 @@ areas rather than one frame.
 All are in **Configure…**. Choosing one shows that method's steps and hides the others', so the dialog describes the
 path you are on. Nothing is read until **Apply**, which is the read.
 
-**A published GeoJSON layer or GeoPackage.** A GeoJSON `FeatureCollection`, or a GeoPackage (`.gpkg`), of polygons and
-multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is converted to longitude and
-latitude.
+**A published file of polygons.** A GeoJSON `FeatureCollection`, a GeoPackage (`.gpkg`), a KML or KMZ from Google
+Earth, or a zipped Shapefile with its `.prj`, of polygons and multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is
+converted to longitude and latitude. A KML placemark's name, description and extended data are its properties.
 
 **Areas from a published `.osm.pbf` extract.** An OpenStreetMap extract — Geofabrik's country and
 region files, or any other — chosen with the file picker. You say which kinds of area you want and
@@ -67,7 +67,7 @@ layer rather than remembered separately.
 The step's panel holds its **Label**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
 **Result**, the layer it read.
 
-**From a file.** Add the widget and press **Configure…**. Leave the method on *A GeoJSON file or a GeoPackage*, choose
+**From a file.** Add the widget and press **Configure…**. Leave the method on *A file: GeoJSON, GeoPackage, KML, KMZ or Shapefile*, choose
 your file, and if your features carry a name, type that property's name into *Which property names each feature*. A
 GeoPackage with more than one polygon layer offers *Which layer*; its first is read until you choose another. Each
 column of the layer is a property. The features appear
@@ -167,6 +167,45 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-28 · Short Shapefile records, and land never negative (0.13.2)
+
+**Fixed:** A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number. Where a unit’s lakes and river areas measure more than the unit, `land_km2` is empty rather than negative; below the lists’ rounding it is 0.
+
+### 2026-12-28 · River areas for DR Congo, South Korea and Brazil's Sudeste (0.13.1)
+
+**Changed:** land leaves out OpenStreetMap's river areas for DR Congo, South Korea and Brazil, as it already did for
+Rwanda and Sierra Leone. Brazil's are for Espírito Santo, Minas Gerais, Rio de Janeiro and São Paulo only, so a unit
+in another state has no land figure, and the step's receipt says so.
+
+### 2026-12-26 · Land leaves out river areas too, where they are held (0.13.0)
+
+**Changed:** Where the boundaries repository also holds the part's level with OpenStreetMap's river areas (Rwanda's ADM1
+and ADM2, Sierra Leone's ADM0 so far), each part also has `rivers`, `river_km2` and `river_km2_not_lake`, as that list
+publishes them, and `land_km2` is the unit less its lakes and its river areas not already lake. A part that list does
+not hold has no `land_km2`. The step's record names the river list, OpenStreetMap through Geofabrik, the extract's date
+and its licence, ODbL 1.0. A river mapped only as a line has no area and is not left out. Where a level has no river
+list, land is the unit less its lakes, as before.
+
+### 2026-12-26 · Each part's land, where its level is held with its lakes (0.12.0)
+
+**Added:** A layer made of the parts of connected study areas gives each part its area, the lakes in it and its land in
+km², where the boundaries repository holds the part's level with its lakes. The columns are the level's list as
+published (`lakes`, `lake_km2`, `unit_km2`, `lake_share`), and `land_km2`, the unit less its lakes. Parts merged into one
+feature add their areas, and their lake count is left empty. A part the list does not hold has the columns empty. Rate
+with a denominator can divide by `land_km2`. Rivers are not left out of the land.
+
+### 2026-12-26 · Polygons from a zipped Shapefile (0.11.0)
+
+**Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A zip of several layers asks which. The reader is the one every
+vector input uses, and the lab checks it against GDAL (check 95).
+
+### 2026-12-25 · Polygons from KML and KMZ (0.10.0)
+
+**Added:** a KML or KMZ file is read, as Study area reads one: each placemark's polygons, holes kept, with its name,
+description and extended data as properties. A pin or a path among them is refused by what it is, as a point in a
+GeoJSON layer is. Which format a file is, is read from its bytes, not its name.
 
 ### 2026-12-12 · An extract read in slices (0.9.2)
 

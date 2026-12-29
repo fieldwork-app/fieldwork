@@ -1,6 +1,6 @@
 # Fill interior gaps
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-25_
 
 Makes each polygon solid by dropping the gaps inside it. A ring becomes a disc, and the shape gets
 bigger by the area of the gaps it held.

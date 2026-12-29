@@ -17,7 +17,7 @@ test('a backup carries an input two workflows share once, and opens with it in b
   await page.locator('#node-library [data-add="table_input"]').click();
   await page.locator('#configure-step').click();
   await page.locator('#table-file').setInputFiles({name:'visits.csv',mimeType:'text/csv',buffer:Buffer.from(CSV)});
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes
     .find(n=>n.type==='table_input')?.params.dataRef)).toBeTruthy();
   await page.locator('#add-workflow').click();

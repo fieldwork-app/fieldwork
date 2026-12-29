@@ -1,4 +1,6 @@
 import {fileDigest} from './sha256-stream.js';
+import {drawableGrid} from './raster-drawable.js';
+import {MAX_IMAGE_SIDE} from './raster-panels.js';
 import {RASTER_SOURCE_FIELDS,validateRasterProvenance,WORLDPOP_BOTSWANA,WORLDPOP_BOTSWANA_FILENAME} from './raster-provenance.js';
 import type {RasterProvenance} from './raster-provenance.js';
 import type {Boundary,Position,Workflow,WorkflowNode} from './types.js';
@@ -20,7 +22,7 @@ import {isNetcdf,inspectNetcdf,readNetcdfWindow,type NetcdfGrid} from './netcdf-
 import {storePDFs} from './evidence-storage.js';
 import {openConfigDialog} from './config-dialog.js';
 import {exampleCarrying} from './example-windows.js';
-import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredSentence,type TilePlan} from './raster-tiles.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredSentence,tileFrame,inTileFrame,tilesExtent,tileLonLatBounds,type TilePlan} from './raster-tiles.js';
 import {pooledBreaks,type PanelScale} from './raster-panels.js';
 import {rasterValues,type RasterValues} from './raster.js';
 
@@ -90,7 +92,9 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       if(request!==serial)return undefined;}
     const breaks=pooledBreaks(shown.filter(t=>t.values).map(t=>({density:t.values!})) as never,6,'quantile','value');
     const scale:PanelScale={mode:'value',label:shown.length===1?'the file\u2019s values, as it holds them':'the files\u2019 values, as they hold them',ramp:'viridis',classes:'quantile',breaks,layers:[],noun:''};
-    for(const t of shown)if(t.values)t.picture=rasterImage({metadata:{...t.metadata!,width:t.ow!,height:t.oh!},values:t.values},MAX_PICTURE_SIDE,scale);
+    // A FILE'S SMALL COPY, its cells as large as the copy is small, so a UTM file's is placed on the ground (gis-2).
+    for(const t of shown)if(t.values){const m=t.metadata!,fx=m.width/t.ow!,fy=m.height/t.oh!;
+      t.picture=rasterImage({metadata:{...m,width:t.ow!,height:t.oh!,resolution:[m.resolution[0]*fx,m.resolution[1]*fy]},values:t.values},MAX_PICTURE_SIDE,scale);}
     reading='';
     return scale;
   };
@@ -151,7 +155,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
             ?`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. This file carries `
               +`${levels!.length} level${levels!.length===1?'':'s'} of its own, and Apply reads level ${atLevel.level+1}: `
               +`${atLevel.metadata.width.toLocaleString('en')} \u00d7 ${atLevel.metadata.height.toLocaleString('en')} cells of about `
-              +`${cellSaid(atLevel.metadata.resolution[1],(atLevel.metadata.bounds[1]+atLevel.metadata.bounds[3])/2)}, as the file holds them. `
+              +`${cellSaid(atLevel.metadata.resolution[1],(atLevel.metadata.bounds[1]+atLevel.metadata.bounds[3])/2,atLevel.metadata.crs)}, as the file holds them. `
               +`Sample a raster reads the full cells from ${where} in strips at each run.`
             :`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Apply keeps a copy `
               +`in blocks of ${factor} by ${factor} cells for the map${kind==='count'?', each block summed because this is a count and a file\u2019s own level is an average':''}, and Sample a raster reads the full cells from `
@@ -185,7 +189,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           `<div class="field"><label for="raster-file" class="field-label">GeoTIFF or NetCDF file</label>`
           +`<input id="raster-file" type="file" multiple accept=".tif,.tiff,image/tiff,.nc,.nc4">`
           +`<small>${chosenName?`Chosen: ${esc(chosenName)}. `:existing&&!tiles?`Kept: ${esc(existing.source.filename)}. `:''}`
-          +`One band, north-up, in WGS 84 (EPSG:4326) or Web Mercator (EPSG:3857), or one grid of a NetCDF-4 file. Web Mercator is read onto latitude and longitude; nothing else is resampled or reprojected. Choose several GeoTIFF files to read them as tiles.</small></div>`
+          +`One band, north-up, in WGS 84 (EPSG:4326), WGS 84 UTM (EPSG:32601 to 32660 and 32701 to 32760) or Web Mercator (EPSG:3857), or one grid of a NetCDF-4 file. Web Mercator is read onto latitude and longitude; a UTM file is read in its own zone, its cells as they are. Choose several GeoTIFF files to read them as tiles.</small></div>`
           +`<div class="field"><label for="raster-folder" class="field-label">Or a folder of GeoTIFF tiles</label>`
           +`<input id="raster-folder" type="file" webkitdirectory multiple>`
           +`<small>Each file is placed by its header; the files reaching the study area are chosen, and their cells over it laid side by side.</small></div>`
@@ -342,7 +346,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           const at=atLevel.metadata,index=atLevel.level,middle=(at.bounds[1]+at.bounds[3])/2;
           say(`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Reading level `
             +`${index+1} of the ${ownLevels.length} this file carries, ${at.width.toLocaleString('en')} \u00d7 `
-            +`${at.height.toLocaleString('en')} cells of about ${cellSaid(at.resolution[1],middle)}\u2026`);
+            +`${at.height.toLocaleString('en')} cells of about ${cellSaid(at.resolution[1],middle,at.crs)}\u2026`);
           const read=await readRasterWindow(from,at,atLevel.window,(rows,of)=>say(`Reading level ${index+1}: `
             +`${Math.round(100*rows/of)}% of ${of.toLocaleString('en')} rows\u2026`,rows/of),undefined,undefined,index);
           const bytes=encodeRaster(read);
@@ -423,13 +427,8 @@ async function tileOverview(blob:File,m:RasterMetadata):Promise<Pick<Tile,'value
     return {values:rasterValues(raw,m),ow,oh};}
   finally{try{dataset.free();}catch{/* already gone */}}
 }
-/** The ground the chooser draws: the study area's box, widened by the size of a file around it. */
-function frameOf(tiles:readonly Tile[],boundary:Boundary):[number,number,number,number]{
-  const [w,s,e,n]=geometryBounds(boundary),sized=tiles.find(t=>t.reaches&&t.metadata)?.metadata??tiles.find(t=>t.metadata)?.metadata;
-  const dx=sized?sized.bounds[2]-sized.bounds[0]:0,dy=sized?sized.bounds[3]-sized.bounds[1]:0;
-  return [w-dx,s-dy,e+dx,n+dy];
-}
-const inFrame=(m:RasterMetadata,f:readonly number[])=>m.bounds[2]>f[0]!&&m.bounds[0]<f[2]!&&m.bounds[3]>f[1]!&&m.bounds[1]<f[3]!;
+// THE FRAME AND EACH FILE'S BOX, in degrees (raster-tiles.ts; a UTM file's own bounds are in metres, gis-2).
+const frameOf=tileFrame,inFrame=inTileFrame;
 /** THE FILES, AS A LIST TO CHOOSE FROM: those reaching the study area first, then those around it; the rest counted. */
 function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boundary,esc:(v:unknown)=>string,numbered=false):string{
   const frame=frameOf(tiles,boundary),reach=tiles.filter(t=>t.reaches).length,failed=tiles.filter(t=>t.failure);
@@ -447,14 +446,12 @@ function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boun
 function tilesLayout(tiles:readonly Tile[],boundary:Boundary,side:number){
   // THE FRAME TAKES IN EACH FILE IT SHOWS WHOLE, and the study area: a file cut at the frame's edge read as a smaller file.
   const near=frameOf(tiles,boundary),shown=tiles.map((t,i)=>({t,i})).filter(({t})=>t.metadata&&inFrame(t.metadata,near));
-  const [aw,as,ae,an]=geometryBounds(boundary);
-  const w=Math.min(aw,...shown.map(({t})=>t.metadata!.bounds[0])),s=Math.min(as,...shown.map(({t})=>t.metadata!.bounds[1]));
-  const e=Math.max(ae,...shown.map(({t})=>t.metadata!.bounds[2])),n=Math.max(an,...shown.map(({t})=>t.metadata!.bounds[3]));
+  const [w,s,e,n]=tilesExtent(shown.map(({t})=>t.metadata!),boundary);
   // DRAWN AT ITS OWN SIZE, not scaled down, so its 14 px text is 14 px (WCAG; 0.228's fine print). As wide as the window.
   const tall=Math.max(420,Math.round(side*0.55)),cos=Math.cos((n+s)/2*Math.PI/180),k=Math.min((side-40)/((e-w)*cos),tall/(n-s));
   const W=(e-w)*cos*k,H=(n-s)*k,left=(side-W)/2,x=(lon:number)=>left+(lon-w)*cos*k,y=(lat:number)=>10+(n-lat)*k;
   const box=(b:readonly number[])=>({x:x(b[0]!),y:y(b[3]!),w:(b[2]!-b[0]!)*cos*k,h:(b[3]!-b[1]!)*k});
-  const boxes=shown.map(({t})=>box(t.metadata!.bounds));
+  const boxes=shown.map(({t})=>box(tileLonLatBounds(t.metadata!)));
   return {side,shown,boxes,left,W,H,x,y,boundary,...tileMapLabels(shown.map(({t})=>t.file.name),boxes)};
 }
 /** THE FILES ON THE GROUND around the study area: each file's picture where it lies, its outline (heavy where chosen), its
@@ -492,7 +489,8 @@ function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<nu
  *  getting a slightly different answer. The raster is GROUND, and ground is drawn under the
  *  layers that were wired beside it -- it is not a mode that replaces them. */
 export function rasterFrame(grid:RasterGrid){
-  const m=grid.metadata;
+  // THE BOX OF THE COPY IT IS DRAWN FROM: a UTM raster's is on longitude and latitude (gis-2).
+  const m=drawableGrid(grid,MAX_IMAGE_SIDE,'value').metadata;
   const [west,south,east,north]=m.bounds,cos=Math.cos((north+south)/2*Math.PI/180),scale=Math.min(800/((east-west)*cos),245/(north-south)),width=(east-west)*cos*scale,height=(north-south)*scale,x=(850-width)/2,y=(295-height)/2;
   return {west,south,east,north,cos,scale,width,height,x,y,
     project:(p:Position):[number,number]=>[x+(p[0]-west)*cos*scale,y+(north-p[1])*scale]};
@@ -502,6 +500,7 @@ export function rasterFrame(grid:RasterGrid){
  *  honestly a picture of a raster alone. */
 export function rasterSvg(grid:RasterGrid,overlay='',shade?:import('./raster-panels.js').PanelScale,
     relief?:import('./relief.js').DrawnRelief&{relief:import('./relief.js').Relief}):string{
+  grid=drawableGrid(grid,MAX_IMAGE_SIDE,shade?.mode==='density'?'count':'value');
   const m=grid.metadata;
   const {west,north,cos,scale,width,height,x,y}=rasterFrame(grid);
   const path=grid.boundary?(grid.boundary.type==='Polygon'?[grid.boundary.coordinates]:grid.boundary.coordinates).flatMap(poly=>poly.map(ring=>ring.map((p,i)=>`${i?'L':'M'}${x+(p[0]-west)*cos*scale},${y+(north-p[1])*scale}`).join(' ')+'Z')).join(' '):'';
@@ -589,6 +588,8 @@ function openClipConfig(kit:RasterKit,nodeId:string){
 
 /** WHAT A RASTER INPUT HOLDS, in one sentence: the file, where from, the window and the cells' registration. */
 export function rasterSentence(n:WorkflowNode<'raster_input'>):string{
+  // SATELLITE FILES (experiment 250): nothing is chosen here; the files are the connected search's.
+  if(n.params.source==='satellite-files')return 'Reads the satellite files the connected search found into one raster over the study area’s bounding window, at the files’ own cells.';
   const a=n.params.asset;
   if(!a)return 'Keeps the window of a GeoTIFF around the study area, from a file or tiles on this device or at a URL. Nothing is kept yet.';
   if(a.source.files?.length)return `Keeps ${a.metadata.width} × ${a.metadata.height} cells from ${a.source.files.length} file${a.source.files.length===1?'':'s'} laid side by side `
@@ -613,6 +614,10 @@ export interface RasterKit extends StepKit {
   addMap:(n:WorkflowNode)=>void;
   /** Whether a kept window's bytes are on this device, said in `host`. */
   presence:(n:WorkflowNode<'raster_input'>,host:HTMLElement)=>void;
+  /** What the last run's reading of a step said: its receipt's sentence. */
+  method:(nodeId:string)=>string|undefined;
+  /** The satellite product the connected search found files of, or null. */
+  product:(nodeId:string)=>{route:{label:string}}|null;
 }
 /** RASTER INPUT ON THE STANDARD INSPECTOR (experiments 186, 198): name, inputs, one sentence with Configure…, and what it
  *  holds. CLIP RASTER ON IT (experiment 186, 0.149.0): its method, margin and boundary in Configure…, the boundary drawn
@@ -621,12 +626,21 @@ export interface RasterKit extends StepKit {
 export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
   markup:(n,kit)=>{const k=kit as RasterKit,esc=kit.esc,why=k.unfinished(n.id);
     if(n.type==='raster_input'){const node=n as WorkflowNode<'raster_input'>,asset=node.params.asset;
+      // SATELLITE FILES (2026-12-26, the practitioner: *"I wonder why there is no preview"*): the files are the search's,
+      // so the Result says what the last run read, not "choose a GeoTIFF".
+      if(node.params.source==='satellite-files'){const read=k.method(n.id);
+        return kit.section('Label',kit.name('raster-label',node.params.label||'Raster input'))
+          +kit.section('Inputs',kit.inputs(n,{files:'Satellite files, from Search a satellite catalog',area:'Study area, over whose bounding window the files are read'}))
+          +kit.section('Settings',`<p class="standard-sentence">${esc(rasterSentence(node))}</p>`
+            +'<div class="inspector-actions"><button id="prepare-raster" class="button primary">Configure…</button></div>')
+          +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}" data-raster-result>${esc(why?`The last run could not compute this step: ${why}`
+            :read??'Run the workflow to read the files into a raster.')}</p>`);}
       return kit.section('Label',kit.name('raster-label',node.params.label||'Raster input'))
         +kit.section('Inputs',kit.inputs(n,{area:'Study area, around which a window is kept'}))
         +kit.section('Settings',`<p class="standard-sentence">${esc(rasterSentence(node))}</p>`
           +'<div class="inspector-actions"><button id="prepare-raster" class="button primary">Configure…</button></div>')
         +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
-          :asset?`Holds ${asset.metadata.width} × ${asset.metadata.height} cells of ${asset.source.filename}.`:'Nothing kept yet: choose a GeoTIFF in Configure…')}</p>`
+          :asset?`Holds ${asset.metadata.width} × ${asset.metadata.height} cells of ${asset.source.filename}.`:'Nothing kept yet: choose a GeoTIFF in Configure…')}</p>`.replace('<p class="standard-result','<p data-raster-result class="standard-result')
           +(asset?'<div data-raster-presence></div>':''));
     }
     const node=n as WorkflowNode<'clip_raster'>,facts=k.facts(n.id)??'';
@@ -646,7 +660,7 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
         +'<div class="inspector-actions"><button id="download-node-raster" class="button">Download GeoTIFF</button><button id="add-raster-map" class="button">Add raster map</button></div>');},
   wire:(n,kit,root)=>{const k=kit as RasterKit;
     if(n.type==='raster_input'){const node=n as WorkflowNode<'raster_input'>;
-      root.querySelector('#prepare-raster')?.addEventListener('click',()=>k.prepare(node));
+      root.querySelector('#prepare-raster')?.addEventListener('click',()=>node.params.source==='satellite-files'?openSatelliteRasterConfig(k,node):k.prepare(node));
       // A WINDOW THAT TRAVELLED WITHOUT ITS BYTES (experiment 209): said on the Result line; read again in Configure… (186).
       const host=root.querySelector<HTMLElement>('[data-raster-presence]');if(host)k.presence(node,host);
       return;}
@@ -658,3 +672,30 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
     root.querySelector('#add-raster-map')?.addEventListener('click',()=>k.addMap(n));
   },
 };
+
+/** RASTER INPUT READING SATELLITE FILES, IN CONFIGURE… (2026-12-26). Opened on the file dialog it said WorldPop and "No file
+ *  chosen." beside a step that had read band 11 into 584,260 cells. Nothing is chosen here but the layer, where the product
+ *  has more than one; the preview is what the last run read, as its receipt states it, since the raster itself is let go
+ *  after a run to keep memory free. */
+function openSatelliteRasterConfig(kit:RasterKit,node:WorkflowNode<'raster_input'>){
+  const esc=kit.esc,product=kit.product(node.id),read=kit.method(node.id);
+  void import('./satellite-grid-sample.js').then(({gridReaderFor,layerKeyOf})=>{
+    const reader=product?gridReaderFor(product as never):null,layers=reader?Object.entries(reader.layers):[];
+    const draft={layer:reader?layerKeyOf(reader,node.params.layer):node.params.layer??''};
+    openConfigDialog<typeof draft>({
+      id:'raster-satellite-config',widget:'Raster input',step:node.params.label||'Raster input',draft,
+      sections:d=>({
+        settings:`<p>The files are the ones <strong>Search a satellite catalog</strong> found${product?`, of ${esc(product.route.label)}`:''}. `
+          +'Change the search there; nothing is chosen here.</p>'
+          +(layers.length>1?`<div class="field"><label class="field-label" for="raster-satellite-layer">Layer</label><select id="raster-satellite-layer">`
+            +layers.map(([key,l])=>`<option value="${esc(key)}"${key===d.layer?' selected':''}>${esc(l.label)}</option>`).join('')+'</select></div>'
+            :layers.length?`<p>Layer: ${esc(layers[0]![1].label)}, the only one this product offers.</p>`:'')
+          +'<p>They are read over the study area’s bounding window, at their own cells and in their own grid, nothing resampled.</p>',
+        preview:`<p data-satellite-reading>${esc(read??(product?'Not read yet. Run the workflow to read the files; what was read is described here.'
+          :'No files yet. Connect Search a satellite catalog to files, and run.'))}</p>`,
+        ...(product?{}:{message:{tone:'warning' as const,text:'Connect Search a satellite catalog to files: the files are its.'}})}),
+      wire:(root,d,redraw)=>{root.querySelector<HTMLSelectElement>('#raster-satellite-layer')?.addEventListener('change',e=>{d.layer=(e.target as HTMLSelectElement).value;redraw();});},
+      apply:d=>{if(layers.length>1)kit.keepChange(w=>{(w.nodes.find(x=>x.id===node.id) as WorkflowNode<'raster_input'>).params.layer=d.layer;});},
+    },esc);
+  });
+}

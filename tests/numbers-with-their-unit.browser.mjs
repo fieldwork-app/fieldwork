@@ -15,7 +15,7 @@ test('the unit is proposed from the cells, accepted, and a value in another unit
   await page.locator('#table-file').setInputFiles({name:'tasks.csv',mimeType:'text/csv',buffer:Buffer.from(CSV)});
   await expect(page.locator('#table-keys')).toContainText('Effort');
   for(const box of await page.locator('#table-keys input[type=checkbox]').all())if(!await box.isChecked())await box.check();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
 
   // Proposed from the cells, and not yet accepted: describing a column is the person's step.

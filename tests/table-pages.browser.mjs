@@ -32,7 +32,7 @@ test('the import dialog and Select rows turn their pages',async({page})=>{
   await expect(after.locator('.table-rows-scroll')).toHaveCount(1);
   await after.getByRole('button',{name:'Previous rows'}).click();
   await expect(after).toContainText('Page 1 of 2');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
 
   // SELECT ROWS' PREVIEW, 30 days: all of them, 20 in view, scrolling.

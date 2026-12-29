@@ -55,7 +55,7 @@ const importList=async(page,name,columns)=>{
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('alter');
   await keepColumns(page,'table-keys',['id','fall',...columns]);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   return node;
 };
 /** A case-control design, declared in the dialog, connected to the two-by-two. */

@@ -32,7 +32,9 @@ test('the four workflows Derive a value was in are all recorded',()=>{
 for(const {repo,workflow:name,outputs} of fixture.workflows)
   test(`${repo}: "${name}" gives Derive a value's rows through Apply ruleset`,{skip:projectOf(repo)?false:`${repo} is not checked out beside this repository.`},async()=>{
     const project=projectOf(repo);
-    const workflow=project.workflows.map(w=>w.document.workflow??w.document).find(w=>w.name===name);
+    // READ AS IMPORT READS IT: since 0.229 a table travels under payloads, named by dataRef.
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const workflow=project.workflows.map(w=>hydrateWorkflow(w.document.workflow??w.document,project.payloads??{},true)).find(w=>w.name===name);
     assert.ok(workflow,`"${name}" is in the project`);
     assert.ok(!workflow.nodes.some(n=>n.type==='derive_value'),'no Derive a value step is left');
     assert.ok(workflow.nodes.some(n=>n.type==='apply_ruleset'&&n.params.authored?.rules.some(r=>r.then.some(c=>c.compute))),

@@ -18,7 +18,7 @@ test('the Countries tab reads one row per name, with each country\'s two codes a
   await expect(page.locator('#table-keys')).toContainText('iso3');
   for(const c of ['name','iso3','iso2','named_by'])await page.locator(`#table-keys input[value="${c}"]`).check();
   await expect(page.locator('#table-after')).toContainText('Ivory Coast');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   const params=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='table_input').params);
   expect(params.keys).toEqual(['name','iso3','iso2','named_by']);

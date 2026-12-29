@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-12-15_
+_Created 2026-10-19 · Updated 2026-12-28_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -13,6 +13,8 @@ sample sites. Everything downstream that works on points starts here.
 Records arrive three ways. **Import a file** — GeoJSON, a CSV with longitude and latitude
 columns, a GeoPackage, or the waypoints a GPS device exports as GPX, KML or KMZ. **Place pins** by clicking a map, for a handful of locations you know. **Connect a
 source** that produces points, such as a facility search.
+
+A CSV's header line decides what separates its columns: commas, semicolons or tabs, outside quotes, as in Tabular data.
 
 **Coordinates in degrees** may be written as decimal numbers, such as `-5.9333`, or as degrees, minutes and seconds,
 such as `05° 56' 00" S`. The second are converted to decimal degrees for the point, and the column keeps its text as
@@ -47,7 +49,7 @@ The step's panel holds its **Label**, its input, one sentence saying what it hol
 
 | In Configure… | What it does |
 | --- | --- |
-| **Points held here** | import a CSV, GeoPackage, GeoJSON, GPX, KML or KMZ file, generate synthetic points, or place pins on the map |
+| **Points held here** | import a CSV, GeoPackage, GeoJSON, GPX, KML or KMZ file or a zipped Shapefile, generate synthetic points, or place pins on the map |
 | **Points from a table** | when a table is connected: the columns holding **x (longitude)** and **y (latitude)**, named, never guessed; a **Record ID** and a **Label**, optional |
 
 Then check the column kinds, open **Data quality** to see what is missing or malformed, and name the step for what
@@ -58,6 +60,12 @@ record is, and for each column a label, a
 unit, a description, what kind of values each column holds, and its codes, typed or proposed from a data dictionary.
 A dictionary chosen there is kept with the records, and **View the data dictionary** shows it as published. Points
 from a table take their meanings from that table's Tabular data step.
+
+**Its dates are written.** Where a column's dates are not written year-month-day, say how they are, as in Tabular
+data: day/month/year, month/day/year, day month-name year (in English, French, Spanish or Portuguese), an Excel
+serial number or a DHIS2 week. The steps after Point data read each date that fits as year-month-day. A value that
+does not fit is listed in **Data quality** and passed on as written; correct it in **Edit records…**. The records
+Point data holds are not changed.
 
 Hagelloch's cases carry their source's dictionary, the outbreaks package's, so every column arrives proposed. `class`
 arrives as categories in no order, because the package calls it a factor; whether pre-school, first and second class
@@ -114,6 +122,14 @@ where the position came from, and any required value it lacks. Markers are colou
 own colour with its first letter, and a pin with no category is grey. The legend names each category and how many pins
 it has. Beyond eight categories, the rest share the grey.
 
+## A zipped Shapefile
+
+Choose **Import a zipped Shapefile** and choose the `.zip`. It must hold the `.shp`, `.dbf` and `.prj` of each layer; a
+layer without its `.prj` is refused, since without it the coordinates could be anything. **Point layer** lists the
+zip's layers of points, each with the coordinate system its `.prj` states. WGS 84 is read as it is; a WGS 84 UTM zone is
+converted to longitude and latitude. Each column of the `.dbf` becomes a column, read as its `.cpg` says. **Preview
+layer** reads the one chosen.
+
 ## Waypoints from a GPS device
 
 Choose **Import GPX from a GPS device** or **Import KML or KMZ**. Each waypoint, or each placemark that is a point,
@@ -125,8 +141,8 @@ because Point data holds points.
 ## Editing a value by hand
 
 **Edit records…**, under the records in the Inspector or in **Data quality**, shows the records as the steps after this
-one read them, a page at a time, each value in a box. Change a value and leave the box: it is kept as an **edit** on this
-step, with the value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An
+one read them, a page at a time, each value in a box. Change a value and leave the box: it becomes an **edit**, with
+the value it replaced and when, and the run applies it to a copy of the records. Nothing is kept until **Apply**, which keeps every edit as one change on the step (one Undo takes it back); Cancel asks before discarding them. The file is not changed. An
 empty value can be filled the same way; such edits are counted apart, because a supplied value is not a reading.
 **Edits (n)** lists every edit, newest first, each with **Take back**. **History** keeps every version, and any of them
 can be restored. A point cannot be added or removed here, because a point needs a place.
@@ -153,6 +169,39 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-28 · Excel serials past 9999, blank first lines, and short Shapefile records (0.27.2)
+
+**Fixed:** Dates written as Excel serial numbers past 9999-12-31 are listed as unreadable, never read as a six-digit year or stopping the read. A CSV opening on blank lines takes its separator from the first line that holds anything. A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, is refused with the record’s number.
+
+### 2026-12-28 · Rows at a shared position counted in the receipt (0.27.1)
+
+**Fixed:** where rows share a position, the receipt counts them as the sentence does, so the number the sentence
+states can be checked.
+
+### 2026-12-27 · CSVs separated by semicolons or tabs (0.27.0)
+
+**Added:** a CSV separated by semicolons or tabs is read with its own separator, decided from its header line outside
+quotes, as Tabular data reads one. Such a file, often saved from a spreadsheet set for French, Spanish or German, was read
+as one column, so no longitude or latitude could be chosen.
+
+### 2026-12-26 · Points from a zipped Shapefile (0.26.0)
+
+**Added:** **Import a zipped Shapefile** reads a zip's point layers, each with its `.prj`, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A layer without a `.prj` is refused, never read as WGS 84. The
+reader is the one Study area, Polygon layer and Line layer use, and the lab checks it against GDAL (check 95).
+
+### 2026-12-24 · Dates in their declared form (0.25.0)
+
+**Added:** **Its dates are written**, in Describe columns…, as on Tabular data. Declared, the steps after read each
+date that fits as year-month-day, and a value that does not is listed in Data quality beside Edit records…. The
+records the step holds are not changed.
+
+### 2026-12-24 · Edit records… keeps its edits on Apply (0.24.0)
+
+**Changed:** Edit records… is the standard step dialog. Each edit, added record and removed record was kept on the step
+the moment it was made; now they are a draft until **Apply**, which keeps them as one change, and Cancel, × and Escape
+ask before discarding, as in every step dialog.
 
 ### 2026-12-15 · A count renamed where it is read (0.23.0)
 

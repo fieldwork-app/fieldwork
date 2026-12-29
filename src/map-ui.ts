@@ -22,7 +22,8 @@ import {staticMapFrame} from './static-map.js';
 import {polygonMapBounds} from './catchment-output.js';
 import {isRasterPort} from './raster-panels.js';
 import {isPolygonPort} from './polygon-layers.js';
-import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING} from './point-layers.js';
+import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING,layerOrigins} from './point-layers.js';
+import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT} from './map-layer-list.js';
 import {withMapShading,LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADIUS_MIN,MARK_RADIUS_MAX} from './presentation.js';
 import {TILE_DEFAULT_MAX_ZOOM,TILE_MAX_ZOOMS,TILE_SOURCE,drawnBounds,importTiles} from './tile-extract.js';
 import {DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection} from './notes.js';
@@ -349,7 +350,11 @@ export function openMapConfig(nodeId:string){
       const {view,...params}=draft;
       if(view&&view!=='map'){ctx.change(w=>{const index=w.nodes.findIndex(x=>x.id===nodeId);
         w.nodes[index]={...w.nodes[index]!,type:'output',params:{label:params.label,view}} as never;});return;}
-      ctx.change(w=>{getNode(w,nodeId,'map_output').params=params;},{spatial:false});
+      // THE LAYERS AS THE STEP HOLDS THEM NOW: Manage layers… owns them, and may have been applied from inside this dialog
+      // after its draft was taken. Written from the draft, a layer switched off there came back on (found 2026-12-24, cfg-2).
+      ctx.change(w=>{const held=getNode(w,nodeId,'map_output').params;
+        const {layers:_layers,layerGroups:_groups,...rest}=params;void _layers;void _groups;
+        getNode(w,nodeId,'map_output').params={...rest,...(held.layers?{layers:held.layers}:{}),...(held.layerGroups?{layerGroups:held.layerGroups}:{})};},{spatial:false});
       ctx.renderResults();
     },
   },esc);
@@ -787,3 +792,83 @@ export const mapInspector={
     });
   },
 };
+
+/** MANAGE LAYERS…, IN THE STANDARD DIALOG (cfg-2, 0.237; in app.ts until then). Ports receive; layers are displayed, and
+ *  they do not correspond one to one: everything the map can draw is listed, bottom of the stack first, to order, group
+ *  and switch off without disconnecting. Each change was written to the step the moment it was made; the practitioner,
+ *  2026-12-24: "Full move so behaviors are consistent". Now the layers and groups are a draft until Apply, which writes
+ *  them as one change, presentation only, as Map's own Configure does. A layer's name is not edited here (the
+ *  practitioner, 2026-10-29): it is changed where it comes from. */
+type LayerDraft={layers:NonNullable<WorkflowNode<'map_output'>['params']['layers']>;layerGroups:NonNullable<WorkflowNode<'map_output'>['params']['layerGroups']>};
+const KIND_WORD:Record<string,string>={AreaLayer:'study area',PointsLayer:'points',
+  PolygonsLayer:'polygons',RasterLayer:'raster',NetworkLayer:'street network',LinesLayer:'lines',BasemapLayer:'basemap'};
+export function openLayerManager(nodeId:string):void{
+  const node=getNode(ctx.workflow(),nodeId,'map_output'),esc=ctx.esc;
+  let note='';
+  const listOf=(d:LayerDraft)=>{const w=ctx.workflow(),out=ctx.result()?.outputs.find(o=>o.nodeId===nodeId);
+    const drafted={...node,params:{...node.params,layers:d.layers,layerGroups:d.layerGroups}} as WorkflowNode<'map_output'>;
+    return mapLayerList(drafted,w.edges,id=>w.nodes.find(n=>n.id===id)?.params.label,
+      out?.polygons?[{port:'polygons',members:membersOfPolygons(out.polygons)}]:[],layerOrigins(out?.pointLayers));};
+  const rowsOf=(d:LayerDraft)=>{const list=listOf(d);
+    const rows=list.length?list.map((layer,index)=>
+      `<div class="layer-row" role="listitem" data-layer-row="${esc(layer.id)}">`
+      +`<span class="layer-row-move">`
+      +`<button type="button" class="icon-button" id="layer-move-${esc(layer.id)}-up" data-layer-move="${esc(layer.id)}" data-direction="up" aria-label="Draw ${esc(layer.label)} lower" ${index===0?'disabled':''}>↑</button>`
+      +`<button type="button" class="icon-button" id="layer-move-${esc(layer.id)}-down" data-layer-move="${esc(layer.id)}" data-direction="down" aria-label="Draw ${esc(layer.label)} higher" ${index===list.length-1?'disabled':''}>↓</button>`
+      +`</span>`
+      +`<label class="layer-row-visible"><input type="checkbox" id="layer-visible-${esc(layer.id)}" data-layer-visible="${esc(layer.id)}" ${layer.drawn?'checked':''}><span class="visually-hidden">Draw ${esc(layer.label)}</span></label>`
+      +`<span class="layer-row-label" data-layer-label="${esc(layer.id)}">${esc(layer.label)}</span>`
+      +`<select class="layer-row-group" id="layer-group-${esc(layer.id)}" data-layer-group="${esc(layer.id)}" aria-label="Group for ${esc(layer.label)}">`
+        +`<option value="">No group</option>`
+        +d.layerGroups.map(group=>`<option value="${esc(group.id)}" ${layer.group?.id===group.id?'selected':''}>${esc(group.label)}</option>`).join('')
+        +`</select>`
+      +`<span class="muted layer-row-kind">${esc(KIND_WORD[layer.kind]||layer.kind)}${layer.parts?` · ${layer.parts.toLocaleString('en-US')}${layer.origin==='within'?' parts':''}`:''}<br><span class="layer-row-origin">${layer.origin==='within'?'named by the data':'named by the widget'}</span></span>`
+      +`</div>`).join('')
+      :'<p class="muted">Nothing is connected to this map yet, so it has no layers to manage.</p>';
+    // WHAT IS REFUSED IS SAID HERE, and it is never a combination of kinds.
+    const drawn=list.filter(l=>l.drawn);
+    const said=note||(!list.length?'Connect a study area, points, polygons, lines, a raster or a street network.'
+      :!drawn.length?'Every layer is switched off, so this map has nothing to draw. Switch one back on.'
+      :`Drawn bottom to top: ${drawn.map(l=>l.label).join(' → ')}.`+(drawn.length<list.length?` ${list.length-drawn.length} switched off, still connected.`:''));
+    return `<div id="layer-dialog-rows" role="list">${rows}</div><p class="notice" id="layer-dialog-note">${esc(said)}</p>`;};
+  const edit=(d:LayerDraft,id:string,patch:{group?:string;drawn?:boolean})=>{
+    const next:Record<string,unknown>={...d.layers[id],...patch};
+    // A setting that says nothing is removed rather than stored empty, so a layer cleared behaves as one never touched.
+    if(typeof next.group==='string'&&!next.group.trim())delete next.group;
+    if(next.drawn===true)delete next.drawn;
+    if(Object.keys(next).length)d.layers[id]=next as LayerDraft['layers'][string];else delete d.layers[id];};
+  openConfigDialog<LayerDraft>({id:'layer-dialog',widget:'Manage layers',step:node.params.label||TYPES.map_output.title,
+    draft:{layers:structuredClone(node.params.layers??{}),layerGroups:structuredClone(node.params.layerGroups??[])},
+    sections:d=>({settings:'<p class="description">Ports receive; layers are displayed, and they do not correspond one to one. Everything this map can draw is listed here, bottom of the stack first. Order them, group the ones that belong together, and switch one off without disconnecting it. A layer is named by the widget or the data it came from: rename it there.</p>'
+      +rowsOf(d),
+      act:{heading:'Groups and defaults',body:'<div class="inspector-actions layer-group-declare"><input id="layer-group-name" maxlength="60" placeholder="Name a group of layers" aria-label="Name a group of layers">'
+        +'<button type="button" id="layer-dialog-declare" class="button">Declare group</button>'
+        +'<button type="button" id="layer-dialog-reset" class="button">Reset to defaults</button></div>'}}),
+    wire:(root,d,redraw)=>{
+      root.querySelector('#layer-dialog-rows')?.addEventListener('change',event=>{
+        const target=event.target as HTMLInputElement,id=target.getAttribute('data-layer-visible');note='';
+        if(id){edit(d,id,{drawn:target.checked});redraw();return;}
+        const grouped=target.getAttribute('data-layer-group');
+        if(grouped){edit(d,grouped,{group:target.value});redraw();}});
+      root.querySelectorAll<HTMLButtonElement>('[data-layer-move]').forEach(button=>button.onclick=()=>{
+        const id=button.dataset.layerMove!,up=button.dataset.direction==='up',list=listOf(d);
+        const at=list.findIndex(l=>l.id===id),swap=up?at-1:at+1;
+        if(at<0||swap<0||swap>=list.length)return;
+        // THE WHOLE STACK IS WRITTEN, not the two that moved: a position is relative.
+        const next=[...list];[next[at],next[swap]]=[next[swap]!,next[at]!];
+        next.forEach((layer,index)=>{d.layers[layer.id]={...d.layers[layer.id],index};});note='';redraw();});
+      const name=root.querySelector<HTMLInputElement>('#layer-group-name')!;
+      root.querySelector<HTMLButtonElement>('#layer-dialog-declare')!.onclick=()=>{
+        // DECLARED FIRST, JOINED AFTER: a group exists with a name and a position before any layer is in it.
+        const label=name.value.trim();
+        if(!label){note='A group needs a name before layers can be added to it.';redraw();name.focus();return;}
+        d.layerGroups=[...d.layerGroups,{id:`group-${Date.now().toString(36)}-${d.layerGroups.length}`,label:label.slice(0,LAYER_LABEL_LIMIT),index:d.layerGroups.length}];
+        note='';redraw();};
+      root.querySelector<HTMLButtonElement>('#layer-dialog-reset')!.onclick=()=>{d.layers={};d.layerGroups=[];note='';redraw();};
+    },
+    apply:d=>{ctx.change(w=>{const p=getNode(w,nodeId,'map_output').params;
+      if(Object.keys(d.layers).length)p.layers=d.layers;else delete p.layers;
+      if(d.layerGroups.length)p.layerGroups=d.layerGroups;else delete p.layerGroups;},{spatial:false});
+      ctx.renderResults();},
+  },ctx.esc);
+}

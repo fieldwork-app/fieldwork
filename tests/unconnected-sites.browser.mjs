@@ -58,8 +58,10 @@ test('a site past the snap limit is routed off-network, and the widget says so',
   // are usable, and what the alert says is that they are over the sites that reached something.
   // Red is now reserved for a step that produced nothing.
   const ring=await widget.locator('.node').evaluate(n=>getComputedStyle(n).boxShadow);
-  assert.match(ring,/rgb\(177, 118, 55\)/,'the glow uses --warning-4');
-  assert.doesNotMatch(ring,/rgb\(165, 43, 35\)/,'and not the danger token, which now means a step that did not run');
+  // The colours are read from the theme, not pinned: ui-9 (0.237) gave each family one value.
+  const token=name=>page.evaluate(n=>(name=>{const p=document.createElement('i');p.style.color=`var(${name})`;document.body.append(p);const c=getComputedStyle(p).color;p.remove();return c;})(n),name);
+  assert.ok(ring.includes(await token('--warning')),'the glow uses --warning');
+  assert.ok(!ring.includes(await token('--danger')),'and not the danger token, which now means a step that did not run');
   await page.screenshot({path:'test-results/unconnected-sites-alert.png'});
   await page.locator('[data-view="rules"]').click();
   await expect(page.locator('#n3-preview')).toContainText('fw:offNetworkSiteCount');

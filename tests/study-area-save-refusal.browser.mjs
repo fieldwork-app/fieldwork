@@ -22,7 +22,7 @@ test('a study area refused for want of room says the store is full, and keeps th
   await page.locator('#area-west').fill('29.0');await page.locator('#area-south').fill('-1.8');
   await page.locator('#area-east').fill('29.5');await page.locator('#area-north').fill('-1.2');
   await page.locator('#area-use-bounds').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect(page.locator('#area-dialog')).toContainText('workflow store is full');
   await expect(page.locator('#area-dialog')).toBeVisible();
   // The outline is still in the editor, so the work is not lost with the refusal.

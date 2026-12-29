@@ -96,7 +96,7 @@ test('Syndromic surveillance: each week\'s reporting completeness by facility ag
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('age_years');
   await keepColumns(page,'table-keys',['visit_id','date','facility']);
-  await page.locator('#table-save').click();await expect(page.locator('#table-dialog')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();await expect(page.locator('#table-dialog')).toBeHidden();
   await label(page,visits,'Emergency department visits, January to June 2026');
 
   // 2. THE REGISTER: the facilities expected to report, whether or not they did.
@@ -105,7 +105,7 @@ test('Syndromic surveillance: each week\'s reporting completeness by facility ag
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('kind');
   await keepColumns(page,'table-keys',['facility']);
-  await page.locator('#table-save').click();await expect(page.locator('#table-dialog')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();await expect(page.locator('#table-dialog')).toBeHidden();
   await label(page,register,'The register: facilities expected to report');
 
   // 3. VISITS BY WEEK, with each week's completeness by facility against the register.

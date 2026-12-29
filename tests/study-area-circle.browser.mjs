@@ -28,8 +28,8 @@ test('a study area can be drawn as a point with an adjustable radius',async({pag
   await page.locator('#area-radius').fill('10000');
   await page.locator('#area-radius').dispatchEvent('input');
   await expect(page.locator('#area-radius-value')).toContainText('10,000 m');
-  await expect(page.locator('#area-apply')).toBeEnabled();
-  await page.locator('#area-apply').click();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
+  await page.locator('#area-dialog #config-apply').click();
 
   // The node records that it was derived from a centre, not drawn by hand.
   const params=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')||'{}')

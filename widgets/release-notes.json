@@ -80,12 +80,12 @@
    "migrationFrom": []
   },
   "apply_ruleset": {
-   "version": "0.27.2",
-   "released": "2026-12-22",
+   "version": "0.29.1",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A column of additive points, or a count of tokens, is announced to the next step as a number under its own name. It was announced as a category under the rules' internal name: a rule adding points to \"died\" reached Rate's numerator list as \"c_died\", a category, and could not be chosen. Found building the MERS Korea hospitals' age-standardized workflow."
+     "description": "A value of several words is said in Methods as the table carries it, \"Cannot be classified\" rather than Cannot_be_classified, in a rule and in the value given when no rule gives one. The Inspector's Result line keeps the sentence saying how many records took that value; since 0.29.0 it had been dropped."
     }
    ],
    "breaking": false,
@@ -148,12 +148,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.4",
-   "released": "2026-12-20",
+   "version": "0.9.1",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A combined buffer's receipt records the areas and span its sentence states: the parts' summed area, the combined area, the overlap and, where the features are scattered, their span in degrees."
+     "description": "Where several features are buffered into one area, the receipt records how many separate pieces it made, as the sentence states."
     }
    ],
    "breaking": false,
@@ -172,12 +172,12 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.17.0",
-   "released": "2026-12-22",
+   "version": "0.19.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "Reporting completeness (fepi-4): an optional Reporting unit column, an optional register input listing the units that should report, and a completeness target (80%, WHO's IDSR target, unless set). Each chronological period gets the units with a record in it out of the units expected -- the register's, or without one the units seen in the series, said as an upper bound -- with the silent units named; a count of 0 is a report. Said beside the table, in the chart's caption, the receipt (fw:reportingUnitField, fw:expectedUnitsFrom, fw:completenessTarget, fw:PeriodCompleteness) and, where a period is below the target, as a Methods limitation. The counts are unchanged."
+     "kind": "changed",
+     "description": "A series of up to 150,000 periods is counted, where it stopped at 5,000, so 14 years by the day and a year by the hour run; the limit was measured in Chromium, and past it the step names the earliest and latest dates. The step’s line in Methods states the span, from the first period to the last and how many."
     }
    ],
    "breaking": false,
@@ -197,12 +197,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.40.2",
-   "released": "2026-12-21",
+   "version": "0.41.0",
+   "released": "2026-12-26",
    "changes": [
     {
+     "kind": "added",
+     "description": "As steps, on Middle line and its range: the line and its range hold each value until the next, as a Kaplan–Meier curve is drawn (data-1). A point with a middle and no low or high, as a survival of 1 on day 0, stays on the line, unshaded; without steps such a point is still not drawn."
+    },
+    {
      "kind": "fixed",
-     "description": "Two more of a chart receipt's own values are admitted by its shape: the unit status a chart writes when it differences its bands, and the line mark. The fix of 2026-12-20 admitted the measure kind a banded chart writes and not the unit status beside it, so every banded receipt still failed its own shape; the line mark has been offered since the mark was a choice and was never in the shape. The test now validates a receipt against the shapes rather than reading one property out of the file."
+     "description": "Middle line and its range can be set up on a table that arrives wide: its low, middle and high are three of the table's columns, chosen as such, and the caption and tooltip name them as themselves. The table's measure key was never offered as a column, so the form could not be set up on one."
     }
    ],
    "breaking": false,
@@ -215,12 +219,20 @@
    ]
   },
   "clip_points_to_area": {
-   "version": "0.4.1",
-   "released": "2026-11-29",
+   "version": "0.5.0",
+   "released": "2026-12-26",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A polygon layer alone runs. From 0.4.0 the step accepted a polygon layer, such as a 10-mile buffer, as the mask and then read a study area for its receipt, so every run without one failed. Its receipt and its \"no points inside\" message now name the layer."
+     "kind": "added",
+     "description": "With a polygon layer connected, Configure lists the layer's columns to copy onto each kept point, from the polygon that holds it."
+    },
+    {
+     "kind": "added",
+     "description": "Keep the points outside too, with empty tags: the points outside every polygon are passed on with the name and copied columns empty, and counted in the receipt."
+    },
+    {
+     "kind": "changed",
+     "description": "A copied column the layer lacks, or one the points already have, is refused by name."
     }
    ],
    "breaking": false,
@@ -243,12 +255,16 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.4.2",
-   "released": "2026-12-21",
+   "version": "1.6.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The clip dialog no longer asks for the step's name. It is the study area's dialog with its field relabelled “Clipped raster label”, which made a second control for a name this widget's Inspector already takes through the shared Apply label form."
+     "kind": "added",
+     "description": "A raster in WGS84 UTM is clipped in its own zone: the boundary is taken into the zone, and the clipped raster and its download stay in it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Keep only the cells below a level compared a cell held in 32 bits with the level in 64, so a cell exactly at the level was kept as below it: 51 cells of Sentinel-2 band 11’s window around Manila. The level is compared as the raster holds it."
     }
    ],
    "breaking": false,
@@ -280,32 +296,16 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.5.0",
-   "released": "2026-12-14",
+   "version": "0.7.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "added",
-     "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
+     "description": "A raster in WGS84 UTM is traced in its own zone, in metres; the lines and the area below a level are taken back to longitude and latitude, and the length and tolerance are in the zone’s metres."
     },
     {
      "kind": "fixed",
-     "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
-    },
-    {
-     "kind": "fixed",
-     "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
-    },
-    {
-     "kind": "changed",
-     "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
-    },
-    {
-     "kind": "fixed",
-     "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
-    },
-    {
-     "kind": "changed",
-     "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
+     "description": "A level was compared in 64 bits with cells held in 32, so a cell exactly at the level counted as below it. The level is compared as the raster holds it."
     }
    ],
    "breaking": false,
@@ -355,12 +355,12 @@
    ]
   },
   "descriptive_statistics": {
-   "version": "0.3.0",
-   "released": "2026-12-22",
+   "version": "0.4.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "Percentiles beyond the quartiles, for columns of numbers (fepi-4's onset-to-report lag): each asked between 0 and 100, R's type 7 as the quartiles, rows after the maximum named '90th percentile' and so on. Without them the table is unchanged."
+     "kind": "fixed",
+     "description": "A survey design that declares a cluster but no stratum, with one cluster in all, was said as undefined has one cluster. It is now said as The design has one cluster, centred on the overall mean."
     }
    ],
    "breaking": false,
@@ -379,12 +379,24 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.12.0",
-   "released": "2026-12-22",
+   "version": "0.13.0",
+   "released": "2026-12-26",
    "changes": [
     {
+     "kind": "added",
+     "description": "A study area picked from a level the boundaries repository holds water for keeps the points out of its lakes (HydroLAKES 1.0, lakes of 10 ha and more), without a water layer connected; the lakes in the area's units are read at the pinned commit, each file checked against its digest."
+    },
+    {
+     "kind": "added",
+     "description": "The receipt names the held water: fw:keptOutOfWater its source, fw:waterSource, fw:lakeCount and fw:heldIn the commit and level."
+    },
+    {
+     "kind": "added",
+     "description": "Configure offers Keep the points out of the lakes held for the study area, on by default."
+    },
+    {
      "kind": "changed",
-     "description": "The drawing of the moves draws every point outside the three moves drawn in full see-through, where it was and where it was moved, as the geoprivacy notebook NB01 draws the points outside its few donuts. Only their arrows were faint before, and their dots were drawn at full strength, so in John Snow's 250 addresses the context dots stacked along the streets as strongly as the three moves drawn in full. The three keep their band, arrow, bearing and full strength."
+     "description": "A saved workflow of this kind moves its points differently where a draw lands in a lake."
     }
    ],
    "breaking": false,
@@ -472,12 +484,12 @@
    "migrationFrom": []
   },
   "find_satellite_products": {
-   "version": "0.5.1",
-   "released": "2026-12-04",
+   "version": "0.7.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "kind": "changed",
+     "description": "Configure… opens the standard step dialog, with its ×, Cancel and Apply: a product chosen reaches the step on Apply, and Cancel, × and Escape ask before discarding it. Its own dialog closed with a Done and wrote the choice at once."
     }
    ],
    "breaking": false,
@@ -496,16 +508,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.14.1",
-   "released": "2026-12-18",
+   "version": "0.15.1",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
-    },
-    {
-     "kind": "fixed",
-     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
+     "description": "Where rows were totalled into fewer groups and no column was left out, Methods said Each row was its own group. It now says that only where no two rows were combined."
     }
    ],
    "breaking": false,
@@ -544,44 +552,36 @@
    "migrationFrom": []
   },
   "line_input": {
-   "version": "0.5.1",
-   "released": "2026-12-12",
+   "version": "0.7.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines in 2.6 s and slows past that."
+     "kind": "fixed",
+     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "map_image_input": {
-   "version": "0.9.0",
-   "released": "2026-12-22",
+   "version": "0.9.1",
+   "released": "2026-12-26",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its placed image is a result of its own and its note's figure: a tab in Results after the outputs, and, where its source is described, a numbered figure in the Notes tab and a publication draft, which printed only its source's sentence. Before, the image reached a gallery alone."
+     "kind": "fixed",
+     "description": "The scan is decoded once each time Configure opens and carried across redraws, instead of written into the dialog as a data URL and decoded again for every number typed: about 3.0 s a change on Snow's Map 2 before, 26 to 38 ms after, in Chromium."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.66.0",
-   "released": "2026-12-22",
+   "version": "0.68.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Importing tiles for a map whose study area crosses 180° asks for the tiles either side of 180°, not a band round the whole planet. The extent of what the map drew took the least and greatest longitude, so islands either side of 180° became an extent from -180° to 180°; it is now the narrowest run of the longitudes drawn, which may cross 180°, and the tiles are counted on both sides of it (gis-8). Longitude 180° also stays inside the tile grid."
-    },
-    {
-     "kind": "fixed",
-     "description": "The static map of a study area that crosses 180°, in the notes, the gallery and a draft, draws its two sides side by side on its own extent. They were drawn at the two edges of a world-wide frame, each a few pixels wide. Judged on the study area alone, so a world map or a spread of points is drawn as before. The interactive map does not do this yet."
-    },
-    {
-     "kind": "fixed",
-     "description": "The bundled coastline under a study area across 180° (review of PR #68): each ring is drawn as it is and again a whole turn on, never carried vertex by vertex, which tore Eurasia's outline across a Bering Strait figure (6,694 px across a 429 px frame); and land east of 180° is counted as drawn, so the figure no longer says it has no ground under land it shows (Tonga to Samoa: 2 shapes, counted 1)."
+     "kind": "added",
+     "description": "A raster in WGS84 UTM is drawn from a copy taken onto longitude and latitude by nearest cell, for drawing only; the receipt says so (fw:drawnFrom) and no longer says the raster was drawn without resampling."
     }
    ],
    "breaking": false,
@@ -618,12 +618,12 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.4.2",
-   "released": "2026-12-11",
+   "version": "0.5.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "changed",
-     "description": "The check that an outline can be measured by adding its parts runs in the kernel, twice as fast over the world's countries (2.52 s against 5.13 s; Canada 754 ms against 1,261 ms). Its answers are the same."
+     "description": "The area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -655,28 +655,24 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.19.1",
-   "released": "2026-12-21",
+   "version": "0.19.2",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step waiting for a street network is reported as needing a connection only where the network is fetched: downloaded from OpenStreetMap, or read from Overture Maps. A GraphML or JSON file, a published .osm.pbf extract and Microsoft's road detections are files chosen on this device, and each was reported as \"not downloaded yet\", naming a download that never happens. The reason now names the service the network comes from."
+     "kind": "changed",
+     "description": "Use these edits reads the network JSON whatever its length, where it stopped at 2 MB; the edit box is still offered only for a network of up to 20,000 junctions and streets."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.3.0",
-   "released": "2026-12-20",
+   "version": "0.3.1",
+   "released": "2026-12-23",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Drawn for the width it is shown at, so its 14 px names are 14 px on the page; no wider than asked."
-    },
-    {
-     "kind": "changed",
-     "description": "Names keep clear of each other: each is placed as if 3 px larger and drawn at 14 px, so two names no longer sit one on the other and read as one."
+     "kind": "fixed",
+     "description": "A title wider than the figure wraps onto as many lines as its width needs (found by Verify on WebKit, 2026-12-24). Vega kept the title on one line and widened the drawing to hold it, so the HIV-1 pol cluster network asked for 653 px in the gallery was drawn 731 px wide whatever its plot, shown smaller than drawn, and its names read at 12.5 px. The title and its subtitle are now broken at spaces where Vega measures them past the figure's width, every word kept."
     }
    ],
    "breaking": false,
@@ -725,32 +721,24 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "point_grid": {
-   "version": "0.4.0",
-   "released": "2026-12-18",
+   "version": "0.5.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "A name of its own: the step carries a label, as every other widget does, so the standard Inspector has a name to show and the canvas reads 'Point grid' rather than a bare type. A saved workflow without one is filled in on open, so nothing stored stops validating. Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md. A manual page as well, where there was none."
+     "kind": "fixed",
+     "description": "Every cell of the boundary’s whole extent was tested, so a few small parts far apart, such as islands, made millions of cells for a few hundred points: about 800 points over two islands 4° apart took 4.3 s. Each row is now tested only over the columns some part reaches. The points, their order and their numbers are unchanged, checked against the whole-extent scan on a boundary with a hole, on islands and on overlapping parts."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.23.0",
-   "released": "2026-12-14",
+   "version": "0.27.2",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "What one record is, in Describe columns…, as on Tabular data: Cases by period counting the records names its count in it."
-    },
-    {
      "kind": "fixed",
-     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
-    },
-    {
-     "kind": "fixed",
-     "description": "What one record is travels with the records when they are read as a table, so a count of them in Total within groups is named for it."
+     "description": "Dates written as Excel serial numbers past 9999-12-31 are listed as unreadable, never read as a six-digit year or stopping the read. A CSV opening on blank lines takes its separator from the first line that holds anything. A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, is refused with the record’s number."
     }
    ],
    "breaking": false,
@@ -781,12 +769,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.9.2",
-   "released": "2026-12-12",
+   "version": "0.13.2",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "an OpenStreetMap extract is read a block at a time where it sits on your computer, and its digest in slices, so a country's extract of several gigabytes is not read into memory whole. Greater London's 130 MB extract read at about half the memory, 6% slower."
+     "kind": "fixed",
+     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number. Where a unit’s lakes and river areas measure more than the unit, `land_km2` is empty rather than negative; below the lists’ rounding it is 0."
     }
    ],
    "breaking": false,
@@ -817,24 +805,24 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.21.0",
-   "released": "2026-12-16",
+   "version": "0.22.2",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "a window past what a tab holds is read at one of the file's own stored levels, where the file carries them and its measure allows one, instead of being reduced in blocks by Fieldwork. A CHMv2 tile carries six levels, 1/2 down to 1/64; the finest level whose window a tab can hold is read, as the file holds it, and the dialog says which level it is, how many the file carries, and what its cells measure on the ground before Apply. The step and the receipt say the same. A count keeps the blocks, each summed: a file's level is its producer's average of the cells under it, and read as counts an averaged level loses all but one part in the factor squared — 2,969,623 people in a patch of Manila became 742,406 off GHS-POP's first level. A file with no levels keeps the blocks whatever its measure. The level is chosen in the file's own grid, which for a GeoTIFF in Web Mercator is not Fieldwork's: a tile 15,411 rows deep in the file is read onto 14,913 rows of latitude, and its levels halve the file's rows."
+     "kind": "fixed",
+     "description": "Reading a UTM raster, a row of cells wider than the gathered grid wrote past it in the kernel. Only the columns the grid holds are gathered."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.11.0",
-   "released": "2026-12-22",
+   "version": "0.13.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "Age standardization, direct and indirect (fepi-3). A stratum column of the records, such as an age band, and a reference table connected on the new optional reference input: one row per stratum, its people and, for the indirect method, its events. Direct: each group's stratum rates weighted by the reference's people, with Fay and Feuer's gamma interval. Indirect: the events observed over those the reference's stratum rates expect, with the exact Poisson interval on the events observed. Standardized, the table's value is the standardized figure, named as such; the crude rate stays in the result, the sentence, the receipt and the Methods note. A group with a stratum missing, a stratum the reference lacks, or a record with no stratum keeps its crude rate, and the sentence names it with the reason. The interval is offered for a standardized ratio too. The arithmetic is the kernel's, kernel/src/standardize.rs, with a chi-square and gamma quantile."
+     "kind": "fixed",
+     "description": "A survey design that declares a cluster but no stratum, with one cluster in all, was said as undefined has one cluster. It is now said as The design has one cluster, centred on the overall mean."
     }
    ],
    "breaking": false,
@@ -881,12 +869,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.5",
-   "released": "2026-12-21",
+   "version": "0.19.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A likelihood-ratio (profile) interval is offered again when the model is the outcome alone. Holding its one coefficient at a limit leaves the offset to fit by itself: the kernel now does that fit and gives its log-likelihood, where it had refused a design of no columns, which is why 0.17.4 withdrew the option. A negative binomial is the exception -- its refit would leave alpha to fit with no column -- so there the interval falls back to Wald, and the option returns with the family."
+     "kind": "fixed",
+     "description": "Under a survey design whose clusters and strata leave no degrees of freedom for the coefficients, the errors were said as t on 0 or -1 degrees of freedom. They now say no degrees of freedom are left for t, so no interval or p. A design with a cluster and no stratum is no longer said as undefined has one cluster. A model fitted after a survey model no longer carries the survey fit’s degrees of freedom in the kernel."
     }
    ],
    "breaking": false,
@@ -922,12 +910,12 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.12.2",
-   "released": "2026-12-21",
+   "version": "0.15.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Label field in the Inspector is the shared label form with its Apply label button when the step reads a raster, as it already was when the step reads satellite files. The two sources of the same widget had offered two different naming controls: a plain field that took the name on change, and the shared form."
+     "kind": "fixed",
+     "description": "Where the kernel could not have the memory for crossed cells, it kept the sizes it had been asked for; it now keeps them only once the memory is had."
     }
    ],
    "breaking": false,
@@ -950,36 +938,24 @@
    ]
   },
   "search_satellite_catalog": {
-   "version": "0.7.0",
-   "released": "2026-12-01",
+   "version": "0.9.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
+     "kind": "changed",
+     "description": "Configure… opens the standard step dialog, with its ×, Cancel and Apply: the dates, typed area, search and files kept reach the step on Apply, and Cancel, × and Escape ask before discarding them. Its own dialog closed with a Done and wrote each change at once."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.10.1",
-   "released": "2026-12-18",
+   "version": "0.11.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
-    },
-    {
-     "kind": "fixed",
-     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
+     "kind": "changed",
+     "description": "What the step did is written for the reader of a product, where its receipt line is printed into Methods as written. It names the step, counts the rows kept or left out of the rows it was given, quotes every value named, and says a value no row holds. A column somebody described is glossed beside its name, never instead of it. The line read \"kept Y of Ill\" before: four words with no subject, verb or full stop, printed 43 times across nine worked examples."
     }
    ],
    "breaking": false,
@@ -1104,36 +1080,44 @@
    ]
   },
   "study_area": {
-   "version": "0.17.5",
-   "released": "2026-12-21",
+   "version": "0.20.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Configure… no longer asks for the step's name. The dialog carried a second field for the same name -- “Study area label” -- beside the Inspector's Apply label form, so the name could be typed in two places and the two could disagree. The map inside the dialog still draws the name the step carries, and the receipt still records it; it is read, not asked for. (The practitioner, 2026-12-21: “Apply label should be standard on all widgets no exceptions”.)"
+     "kind": "fixed",
+     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.13.2",
-   "released": "2026-12-21",
+   "version": "0.15.1",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "fixed",
-     "description": "An answer that contradicts the declared design and asks for something in words -- A1.2, on what basis the investigators assigned exposure -- says what was typed. Every drafted sentence of a contradicting answer is suppressed so the contradiction is not said twice, so the basis was asked for and printed nowhere. An answer whose sentence has no blank is unchanged, and an unfilled blank is still not printed."
+     "description": "The checklist reads *Does the analysis account for the sampling design?* as the run does. Answered yes, with a step that estimates under the declared design, it is done, and says the run writes the method; with none that does, it is to compare, and says the limitation the run prints instead. It said \"still to fill: method\" in both, a slot the run fills or does not print."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.3.0",
-   "released": "2026-12-18",
+   "version": "0.4.0",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md."
+     "description": "Combine by a column: one polygon per value of a column, the union of the polygons holding it, with how many parts it holds."
+    },
+    {
+     "kind": "added",
+     "description": "Sum these number columns: chosen columns, such as population, added up over each polygon's parts; empty values and values that are not numbers are left out and counted."
+    },
+    {
+     "kind": "changed",
+     "description": "Polygons with no value in the column become one polygon with the value empty, and the step says how many."
     }
    ],
    "breaking": false,
@@ -1164,12 +1148,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.31.1",
-   "released": "2026-12-15",
+   "version": "0.38.2",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A table read wide counts its records in what one record is, \"3 districts\", where Describe columns… says it. It said \"3 records\"."
+     "description": "A date column written as Excel serial numbers listed a number past 2,958,465 (9999-12-31, Excel’s last day), such as a mistyped 20260318, as a date in the year 57369, and a larger one stopped the read. Each is now listed in Data quality as after Excel’s last day. A CSV opening on blank lines takes its separator from the first line that holds anything. A Parquet date before the year 1000 is written with four digits of year."
     }
    ],
    "breaking": false,
@@ -1206,12 +1190,12 @@
    "migrationFrom": []
   },
   "travel_over_ground": {
-   "version": "0.2.0",
-   "released": "2026-12-02",
+   "version": "0.3.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Computed by the Rust kernel (kernel/src/travel_time.rs), which held a second copy of the walk that nothing called (docs/audits/kernel-coverage-audit.md, gis-kernel-1). Each row as wide as the cosine of its latitude, as before; a diagonal step now the mean width of its two rows, so a walk costs the same either way: minutes move by up to 0.09% on a surface spanning 20 degrees of latitude. Held to an independent 64-bit search in tests/friction-travel.test.mjs. Twice as fast (0.17 µs a cell against 0.36, Node 22); 20 bytes a cell held by the kernel, 320 MB at the 16 million cell limit, kept until the tab is closed."
+     "kind": "added",
+     "description": "A friction surface in WGS84 UTM is walked in its own zone: origins and places are taken into it, each cell as wide and tall as the grid states, in metres; the receipt gives the cell’s size as the grid states it."
     }
    ],
    "breaking": false,
@@ -1282,48 +1266,24 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.11.0",
-   "released": "2026-12-22",
+   "version": "0.15.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "What it means for the cases: the share of cases exposed, a/(a+c), always; under a declared design, the attributable fraction among the exposed, (R-1)/R, with the ratio's interval carried through, and the population attributable fraction by Miettinen's case-based formula where R is above 1, or the prevented fraction among the exposed, 1-R, named as vaccine effectiveness where the exposure is vaccination, where R is below 1. R is the ratio the design reports first. Undeclared, the share alone, and why the fractions are not given. fepi-2."
-    },
-    {
-     "kind": "added",
-     "description": "Dose-response: ordered levels of one exposure, each with a score, read by the cell rule; each level's cases, non-cases and odds against the lowest score, and the extended Mantel-Haenszel chi-square for linear trend with its p, from the kernel's trend_* functions, declared in the binding for the first time. In the figure, the receipt and Configure. fepi-2."
-    },
-    {
-     "kind": "added",
-     "description": "A screen of several exposures can be stratified: Stratify by was dropped whenever more than one exposure was ticked. Each exposure's Mantel-Haenszel ratio and interval sit beside its crude one, with % of cases exposed and, under a declared design, PAF, %. fepi-2."
-    },
-    {
-     "kind": "added",
-     "description": "The Methods note writes them too, in the letters: a/(a+c) with its counts; each fraction's formula with R the ratio it was read from, its value and the bounds carried through, and the population fraction's bounds by the delta method or why it has none; or, with no design declared, why no fraction is attributed. With dose-response, each level's odds against the lowest-scored and the chi-square for linear trend, its formula, value and p (fepi-2's remainder)."
-    },
-    {
-     "kind": "added",
-     "description": "The population attributable fraction's interval, by the delta method on ln(1 − PAF): from the odds ratio, Var = a/(c·m₁) + b/(d·m₀); from the risk ratio, each group binomial, Var = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀); none where a cell it divides by is 0. And Farrington's screening method where the practitioner types the population's vaccine coverage: VE = 1 − [PCV/(1 − PCV)]·[(1 − PPV)/PPV], PCV = a/(a+c), its interval Wald's on the logit of PCV with the coverage taken as known; fw:populationCoverage and fw:screeningUnavailable in the receipt."
-    },
-    {
      "kind": "fixed",
-     "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
-    },
-    {
-     "kind": "fixed",
-     "description": "Its receipt conforms to the estimate shape (review of PR #68): each fraction and screening estimate states its interval's method and level, and, where it has no interval, why. The fractions carried through from the ratio name that as their method; the level was given nowhere, so every receipt under a declared design failed SHACL."
+     "description": "Under a survey design whose clusters and strata leave no degrees of freedom, the measures had no interval and blamed a weighted risk of 0 or 1. Each now says there are no degrees of freedom, and the sentence says no measure has an interval rather than t on the 0 degrees of freedom. A design with a cluster and no stratum is no longer said as undefined has one cluster."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "voronoi": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.9.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview draws the catchments it counts: one fill, the study area dashed, the sites as points, as Show me how draws them. It had given only their number and sizes."
+     "description": "Divides an area of any width one UTM zone can hold, among any number of sites. It refused an area more than 50 km across and more than 100 sites before, numbers that were chosen and governed nothing measured: the time did not change with the area's width, and against the geodesically nearest site at most 3 places in 20,000 changed site at any width the zone allows. 10,000 sites took 4.2 s in Chromium. An area the zone cannot hold is still refused, by the projection."
     }
    ],
    "breaking": false,
@@ -1341,6 +1301,18 @@
    "breaking": false,
    "migrationFrom": [],
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
+  },
+  "time_to_event": {
+   "version": "0.1.2",
+   "released": "2026-12-28",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "A day to read the risk at must be a whole number of days, as the receipt writes it; 1.5 was taken."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

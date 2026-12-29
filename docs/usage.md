@@ -1,6 +1,6 @@
 # Using Fieldwork
 
-_Created 2026-10-08 · Updated 2026-12-20_
+_Created 2026-10-08 · Updated 2026-12-24_
 
 The practitioner detail that used to live in the README. The
 [README](../README.md) keeps the overview, the published links and the current
@@ -17,7 +17,7 @@ write a sealed file (`.fwsealed`) that only the people you choose can open: you,
 members who gave their key with **This is me**; anyone whose key you paste under **Also for** (they find it under
 Identity → *Your key for encrypted files*; it is public, so email is fine); and, for someone with no identity, a
 passphrase you tell them another way. **Import** opens a sealed file with your open identity, or asks for the
-passphrase. If you lose your identity file or its passphrase, a file sealed only for you cannot be opened. **Plain
+passphrase. If you lose your identity file or its passphrase, a file sealed only for you cannot be opened. Every passphrase or key box has a **Show** button beside it, to check what you typed; closing the dialog hides it again. **Plain
 copies** follow, readable by anyone who has the file: for a worked example to publish. **Export as repository** is
 encrypted the same way, with a plain ZIP as its other button. Browser storage stays unencrypted. See
 [the export encryption audit](audits/export-encryption-audit.md).
@@ -26,7 +26,9 @@ encrypted the same way, with a plain ZIP as its other button. Browser storage st
 
 Projects now keep a manifest alongside their workflow. Edits update its inventory of nodes, connections, embedded records, fields and references. Export/import validate this inventory and required PDF/raster contents; incomplete packages are rejected. Older workflows acquire a manifest when saved. Reference-only JSON imports require their PDF/raster assets to be available locally—use a complete bundle to move projects between devices.
 
-On desktop, drag the dividers beside the Widget library and Inspector, or between Workflow/N3 and Results, to resize the panels. Sizes are saved on this device. Focus a divider and use arrow keys for keyboard resizing; double-click it or choose **Reset layout** to restore defaults. Narrow screens keep the stacked layout. See the [panel-layout design record](experiments/23-resizable-panels.md).
+On desktop, drag the dividers beside the Widget library and Inspector, or between Workflow/N3 and Results, to resize the panels. Sizes are saved on this device. Focus a divider and use arrow keys for keyboard resizing; double-click it or choose **Reset layout** to restore defaults. Narrow screens keep the stacked layout.
+
+A step's description shows when you point at it or move to it with Tab, and stays while you point at the description itself. **Escape** hides it. Each step's Inspector says in its **Result** section what comes out of it; a table's Inspector lists every column. See the [panel-layout design record](experiments/23-resizable-panels.md).
 
 Use **Hide widget library**, at the left end of the bar of tabs, to collapse the widget library on the left. The workbench and Results each have a **Full screen** control; press Escape or the same control to return to the normal layout.
 
@@ -234,7 +236,7 @@ One thing to keep in mind when reading the result: these are the facilities the 
 
 **Credentials** opens a separate, session-only credential manager. Choose **Create empty collection**, add named API keys and their allowed HTTPS origin, then **Download encrypted credentials** with a long passphrase. Keep the `.fwcredentials` file on your computer. To reuse it, select the file and unlock it. Keys are excluded from project exports. While unlocked, a copy is kept in this browser so a reload does not lock them; Lock, or 15 minutes without use, ends it. On a shared computer, check **This computer is shared** and nothing is kept. Editing downloads a new file rather than overwriting the original. Map reads two kinds of key from them: a CARTO key entered for `https://basemaps.cartocdn.com`, and an Esri key entered for `https://static-map-tiles-api.arcgis.com`. While the credentials are unlocked, an interactive map offers that provider's basemaps; a figure draws OpenStreetMap in their place. **An Esri key is yours, under your own ArcGIS Location Platform agreement with Esri**, and that agreement, not Fieldwork, says what you may do with what its basemaps show; see [222](experiments/222-basemaps-on-the-persons-own-key.md). See the [credential-file design and security boundary](experiments/30-local-credential-files.md).
 
-Select any node and choose **Manage references** to attach a PDF or URL, identify its author/year and passage, and explain how it supports the data, method or assumption. **Save reference** persists the citation; uploaded PDFs remain local and are available offline. **Export** includes referenced PDFs in a portable workflow bundle; **Run receipt** includes a snapshot of references, file hashes and provenance for the run. URL contents are not downloaded. Limits are 5 MB per PDF and 10 MB total per workflow. See the [evidence-reference design experiment](experiments/13-node-evidence-references.md).
+Select any step and choose **Evidence** in its Inspector (**Manage references** on a few) to attach a PDF or URL, identify its author/year and passage, and explain how it supports the data, method or assumption. **Add the reference** puts it in the list, and **Apply** keeps the list on the step; Cancel asks before discarding what was added or removed; uploaded PDFs remain local and are available offline. **Export** includes referenced PDFs in a portable workflow bundle; **Run receipt** includes a snapshot of references, file hashes and provenance for the run. URL contents are not downloaded. Limits are 5 MB per PDF and 10 MB total per workflow. See the [evidence-reference design experiment](experiments/13-node-evidence-references.md).
 
 Citation metadata uses PROV-O and Dublin Core alongside the spatial GeoSPARQL facts. Attaching a document records the workflow author's supporting reference; it does not parse the PDF, verify its claims or insert its contents into rule premises.
 

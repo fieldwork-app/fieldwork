@@ -4,11 +4,13 @@
  *  that ended there now returns its value. */
 import {areaParts} from './area-parts-layer.js';
 import {countriesOfArea,iso3Of} from './boundary-source.js';
-import {applyFeatureEdits,applyTableEdits,editsAt,editsFacts,editsSentence} from './cell-edits.js';
+import {editsFacts,editsSentence} from './cell-edits.js';
 import {metadataFindings,scalesOf} from './column-metadata.js';
-import {applyRepairs,profileColumn} from './column-profile.js';
+import {profileColumn} from './column-profile.js';
 import {issueFacts,tableIssues} from './data-issues.js';
-import {declaredWide,tableReceipt,wideDataTable,declaredUnits,unitNumber,rowsNotKeptFrom,rowsNotKeptSaid} from './data-table.js';
+import {tableReceipt,unitNumber,rowsNotKeptFrom,rowsNotKeptSaid} from './data-table.js';
+import {tableHandedOn} from './table-handed-on.js';
+import {pointsHandedOn} from './points-handed-on.js';
 import {shareAlike} from './input-provenance.js';
 import {BORDER_TOLERANCE_M,sharedBorder} from './line-layer.js';
 import {mapImage,mapImageReceipt} from './map-image.js';
@@ -34,8 +36,9 @@ export async function runPointInput(ctx:StepContext<'point_input'>):Promise<unkn
   const mapping=table?node.params.fromTable:undefined;
   const read=table&&mapping?tablePoints(table,mapping):null;
   // VALUES EDITED BY HAND, after the repairs, on a copy (experiment 214).
-  const editLog=node.params.edits??[],edited=applyFeatureEdits(applyRepairs(read?read.points.features:node.params.data.features??[],node.params.repairs??[]),editsAt(editLog));
-  const emitted=edited.features;
+  // AND THE DATES IN THEIR DECLARED FORM (fepi-1 follow-up, 0.237), the one reading Data quality shows.
+  const editLog=node.params.edits??[],handed=pointsHandedOn(node.params,read?read.points.features:undefined),edited=handed.edited;
+  const emitted=handed.features;
   const tableEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
   value={...node.params.data,features:emitted,sourceNodeId:node.id,sourceKind:'input-points',...(node.params.record?{record:node.params.record}:{}),
     sourceInfo:read?{format:'table',from:tableEdge?.from??''}:structuredClone(node.params.sourceInfo),
@@ -93,7 +96,7 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
       const boundaryID=from?.type==='study_area'?from.params.boundary?.boundaryID:undefined;
       return [{value,...(boundaryID?{boundaryID}:{})}];});
     if(!connected.length)throw new Error(`Connect a study area to "${node.params.label||node.id}": its parts are the layer.`);
-    return areaParts(connected);})():undefined;
+    return {...areaParts(connected),connected};})():undefined;
   const imported=fromAreas?fromAreas.features as typeof node.params.data.features:node.params.data.features;
   if(!imported.length)throw new Error('Import a polygon layer before running.');
   // WHAT THE PRACTITIONER SET ASIDE IN THE FEATURE VIEWER. A read of Greater London's water
@@ -107,6 +110,9 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
   // the cut is last because it changes geometry and nothing after it decides anything.
   const named=applyNames(imported,node.params.names);
   const merged=applyMerges(named,node.params.merges);
+  // EACH UNIT'S AREA AND ITS LAND, where its level is held with its lakes (TODO item 42; the practitioner, 2026-12-26: land
+  // area per unit, for Rate with a denominator). After the merge, so a merged feature adds its units' areas.
+  const landWords=fromAreas?await withUnitAreas(merged,named,node.params.merges,fromAreas.connected):undefined;
   const setAside=new Set(node.params.hidden||[]);
   const features=setAside.size?merged.filter(f=>!setAside.has(String(f.id))):merged;
   if(!features.length)throw new Error(`Every feature in "${node.params.label||node.id}" is `
@@ -153,15 +159,19 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
     ?`<urn:fieldwork:run:${runId}:${node.id}> fw:featuresSetAside ${setAside.size}; `
       +`fw:featuresRead ${imported.length}.\n`
     :'';
+  const landFacts=landWords?`<urn:fieldwork:run:${runId}:${node.id}> fw:unitAreasFrom ${landWords.urls.map(u=>`<${u}>`).join(', ')}; fw:heldIn "boundaries@${landWords.commit}"; `
+    +(landWords.riverUrls.length?`fw:riverAreasFrom ${landWords.riverUrls.map(u=>`<${u}>`).join(', ')}; `:'')
+    +`fw:landAreaCount ${landWords.count}.\n`:'';
   const cutFacts=frame
     ?`<urn:fieldwork:run:${runId}:${node.id}> fw:clippedToReadBox true; `
       +`fw:featuresAfterClip ${shown.length}.\n`
     :'';
-  receipts.push({nodeId:node.id,kind:'computation',facts:facts+kept+cutFacts,rules:'',
-    input:facts+kept+cutFacts,conclusions:[],
+  receipts.push({nodeId:node.id,kind:'computation',facts:facts+kept+landFacts+cutFacts,rules:'',
+    input:facts+kept+landFacts+cutFacts,conclusions:[],
     method:fromAreas
       ? `${features.length} part${features.length===1?'':'s'} of the connected study areas (${fromAreas.levels.join(', ')}), `
         +`${vertices.toLocaleString()} vertices, each with its name, geoBoundaries ID, country and level`
+        +(landWords?`, and its area, its lakes' and its land in km². ${landWords.words}`:'')
     :read
       ? `${features.length} ${read.kinds.join(' and ')} feature`
         +`${features.length===1?'':'s'} read from ${node.params.source?.filename
@@ -226,11 +236,9 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   const {node,receipts,runId}=ctx;
   let value:unknown;
   const p=node.params;
-  const unedited=p.convertOnRun&&p.sourceTable&&p.wide
-    ?wideDataTable(p.sourceTable,{...p.wide,valueField:p.valueField,primaryKey:p.data.primaryKey,secondaryKeys:p.data.secondaryKeys,...(p.unit?{unit:p.unit}:{})})
-    :p.data;
-  // VALUES EDITED BY HAND, on a copy (experiment 214).
-  const tableLog=p.edits??[],editedTable=applyTableEdits(unedited,editsAt(tableLog)),table=editedTable.table;
+  // VALUES EDITED BY HAND, on a copy (experiment 214); then the units confirmed and the date forms declared, read as every
+  // preview below this step reads them (`table-handed-on.ts`).
+  const tableLog=p.edits??[],handed=tableHandedOn(p),editedTable=handed.edited,table=editedTable.table;
   if(!table.rows.length&&p.remote)throw new Error(`This table is fetched from ${p.remote.url} and its rows are not kept `
     +'in the project. Select the step and choose Fetch the table.');
   // A TABLE WHOSE ROWS ARE NOT KEPT, only where it was read from (2026-12-11): a worked example whose source's terms allow
@@ -243,11 +251,9 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   // WHAT THE COLUMNS MEAN TRAVELS WITH THE TABLE, so every step after it can say it; and the receipt records the
   // declarations this run used (experiment 172).
   // A WIDE IMPORT SAYS SO on the table it makes, so rules can read its subjects as the file had them (188).
-  const declared=declaredWide(table,p.wide);
   // A UNIT CONFIRMED FOR A COLUMN OF "4 hours" makes it numeric in that unit; a value in another unit is a finding
-  // (2026-12-08).
-  const united=declaredUnits(declared,p.columns);
-  const columned=p.columns&&Object.keys(p.columns).length?{...united.table,columns:p.columns}:united.table;
+  // (2026-12-08). A DATE FORM DECLARED hands its dates on as year-month-day; a cell that does not fit is a finding (fepi-1).
+  const columned=p.columns&&Object.keys(p.columns).length?{...handed.table,columns:p.columns}:handed.table;
   // WHAT ONE ROW IS, where the practitioner said it (0.231 item 7): a count of the rows is named in it.
   const described=p.record?{...columned,record:p.record}:columned;
   const imported=tableReceipt(node,described,runId);
@@ -260,7 +266,7 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
     for(const [c,u] of Object.entries(units))if(u&&typeof key[c]==='string'){const read=unitNumber(key[c] as string,u);if(read.value!==null)key[c]=read.value;}
     return {...key,[described.valueField]:r.value};});
   const kinds=Object.fromEntries([...Object.keys(described.numericKeys??{}),described.valueField].map(c=>[c,'number' as const]));
-  const issues=tableIssues([...(described.findings??[]),...united.findings,...metadataFindings(described,p.columns,p.dictionaryCheck,p.wide)],
+  const issues=tableIssues([...(described.findings??[]),...handed.findings,...metadataFindings(described,p.columns,p.dictionaryCheck,p.wide)],
     [...described.keys,described.valueField],rowsRead,(column,values)=>profileColumn(column,values,kinds[column],scalesOf(p.columns)[column]));
   // About the table this step brought in: its output, which every step after it names, and which is its table.
   const output=`<urn:fieldwork:run:${runId}:output:${node.id}>`;
@@ -294,4 +300,33 @@ export async function runStudyArea(ctx:StepContext<'study_area'>):Promise<unknow
   if(!ready)throw new Error('The reasoner did not confirm the study-area input contract.');
   receipts.push({nodeId:node.id,...n3,conclusions});
   value={kind:'study-area',areaId:`urn:fieldwork:area:${node.id}`,geometryId:`urn:fieldwork:geometry:${node.id}`,boundary:structuredClone(node.params.geometry),...(node.params.countryOutline?{contextOutline:structuredClone(node.params.countryOutline.geometry)}:{}),...areaCountries(node.params),bounds:geometryBounds(node.params.geometry!),label:node.params.label,selectionMode:node.params.selectionMode,ready,rows:[],centers:[],source:'User-drawn geometry in CRS84'};return value;
+}
+
+/** THE HELD LIST'S COLUMNS ON EACH FEATURE of a layer made of study areas' units, where a connected area was picked from a
+ *  level held with its lakes. Nothing is added where none is, so a layer of other levels is as it was. A feature merged
+ *  from units adds their areas; one whose units are not all in one held list gets the columns empty. */
+async function withUnitAreas(features:{id:string;properties?:Record<string,unknown>}[],named:readonly {id:string;properties?:Record<string,unknown>}[],
+  merges:readonly (readonly string[])[]|undefined,connected:readonly {value:AreaValue;boundaryID?:string}[]):Promise<{words:string;urls:string[];riverUrls:string[];commit:string;count:number}|undefined>{
+  const {heldWaterLevel,heldUnitAreas,unitAreaColumns}=await import('./held-water.js');
+  const held=[...new Set(connected.map(c=>c.boundaryID).filter((b):b is string=>!!b&&!!heldWaterLevel(b)))];
+  if(!held.length)return undefined;
+  // WHICH LEVEL EACH UNIT IS FROM: a unit's id names it within its level, and each connected area knows its level.
+  const levelOf=new Map<string,string|undefined>();
+  for(const c of connected)for(const u of c.value.units??[])levelOf.set(u.id,c.boundaryID);
+  const lists=new Map<string,Awaited<ReturnType<typeof heldUnitAreas>>>();
+  for(const b of held)lists.set(b,await heldUnitAreas(b));
+  const unitOf=new Map(named.map(f=>[String(f.id),String(f.properties?.id??f.id)]));
+  const groupOf=new Map<string,string[]>();
+  for(const g of merges??[])if(g.length>1)groupOf.set(String(g[0]),g.map(String).filter(id=>unitOf.has(id)));
+  let count=0;
+  for(const f of features){
+    const units=(groupOf.get(String(f.id))??[String(f.id)]).map(id=>unitOf.get(id)??id);
+    const levels=new Set(units.map(u=>levelOf.get(u)));
+    const list=levels.size===1?lists.get([...levels][0]??''):undefined;
+    const columns=unitAreaColumns(list?units:[],list?.areas??new Map(),list?.rivers);
+    if(columns.land_km2!==null)count++;
+    f.properties={...(f.properties??{}),...columns};
+  }
+  const read=[...lists.values()].filter((l):l is NonNullable<typeof l>=>!!l);
+  return {words:read.map(l=>l.words).join(' '),urls:read.map(l=>l.url),riverUrls:read.flatMap(l=>l.riverUrl?[l.riverUrl]:[]),commit:read[0]!.commit,count};
 }

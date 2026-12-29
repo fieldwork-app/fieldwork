@@ -27,7 +27,7 @@ test('a draft shows each embedded picture from an object URL, not as text in the
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   const view=page.locator('#publication-view');
   await expect(view.locator('.publication-page')).toBeVisible();
   const seen=await view.evaluate(v=>({inline:(v.innerHTML.match(/data:image\//g)||[]).length,
@@ -71,7 +71,7 @@ test('the Notes tab shows each embedded picture from an object URL, not as text 
   expect(seen.inline,'no picture held as text in the page').toBe(0);
   expect(seen.objects,'the pictures are still there, from object URLs').toBeGreaterThan(0);
   // CLOSING THE DRAFT DOES NOT TAKE THEM FROM THE NOTES TAB.
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   await expect(page.locator('#publication-view .publication-page')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#publication-view')).toBeHidden();

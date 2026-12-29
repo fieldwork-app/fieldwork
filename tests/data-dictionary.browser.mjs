@@ -31,7 +31,7 @@ test('a dictionary imported with the table is kept, viewed, proposes each column
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('age');
   for(const key of ['case_ID','gender','class'])await page.locator(`#table-keys input[value="${key}"]`).check();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
 
   // KEPT, AND STILL THERE after a reload: the file travels by its digest, like the table's.
   await expect(page.locator('[data-table-dictionary]')).toHaveText('Data dictionary: hagelloch-dictionary.csv, 4 variables.');

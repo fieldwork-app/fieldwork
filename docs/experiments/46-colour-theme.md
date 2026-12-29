@@ -1,6 +1,6 @@
 # Developmental evaluation: colour theme
 
-_Created 2026-10-08 · Updated 2026-10-14_
+_Created 2026-10-08 · Updated 2026-12-24_
 
 Date: October 8, 2026. Status: implemented locally; validation record below. The
 interface now offers light, dark, or following the device, defaulting to the
@@ -37,6 +37,8 @@ An earlier comparison reported 5.4% and was wrong: `flow.css` is bundled into
 `build/canvas.css` by `canvas.tsx`, so swapping stylesheets without rebuilding
 left the page using tokenised CSS with no token definitions. A measurement
 method needs checking before its result is believed.
+
+**Superseded 2026-12-24 (ui-9, 0.237).** The numbered layer is gone: every theme now states one value per colour family, Light taking each family's main value, darkened in its own hue where a text family fell short of 4.5:1. The canvas role colours, the port colours and the halos keep their exact values as named tokens. See the UI/UX audit, `ui-9`, and `validate:theme-tokens`.
 
 ## A114: the attribute states the choice, not the outcome
 

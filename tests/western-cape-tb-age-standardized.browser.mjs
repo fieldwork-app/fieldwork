@@ -81,7 +81,7 @@ test('Western Cape: rifampicin resistance by sex standardized directly by age gr
   await keepColumns(page,'table-values',['total_tested','rif_resistant']);
   await page.locator('#table-unit').fill('people');
   await expect(page.locator('#table-status')).toContainText('29 rows');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,tested,'Records tested and rifampicin resistant, by age group and sex');
 
   // 2. THE REFERENCE: everyone tested, by age group, whatever their sex.

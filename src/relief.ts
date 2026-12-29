@@ -5,6 +5,7 @@
  *  AT THE DRAWN SIZE. The raster is drawn at most `MAX_IMAGE_SIDE` pixels a side, each the mean of the cells under it
  *  (raster-image.ts); the hillshade is computed on that same drawn grid, its cells as wide as the pixels, so shade and
  *  colour fall on the same pixel and a national raster costs what its image costs. The cells themselves are unchanged. */
+import {drawableGrid} from './raster-drawable.js';
 import {MAX_IMAGE_SIDE,rasterImageFactor} from './raster-panels.js';
 import type {RasterGrid} from './raster.js';
 // THE ENGINE AND THE WRITER ARE LOADED WHEN A HILLSHADE IS COMPUTED: raster-image.ts imports `shadeColour` from here and
@@ -39,8 +40,9 @@ function drawnHeights(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide:number):
 
 /** The hillshade of a height raster in metres on a latitude-longitude grid, at the size it is drawn. */
 export async function hillshadeOf(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide=MAX_IMAGE_SIDE):Promise<DrawnRelief>{
+  // A UTM RASTER IS SHADED ON ITS DRAWN COPY (gis-2; src/raster-drawable.ts), at the size it is drawn.
+  grid=drawableGrid(grid,maxSide,'value');
   const m=grid.metadata;
-  if(m.crs&&m.crs!=='EPSG:4326')throw new Error(`Hillshade is drawn for a raster in EPSG:4326; this one is ${m.crs}.`);
   const drawn=drawnHeights(grid,maxSide);
   const [ox,oy]=m.origin as [number,number],[rx,ry]=m.resolution as [number,number];
   const resolution:[number,number]=[rx*drawn.factor,ry*drawn.factor];

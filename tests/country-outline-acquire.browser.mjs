@@ -55,7 +55,7 @@ test('the country outline is offered below ADM0, fetched simplified, and kept wi
   await expect(page.locator('#area-map')).not.toHaveAttribute('data-country-outline','drawn');
   await page.locator('#area-country-outline').check();
   await expect(page.locator('#area-map')).toHaveAttribute('data-country-outline','drawn',{timeout:20000});
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
     .nodes.find(n=>n.type==='study_area').params.countryOutline);
   expect(kept?.provenance.boundaryID).toBe('COD-ADM0-95928705');

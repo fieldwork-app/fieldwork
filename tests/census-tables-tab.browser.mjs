@@ -36,8 +36,8 @@ test('a census table is read with its data dictionary, checked against the pin, 
   // THE UNIT FROM THE DICTIONARY (2026-11-20), not typed: men, women and total are all "persons".
   await expect(page.locator('#table-unit')).toHaveValue('persons');
   await expect(page.locator('#table-unit-from')).toContainText('From the data dictionary');
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   const cod=catalogue.countries.find(c=>c.iso3==='COD');
   await expect.poll(async()=>(await storedTable(page)).remote?.sha256).toBe(cod.counts.sha256);
   const params=await storedTable(page);
@@ -60,7 +60,7 @@ test('a census table whose bytes differ from the pin is refused, and nothing is 
   await page.locator('#table-tab-census').click();
   await page.locator('[data-census="RWA"]').click();
   await expect(page.locator('#table-error')).toContainText('is not the file Fieldwork pinned');
-  await expect(page.locator('#table-save')).toBeDisabled();
+  await expect(page.locator('#table-dialog #config-apply')).toBeDisabled();
 });
 
 test('the tabs answer the arrow keys, and the tab last used is remembered on this device',async({page})=>{test.skip(!!skip,skip);
@@ -72,7 +72,7 @@ test('the tabs answer the arrow keys, and the tab last used is remembered on thi
   await expect(page.locator('#table-url')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#table-tab-census')).toBeFocused();
-  await page.locator('#table-cancel').click();
+  await page.locator('#table-dialog #config-cancel').click();
   await page.locator('#node-library [data-add="table_input"]').click();
   await page.locator('#configure-step').click();
   await expect(page.locator('#table-tab-census')).toHaveAttribute('aria-selected','true');
@@ -110,8 +110,8 @@ test('a reopened step given another census table starts from that table\'s defau
   await expect(page.locator('#table-error')).toBeHidden();
   await expect(page.locator('#table-status')).toContainText('read as a list');
   await page.locator('#table-values input[value="men"]').check();
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   // Reopened and given DR Congo's table: its own defaults, "total" a value.
   await page.locator('#configure-step').click();
   await page.locator('#table-tab-census').click();
@@ -137,8 +137,8 @@ test('a census read long names its value, and the step reopens with the name',as
   await page.locator('#table-keys input[value="geoboundaries_name"]').check();
   await page.locator('#table-long-value-name').fill('population');await page.locator('#table-long-value-name').press('Tab');
   await expect(page.locator('#table-after')).toContainText('population');
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   await expect.poll(async()=>(await storedTable(page)).valueField).toBe('population');
   expect((await storedTable(page)).valueColumn).toBe('total');
   await page.locator('#configure-step').click();
@@ -171,8 +171,8 @@ test('a country offering a table per level has a button for each',async({page})=
   await expect(page.locator('#table-census-says')).toContainText('NGA/lgas-columns.csv', {timeout:60000});
   await expect(page.locator('#table-values input[value="total"]')).toBeChecked();
   await expect(page.locator('#table-keys input[value="geoboundaries_name"]')).toBeChecked();
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   await expect.poll(async()=>(await storedTable(page)).remote?.sha256).toBe(nga.more[0].counts.sha256);
   expect(errors).toEqual([]);
 });

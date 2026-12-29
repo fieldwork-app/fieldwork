@@ -52,7 +52,6 @@ export interface SelectorElements {
   '#result-count':HTMLSpanElement;
   '#result-quality':HTMLButtonElement;
   '#workflow-template':HTMLSelectElement;
-  '#area-close':HTMLButtonElement;
   '#draw-bbox':HTMLButtonElement;
   '#draw-polygon':HTMLButtonElement;
   '#area-finish':HTMLButtonElement;
@@ -60,10 +59,7 @@ export interface SelectorElements {
   '#area-clear':HTMLButtonElement;
   '#area-fit':HTMLButtonElement;
   '#area-use-bounds':HTMLButtonElement;
-  '#area-cancel':HTMLButtonElement;
-  '#area-apply':HTMLButtonElement;
   '#close-help':HTMLButtonElement;
-  '#replace-data':HTMLButtonElement;
   '#add-point-input':HTMLButtonElement;
   '#remove-point-input':HTMLButtonElement;
   '#duplicate-node':HTMLButtonElement;
@@ -101,11 +97,12 @@ export interface SelectorElements {
   '#node-search':HTMLInputElement;
   '#result-search':HTMLInputElement;
   '#workflow-file':HTMLInputElement;
-  '#geojson-file':HTMLInputElement;
   '#area-file-input':HTMLInputElement;
   '#area-file-name-key':HTMLInputElement;
   '#area-file-pick':HTMLButtonElement;
   '#area-file-status':HTMLElement;
+  '#area-file-layer':HTMLSelectElement;
+  '#area-file-layer-row':HTMLElement;
   '#project-examples-list':HTMLElement;
   '#area-online':HTMLInputElement;
   '#area-west':HTMLInputElement;
@@ -130,7 +127,6 @@ export interface SelectorElements {
   '#pin-latitude':HTMLInputElement;
   '#pin-pair-key':HTMLInputElement;
   '#map':SVGSVGElement;
-  '#area-dialog':HTMLDialogElement;
   '#help-dialog':HTMLDialogElement;
   '#input-dialog':HTMLDialogElement;
   '#coverage-exclude-form':HTMLFormElement;

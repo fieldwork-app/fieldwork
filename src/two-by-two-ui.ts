@@ -63,19 +63,27 @@ export function trendScoresOf(d:TwoByTwoDraft):{value:string;score:number}[]{
 }
 
 /** THE INSPECTOR'S ONE SENTENCE. */
-export function twoByTwoSettingsSentence(p:Params):string{
+export function twoByTwoSettingsSentence(p:Params,design?:{weight?:string;stratum?:string;cluster?:string}):string{
   const rates=p.unitsAtRiskValue!==undefined;
   const exposures=p.exposureColumns?.length?p.exposureColumns:[p.exposureColumn].filter(Boolean);
   if(!exposures.length||!p.exposed||!p.unexposed||!p.outcomeColumn||!p.caseValue||!(rates?p.unitsAtRiskValue:p.nonCaseValue))
     return 'Map the table onto the two-by-two, in Configure…';
   const of=exposures.length>1?`${exposures.length} exposures (${exposures.join(', ')})`:exposures[0];
   return rates
-    ?`${p.caseValue} per ${p.unitsAtRiskValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}; ${p.level}% intervals.`
+    ?`${p.caseValue} per ${p.unitsAtRiskValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}; ${p.level}% intervals`+underDesign(p,design)+'.'
     :`${p.caseValue} against ${p.nonCaseValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}, `
       +`${p.rowsAreSubjects?'each row one subject':'each row a count'}`
-      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched in pairs by ${p.matchColumn}`:''}`
+      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched by the sets of ${p.matchColumn}`:''}`
       +`${p.trendScores?.length?`, a trend over ${p.trendScores.length} scored levels`:''}`
-      +`${p.populationCoverage!==undefined?`, vaccine effectiveness by the screening method at ${p.populationCoverage}% coverage`:''}; ${p.level}% intervals.`;
+      +`${p.populationCoverage!==undefined?`, vaccine effectiveness by the screening method at ${p.populationCoverage}% coverage`:''}; ${p.level}% intervals`
+      +underDesign(p,design)+'.';
+}
+/** THE DESIGN DESCRIBE COLUMNS… DECLARED (data-2): the measures under it, or that this layout is not estimated under it. */
+function underDesign(p:Params,design:{weight?:string;stratum?:string;cluster?:string}|undefined):string{
+  const named=[design?.weight&&`weight ${design.weight}`,design?.stratum&&`stratum ${design.stratum}`,design?.cluster&&`cluster ${design.cluster}`].filter(Boolean);
+  if(!named.length)return '';
+  const one=p.unitsAtRiskValue===undefined&&p.rowsAreSubjects&&!p.stratumColumn&&!p.matchColumn&&(p.exposureColumns?.length??1)<=1;
+  return one?`, and under the survey’s declared design (${named.join(', ')})`:'; the table declares a survey’s design, and this layout is not estimated under it';
 }
 
 export interface TwoByTwoConfigView {

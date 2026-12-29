@@ -18,7 +18,9 @@
     "src/chart-output.ts",
     "src/raster-limits.ts",
     "src/point-layers.ts",
-    "src/polygon-layer.ts"
+    "src/polygon-layer.ts",
+    "src/case-series.ts",
+    "kernel/src/donut.rs"
   ],
   "measuredAt": "2026-11-05",
   "caps": [
@@ -438,9 +440,33 @@
       "unit": "point records",
       "kind": "discovery",
       "basis": "measured",
-      "evidence": "Measured 2026-11-19 in Chromium on the development Mac, tests/measure-point-count.browser.mjs (MEASURE_POINTS, MEASURE_VIA=file): points spread over about a degree around Kinshasa, inside a drawn study area, run on their own to a static map, an interactive map and a table, each timed from Run to the figure on screen. At 250,000 the static map ran in 18 s and drew in 19 s, and the table ran in 10 s and drew in 5.5 s; the page answered a click within 2.5 s after each. Equal to the table limit, so a table of points that can be read can be drawn. Before, 2,000 combined across a map's point layers and on every point import, chosen.",
-      "refuses": "Point data of more than 250,000 records, from a file, pins, generated points or reprojection; a map or table given more than that.",
+      "evidence": "Measured 2026-11-19 in Chromium on the development Mac, tests/measure-point-count.browser.mjs (MEASURE_POINTS, MEASURE_VIA=file): points spread over about a degree around Kinshasa, inside a drawn study area, run on their own to a static map, an interactive map and a table, each timed from Run to the figure on screen. At 250,000 the static map ran in 18 s and drew in 19 s, and the table ran in 10 s and drew in 5.5 s; the page answered a click within 2.5 s after each. Equal to the table limit, so a table of points that can be read can be drawn. Before, 2,000 combined across a map's point layers and on every point import, chosen. Measured again 2026-12-27 through Point grid (scripts/probes/point-grid-pushed.mjs): a grid run to a map and a table at 94,075 points in 10.6 s and at 290,487 points (Sierra Leone at 500 m) in 28 s, the map drawn in 6.6 s, the page answering within 40 ms, with about 2.2 GB of heap. Found that day: this limit was not applied on the way into a map or a table, only where Point data reads its records; Point grid now applies it.",
+      "refuses": "Point data of more than 250,000 records, from a file, pins, generated points or reprojection; and a Point grid that would make more than that.",
       "liftTest": "Measure 500,000 points the same way. A table of more than 250,000 rows cannot be made, so the file route is the one to try; the interactive map has its own, lower limit."
+    },
+    {
+      "id": "series-periods",
+      "constant": "MAX_SERIES_PERIODS",
+      "iri": "urn:fieldwork:cap:series-periods",
+      "value": 150000,
+      "unit": "periods of a case series",
+      "kind": "discovery",
+      "basis": "measured",
+      "evidence": "Measured 2026-12-27 in Chromium on the development Mac, scripts/probes/case-series-pushed.browser.mjs: 30 cases in March 2024 and one date pushed back, by the hour, imported as a workflow and run to a Chart. 50,000 periods ran in 1.7 s and drew in 5.7 s (364 MB of heap); 100,000 in 3.5 s and 11 s (703 MB); 150,000 in 5.2 s and 18 s (1.1 GB). 200,000 crashed the tab once and ran once (24 s to draw, 1.4 GB); 300,000 ran once (47 s, 1.7 GB); at 450,000 and 600,000 the run completed and the page did not answer a click within 15 s; a century by the hour (876,577) left the tab unanswering for more than 10 minutes and failed at the browser's longest string. Set at the largest measured without a failure. Before, 5,000 periods, chosen against a mistyped date, which refused 14 years by the day and one year by the hour.",
+      "refuses": "A case series of more than 150,000 periods, and a record whose span alone walks more than that, each naming the dates to check.",
+      "liftTest": "Measure 200,000 and 300,000 again, and on a laptop of 8 GB; a receipt that writes a long series compactly would move the failure, and is the change to try."
+    },
+    {
+      "id": "several-days",
+      "constant": "SEVERAL_DAYS",
+      "iri": "urn:fieldwork:cap:several-days",
+      "value": 3,
+      "unit": "days in a period of several days",
+      "kind": "artefact",
+      "basis": "undderived",
+      "evidence": "Chosen as the default length of a period of several days, where Cases by period is asked for one and given no length.",
+      "refuses": "Nothing. It is a default the practitioner changes in Configure.",
+      "liftTest": "Not applicable: a default for a setting, not a limit on data."
     },
     {
       "id": "interactive-marks",
@@ -513,6 +539,18 @@
       "refuses": "A polygon file, or an OpenStreetMap area read, whose features pass 6 million vertices in all.",
       "liftTest": "Coordinates held more compactly (370 to 550 bytes are held per vertex today, where its two numbers are 16): push again, and set from the new brink.",
       "kind": "platform"
+    },
+    {
+      "id": "donut-draws",
+      "constant": "MAX_DRAWS_PER_POINT",
+      "iri": "urn:fieldwork:cap:donut-draws",
+      "value": 1000000,
+      "unit": "draws for one point moved in a donut",
+      "kind": "artefact",
+      "basis": "derived",
+      "evidence": "Derived from the measurement in kernel/src/donut.rs, Chromium on the development Mac: the draws a point takes are its ring's area over the allowed ground's, and a strip of 1 cm took 96,216 draws in 50 ms, 0.1 mm 3.2 million in 1.6 s and 10 um 47 million in 22 s. A million draws is about half a second for one point. It is the backstop to the measured floor MIN_REACHABLE_SPAN_M (0.5 m, about 1,500 draws), for ground wide enough at the heights the floor is measured at and almost nowhere else.",
+      "refuses": "No data. A point whose million draws find no allowed ground is moved anyway and flagged as one whose ring reaches nothing, as a point whose ring reaches no ground has always been.",
+      "liftTest": "Count the draws taken by the thinnest allowed ground in a real study area; a draw that samples only the allowed ground, rather than rejecting the rest, would remove the bound."
     }
   ],
   "kindVocabulary": {

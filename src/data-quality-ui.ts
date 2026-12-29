@@ -18,7 +18,7 @@
 import type {Escape} from './types.js';
 import {ISSUE_LABEL} from './data-issues.js';
 import {profileColumn,columnStates,histogram,type ColumnKind,type ColumnProfile,type ColumnScale} from './column-profile.js';
-import {SCALE_WORDS} from './column-metadata.js';
+import {SCALE_WORDS,DESIGN_ROLE_WORDS} from './column-metadata.js';
 
 export interface QualityRepair {column:string; to:ColumnKind; cast:number; unreadable:string[]; at:string}
 export interface QualityView {
@@ -93,6 +93,7 @@ export function openDataQuality(first:QualityView,esc:Escape):void{
   const shape=(p:ColumnProfile)=>{
     const rows:string[]=[];
     if(p.scale)rows.push(`<tr><th>Scale</th><td>${SCALE_WORDS[p.scale]}</td></tr>`);
+    if(p.role)rows.push(`<tr><th>In the survey's design</th><td>${DESIGN_ROLE_WORDS[p.role]}</td></tr>`);
     if(p.numeric)rows.push(`<tr><th>Range</th><td>${esc(trim(p.numeric.min))} to ${esc(trim(p.numeric.max))}, median ${esc(trim(p.numeric.median))}</td></tr>`
       +`<tr><th>Middle half</th><td>${esc(trim(p.numeric.q1))} to ${esc(trim(p.numeric.q3))}</td></tr>`
       +`<tr><th>${ISSUE_LABEL.BeyondFence}</th><td>${p.numeric.beyondFence} value${p.numeric.beyondFence===1?'':'s'}`

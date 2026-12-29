@@ -19,8 +19,8 @@ test('a table is saved by reference, comes back whole after a reload, and runs',
   await page.locator('#table-file').setInputFiles({name:'many.csv',mimeType:'text/csv',buffer:Buffer.from(CSV)});
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('visits');
-  await page.locator('#table-save').click();
-  await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
 
   // Saved: a reference, no rows, and a small stored workflow.
   const stored=await page.evaluate(()=>{const raw=localStorage.getItem('fieldwork-workflow-v1');

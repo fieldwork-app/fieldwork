@@ -1,3 +1,4 @@
+import {heldWaterWords} from './held-water.js';
 import {geodesicMetres} from './earth.js';
 import {kernelHere} from './kernel-handle.js';
 import {issueFacts} from './data-issues.js';
@@ -128,7 +129,7 @@ export function keptSentence(r:BoundedDonut):string{
     +(out.length?` Not inside any polygon to begin with, moved without the boundary: ${names(out)}.`:'')
     +(far.length?` Ring reaches no ground inside and out of water, moved without it: ${names(far)}.`:'');
 }
-export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_points_to_h3_cell'>,runId:string,sourceId:string,inputCount:number,output:PointCollection|Polygons,input?:PointCollection,bounds?:{result:BoundedDonut;within?:string;water?:string}):Receipt{
+export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_points_to_h3_cell'>,runId:string,sourceId:string,inputCount:number,output:PointCollection|Polygons,input?:PointCollection,bounds?:{result:BoundedDonut;within?:string;water?:string;heldWater?:import('./held-water.js').HeldWater}):Receipt{
   const activity=`urn:fieldwork:run:${runId}:output:${node.id}:activity`,entity=`urn:fieldwork:run:${runId}:output:${node.id}`;
   const type=node.type==='donut_geomask'?'DonutGeomasking':'HexAggregation';
   const features=node.type==='donut_geomask'?(output as PointCollection).features:(output as Polygons).features;
@@ -140,6 +141,9 @@ export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_poin
     +(band?`; fw:displacementMinimum ${metres(band.minimum)}; fw:displacementMedian ${metres(band.median)}; fw:displacementMaximum ${metres(band.maximum)}`:'')
     +(k?`; fw:ownOriginalNearestCount ${k.ownNearest}; fw:spatialKMedian ${k.median}`:'')
     +(bounds?(bounds.within?`; fw:keptWithin <urn:fieldwork:run:${runId}:output:${bounds.within}>`:'')+(bounds.water?`; fw:keptOutOfWater <urn:fieldwork:run:${runId}:output:${bounds.water}>`:'')
+      // THE HELD WATER, NAMED BY ITS SOURCE (TODO item 42): no step of the workflow drew it, so the receipt says where it is.
+      +(bounds.heldWater?`; fw:keptOutOfWater <${bounds.heldWater.source.url||'urn:fieldwork:held-water'}>; fw:waterSource ${JSON.stringify(`${bounds.heldWater.source.name} ${bounds.heldWater.source.version}`.trim())}; `
+        +`fw:lakeCount ${bounds.heldWater.source.lakes}; fw:heldIn ${JSON.stringify(`boundaries@${bounds.heldWater.source.commit} ${bounds.heldWater.source.level}`)}`:'')
       +`; fw:redrawCount ${bounds.result.redraws}; fw:redrawnPointCount ${bounds.result.redrawn}; fw:notKeptCount ${bounds.result.notKept.length}`:'')
     :`fw:h3Resolution ${node.params.resolution}; fw:minimumOccupancy ${node.params.minOccupancy}`;
   let facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n<${activity}> a fw:${type}, prov:Activity; prov:used <urn:fieldwork:run:${runId}:output:${sourceId}>; ${parameters}; fw:inputCount ${inputCount}; fw:outputCount ${outputCount}.\n<${entity}> a ${node.type==='donut_geomask'?'fw:MovedPointDataset':'fw:HexCellDataset'}, geo:FeatureCollection, prov:Entity; fw:recordCount ${outputCount}; prov:wasGeneratedBy <${activity}>; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:output:${sourceId}>.\n`;
@@ -155,7 +159,7 @@ export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_poin
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method:node.type==='donut_geomask'?'Reproducible educational displacement; seeded noncryptographic generator; no privacy guarantee.'
     +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, along the geodesic on the WGS84 ellipsoid.`:'')
     +(k?` Nearest original its own: ${k.ownNearest} of ${k.count} moved points; originals at least as near, median ${k.median}.`:'')
-    +(bounds?` ${keptSentence(bounds.result)}`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
+    +(bounds?` ${keptSentence(bounds.result)}`:'')+(bounds?.heldWater?` Kept out of water: ${heldWaterWords(bounds.heldWater)}`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
 }
 /** WHAT THE DRAWING OF THE MOVES SAYS, as its note in the notes and its caption in a gallery (TODO item 43). */
 export function donutMovesSentence(count:number,innerM:number,outerM:number):string{

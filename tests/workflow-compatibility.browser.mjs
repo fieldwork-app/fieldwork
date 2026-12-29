@@ -37,9 +37,10 @@ test('frozen workflow restores typed data, area enrichment and real EYE decision
   ]);
   assert.deepEqual(map.boundary,fixture.nodes[0].params.geometry);
   assert.equal(map.spatialReference.geometryCRS,'OGC:CRS84');
-  // On the WGS84 ellipsoid with geodesic edges: GeographicLib 2.2.0's PolygonArea, run 2026-12-03, not a snapshot of
-  // Fieldwork's own output (a spherical rectangle before gis-kernel-6).
-  const expected=4483984.888271332;
+  // On the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON draws it (gis-3, 2026-12-25):
+  // pyproj 3.8.0's Geod.polygon_area_perimeter on the edges cut at 1e-4 degrees, as lab check 05 measures, not a
+  // snapshot of Fieldwork's own output. Geodesic edges, measured until 2026-12-25, gave 4483984.888271332.
+  const expected=4483984.866366468;
   assert.ok(Math.abs(map.measurement.squareMetres-expected)/expected<1e-9);
   // The migrated node keeps its id: the file said `coverage`, and a rewrite that renamed nodes
   // would break every edge and every reference pointing at it.

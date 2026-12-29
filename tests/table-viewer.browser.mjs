@@ -78,7 +78,7 @@ test('a table longer than one page can be paged to its last row',async({page})=>
   await page.locator('#configure-step').click();
   const csv='task,start\n'+Array.from({length:2500},(_,i)=>`t${i+1},2026-01-01`).join('\n')+'\n';
   await page.locator('#table-file').setInputFiles({name:'tasks.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   await page.locator('#quick-look').click();
   const dialog=page.locator('#table-viewer');

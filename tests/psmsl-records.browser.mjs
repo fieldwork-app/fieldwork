@@ -23,7 +23,7 @@ const keep=async(page,id,keys)=>{
   const wanted=keys.split(/,\s*/);
   for(const box of await page.locator('dialog[open] #table-keys input[type=checkbox]:enabled').all())
     await box.setChecked(wanted.includes(await box.getAttribute('value')));
-  await page.locator('#table-save').click();await expect(page.locator('#table-save')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();await expect(page.locator('#table-dialog #config-apply')).toBeHidden();
   await expect.poll(async()=>(await storedTable(page)).data?.rows?.length??0).toBeGreaterThan(0);
   return (await storedTable(page)).data;
 };

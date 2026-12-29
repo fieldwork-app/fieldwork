@@ -371,9 +371,16 @@ fw:CombinedArea a owl:Class;
   rdfs:comment "Union of areas in a projected CRS. Answers whether anywhere is covered, not how well: two areas overlapping meant two things reached the same ground, and combining them discards that along with whatever distinguished the parts.".
 fw:partCount a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Number of areas combined".
-fw:combinedPieceCount a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:nonNegativeInteger;
+fw:combinedPieceCount a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Separate pieces in the result";
   rdfs:comment "Areas that do not touch stay separate, so this is not always one.".
+# Dissolve by a column (gis-5, 2026-12-26): one polygon per value of a column, with the sums of chosen number columns.
+fw:groupedBy a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:string;
+  rdfs:label "Column the areas were combined by".
+fw:groupCount a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Polygons in the result, one per value of the column".
+fw:summedColumn a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:string;
+  rdfs:label "Number column added up over the parts of each polygon".
 fw:partsAreaSquareMetres a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:decimal;
   rdfs:label "Summed area of the parts, in square metres".
 fw:combinedAreaSquareMetres a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:decimal;
@@ -479,6 +486,22 @@ fw:keptWithin a owl:ObjectProperty;
   rdfs:comment "The study area or polygon layer a donut's points were kept within: each was drawn again until it landed strictly inside the polygon it started in. From 2026-12-20.".
 fw:keptOutOfWater a owl:ObjectProperty;
   rdfs:comment "The polygon layer of water a donut's points were kept out of: a draw on or inside any of its polygons was drawn again. From 2026-12-20.".
+# THE HELD WATER (TODO item 42, 2026-12-26): where no water layer is connected, the lakes the boundaries repository holds for
+# a picked study area, named by their source, how many, and the commit and level they were read at.
+fw:waterSource a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "The published source of the water a donut's points were kept out of, with its version, where no step of the workflow drew it.".
+fw:lakeCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "How many lakes of the held water lie in the study area's units.".
+fw:heldIn a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "The repository commit and level the held water, or the held unit areas, were read at.".
+# LAND AREA PER UNIT (TODO item 42, 2026-12-26): a polygon layer of a held level's units carries each unit's area, its lakes'
+# and its land, from the level's list.
+fw:unitAreasFrom a owl:ObjectProperty;
+  rdfs:comment "The held list of unit and lake areas a polygon layer's unit_km2, lake_km2 and land_km2 columns were read from.".
+fw:riverAreasFrom a owl:ObjectProperty;
+  rdfs:comment "The held list of OpenStreetMap river areas per unit a polygon layer's river_km2 and river_km2_not_lake columns were read from, and that land_km2 leaves out.".
+fw:landAreaCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "How many features of a polygon layer were given a land area from the held list.".
 fw:redrawCount a owl:DatatypeProperty;
   rdfs:comment "How many draws a bounded donut made again, over all its points, because a draw landed outside the boundary or in water. No cut-off: every count is reported.".
 fw:redrawnPointCount a owl:DatatypeProperty;
@@ -1159,6 +1182,10 @@ fw:drawnAs a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:label "drawn as"@en;
   rdfs:comment "How a map drew rasters in panels side by side (experiment 212): the quantity a cell's shade shows, how many source cells a drawn cell holds at most, and that one set of classes covers every panel. Stated so a figure's scale can be read from its receipt."@en.
 
+fw:drawnFrom a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:label "drawn from"@en;
+  rdfs:comment "Where a map's picture of a raster in a projected grid came from (gis-2): the UTM zone its cells were taken out of, onto longitude and latitude by nearest cell, for drawing only. Every measure reads the raster's own cells."@en.
+
 # The two metrics these measurements are of, and the dimensions they sit in. DQV deliberately
 # does not say what quality means -- it is a frame -- so the dimensions are named here.
 #
@@ -1541,6 +1568,11 @@ fw:boundaryPointsKept a owl:DatatypeProperty; rdfs:range xsd:boolean.
 fw:insideCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger.
 fw:boundaryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger.
 fw:outsideCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger.
+# Against a polygon layer (gis-5, 2026-12-26): whether the points no polygon holds were kept, with empty tags, and
+# each column of the polygon layer copied onto the points kept.
+fw:outsidePointsKept a owl:DatatypeProperty; rdfs:range xsd:boolean.
+fw:carriedColumn a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "A column of the polygon layer whose value was copied onto each point from the polygon holding it."@en.
 
 # HOW a map distinguished one thing from another, not only WHAT it drew.
 #
@@ -2243,9 +2275,29 @@ fw:capValueInForce a owl:DatatypeProperty;
   fw:capValue 250000;
   fw:capUnit "point records";
   fw:capBasis "measured";
-  fw:capEvidence "Measured 2026-11-19 in Chromium on the development Mac, tests/measure-point-count.browser.mjs (MEASURE_POINTS, MEASURE_VIA=file): points spread over about a degree around Kinshasa, inside a drawn study area, run on their own to a static map, an interactive map and a table, each timed from Run to the figure on screen. At 250,000 the static map ran in 18 s and drew in 19 s, and the table ran in 10 s and drew in 5.5 s; the page answered a click within 2.5 s after each. Equal to the table limit, so a table of points that can be read can be drawn. Before, 2,000 combined across a map's point layers and on every point import, chosen.";
-  fw:capRefuses "Point data of more than 250,000 records, from a file, pins, generated points or reprojection; a map or table given more than that.";
+  fw:capEvidence "Measured 2026-11-19 in Chromium on the development Mac, tests/measure-point-count.browser.mjs (MEASURE_POINTS, MEASURE_VIA=file): points spread over about a degree around Kinshasa, inside a drawn study area, run on their own to a static map, an interactive map and a table, each timed from Run to the figure on screen. At 250,000 the static map ran in 18 s and drew in 19 s, and the table ran in 10 s and drew in 5.5 s; the page answered a click within 2.5 s after each. Equal to the table limit, so a table of points that can be read can be drawn. Before, 2,000 combined across a map's point layers and on every point import, chosen. Measured again 2026-12-27 through Point grid (scripts/probes/point-grid-pushed.mjs): a grid run to a map and a table at 94,075 points in 10.6 s and at 290,487 points (Sierra Leone at 500 m) in 28 s, the map drawn in 6.6 s, the page answering within 40 ms, with about 2.2 GB of heap. Found that day: this limit was not applied on the way into a map or a table, only where Point data reads its records; Point grid now applies it.";
+  fw:capRefuses "Point data of more than 250,000 records, from a file, pins, generated points or reprojection; and a Point grid that would make more than that.";
   fw:capLiftTest "Measure 500,000 points the same way. A table of more than 250,000 rows cannot be made, so the file route is the one to try; the interactive map has its own, lower limit.".
+
+<urn:fieldwork:cap:series-periods> a fw:Cap;
+  rdfs:label "series-periods";
+  fw:capKind "discovery";
+  fw:capValue 150000;
+  fw:capUnit "periods of a case series";
+  fw:capBasis "measured";
+  fw:capEvidence "Measured 2026-12-27 in Chromium on the development Mac, scripts/probes/case-series-pushed.browser.mjs: 30 cases in March 2024 and one date pushed back, by the hour, imported as a workflow and run to a Chart. 50,000 periods ran in 1.7 s and drew in 5.7 s (364 MB of heap); 100,000 in 3.5 s and 11 s (703 MB); 150,000 in 5.2 s and 18 s (1.1 GB). 200,000 crashed the tab once and ran once (24 s to draw, 1.4 GB); 300,000 ran once (47 s, 1.7 GB); at 450,000 and 600,000 the run completed and the page did not answer a click within 15 s; a century by the hour (876,577) left the tab unanswering for more than 10 minutes and failed at the browser's longest string. Set at the largest measured without a failure. Before, 5,000 periods, chosen against a mistyped date, which refused 14 years by the day and one year by the hour.";
+  fw:capRefuses "A case series of more than 150,000 periods, and a record whose span alone walks more than that, each naming the dates to check.";
+  fw:capLiftTest "Measure 200,000 and 300,000 again, and on a laptop of 8 GB; a receipt that writes a long series compactly would move the failure, and is the change to try.".
+
+<urn:fieldwork:cap:several-days> a fw:Cap;
+  rdfs:label "several-days";
+  fw:capKind "artefact";
+  fw:capValue 3;
+  fw:capUnit "days in a period of several days";
+  fw:capBasis "undderived";
+  fw:capEvidence "Chosen as the default length of a period of several days, where Cases by period is asked for one and given no length.";
+  fw:capRefuses "Nothing. It is a default the practitioner changes in Configure.";
+  fw:capLiftTest "Not applicable: a default for a setting, not a limit on data.".
 
 <urn:fieldwork:cap:reduced-cells> a fw:Cap;
   rdfs:label "reduced-cells";
@@ -2342,6 +2394,16 @@ fw:rowsAddedForMatches a owl:DatatypeProperty; rdfs:label "rows added for furthe
   fw:capEvidence "Measured 2026-11-12 in a Chromium tab at its default heap: a workflow file carrying a 134 MB raster (178.9M characters) was written in 2.1 s and one of 177 MB (236.3M) in 2.8 s; one of 220 MB crashed the tab both times it was tried, as did one of 268 MB. The text is held several times over while it is written: the file in base64, the document, and its compression.";
   fw:capRefuses "Nothing: a workflow whose files would be larger is backed up with “This workflow, encrypted”, which carries them as they are, and the message says so.";
   fw:capLiftTest "Write the workflow file as a stream rather than one text, then measure again past 220 MB.".
+
+<urn:fieldwork:cap:donut-draws> a fw:Cap;
+  rdfs:label "donut-draws";
+  fw:capKind "artefact";
+  fw:capValue 1000000;
+  fw:capUnit "draws for one point moved in a donut";
+  fw:capBasis "derived";
+  fw:capEvidence "Derived from the measurement in kernel/src/donut.rs, Chromium on the development Mac: the draws a point takes are its ring's area over the allowed ground's, and a strip of 1 cm took 96,216 draws in 50 ms, 0.1 mm 3.2 million in 1.6 s and 10 um 47 million in 22 s. A million draws is about half a second for one point. It is the backstop to the measured floor MIN_REACHABLE_SPAN_M (0.5 m, about 1,500 draws), for ground wide enough at the heights the floor is measured at and almost nowhere else.";
+  fw:capRefuses "No data. A point whose million draws find no allowed ground is moved anyway and flagged as one whose ring reaches nothing, as a point whose ring reaches no ground has always been.";
+  fw:capLiftTest "Count the draws taken by the thinnest allowed ground in a real study area; a draw that samples only the allowed ground, rather than rejecting the rest, would remove the bound.".
 
 # WHO IS IN A PROJECT, AND IN WHAT PROJECT ROLE (2026-11-16, experiment 150). The practitioner: "How do we map GitHub
 # roles to FW project roles? ... this needs an ontology entry." Two things kept apart, and neither is authorship:

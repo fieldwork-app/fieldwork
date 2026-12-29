@@ -135,6 +135,6 @@ test('a step whose rule computes a value runs it directly, and its method counts
   assert.deepEqual(out.rows.map(r=>r.key.per_house),[String(1000/4200),String(1000/3150),String(1000/5020),String(1000/2875),'']);
   const receipt=run.receipts.find(r=>r.nodeId==='r');
   assert.equal(receipt.kind,'computation');
-  assert.match(receipt.method,/evaluated directly over 5 records, because a rule computes a value/);
+  assert.match(receipt.method,/1 rule was applied to 5 records\..*evaluated directly rather than by the N3 reasoner, because a rule computes a value\./);
   assert.match(receipt.method,/1 record has an empty value, from a division by zero: Harbour/);
 });

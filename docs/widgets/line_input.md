@@ -1,6 +1,6 @@
 # Line layer
 
-_Created 2026-11-22 · Updated 2026-12-12_
+_Created 2026-11-22 · Updated 2026-12-28_
 
 **A source.** It holds lines: a vaccination team's GPS track, a planned route, a road, or the border two study areas
 share. Map draws them over the study area and under the points.
@@ -10,7 +10,8 @@ share. Map draws them over the study area and under the points.
 It reads lines from a file, or takes them from two study areas:
 
 - **From a file.** GPX tracks and routes, from a GPS device or a phone app; KML or KMZ lines, from Google Earth and many
-  field apps; GeoJSON lines. Each line keeps its name and attributes. Points and areas in the file are counted and said,
+  field apps; GeoJSON lines; a GeoPackage's line layers, or a zipped Shapefile's with its `.prj`, in EPSG:4326 or a WGS84 UTM zone, as a national road layer
+  comes. Each line keeps its name and attributes. Points and areas in the file are counted and said,
   and left out: Point data reads the points.
 - **The border of two study areas.** The stretch of the first area's outline that lies within a distance of the
   second's. Two countries' outlines, drawn apart, rarely meet exactly, so the distance is what lets them meet. It is
@@ -48,6 +49,22 @@ Nothing reaches the workflow until **Apply**.
   with polygons, a raster or a street network the lines are carried and not yet drawn, and the key does not list them.
 
 ## History
+
+### 2026-12-28 · Short Shapefile records (0.7.1)
+
+**Fixed:** A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record.
+
+### 2026-12-26 · Lines from a zipped Shapefile (0.7.0)
+
+**Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A zip of several layers asks which. The reader is the one every
+vector input uses, and the lab checks it against GDAL (check 95).
+
+### 2026-12-25 · Lines from a GeoPackage (0.6.0)
+
+**Added:** a GeoPackage's line and multiline layers are read, in EPSG:4326 or a WGS84 UTM zone, which is converted to
+longitude and latitude. Each column is a property of its line. Where the file holds more than one line layer,
+**Which layer** chooses, and the layer read is named as the layer's source.
 
 ### 2026-12-12 · Up to 10,000 lines drawn by hand (0.5.1)
 

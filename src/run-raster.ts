@@ -200,6 +200,11 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
     const question=longTraceQuestion(firstMs,left,cells);
     if(question&&!askToGoOn(`${p.label||'Contour lines'}: ${question} Trace them?`))throw new NotTraced(question);};
   const given=fromColumn?fromColumn.levels:p.levels?.length?[...p.levels].sort((a,b)=>a-b):null;
+  // A UTM RASTER IS TRACED IN ITS OWN GRID, in metres, and what is traced is taken back to longitude and latitude
+  // (gis-2): one call to the kernel per line or ring.
+  const {isUTMRaster,pointsInGrid}=await import('./raster-crs.js');
+  const backOf=(grid:RasterGrid)=>isUTMRaster(grid.metadata)
+    ?(line:[number,number][])=>pointsInGrid(line,grid.metadata,true) as [number,number][]:undefined;
   // THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): one feature per level and raster, named by its level.
   if(p.yields==='below'){
     const {areaBelow,bandsBelow}=await import('./contour-lines.js');
@@ -218,7 +223,9 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
         const raster=grids.length>1?nameOf(sources[i]!):undefined;
         // DEPTH IN BANDS (2026-12-10): the level, then a step below it, and on while any ground of this raster is lower.
         for(const {below,depth} of step?bandsBelow(level,step,range?.min??level):[{below:level,depth:0}]){
-          const shape=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},below);
+          const traced=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},below);
+          const back=backOf(grid);
+          const shape=back?{...traced,coordinates:traced.coordinates.map(polygon=>polygon.map(ring=>back(ring)))}:traced;
           if(++calls===1)goOn(performance.now()-started,times-1);
           if(!shape.coordinates.length)continue;any=true;
           features.push({id:`${grids.length>1?`r${i+1}-`:''}below-${level}${step?`-d${depth}`:''}`,
@@ -239,7 +246,8 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const traced=grids.map((grid,i)=>contourLines({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
     resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,
     ...(given?{levels:given}:{}),...(i===0?{afterFirst:(ms:number,left:number)=>goOn(ms,(left+1)*grids.length-1)}:{}),
-    majorEvery:fromColumn?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range,...(grids.length>1?{idPrefix:`r${i+1}-`}:{})}));
+    majorEvery:fromColumn?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range,...(grids.length>1?{idPrefix:`r${i+1}-`}:{}),
+    ...(backOf(grid)?{toLonLat:backOf(grid)}:{})}));
   const layer={...traced[0]!.layer,features:traced.flatMap(t=>t.layer.features)};
   const sum=(k:'lines'|'closed'|'vertices'|'tracedVertices'|'lengthKm')=>traced.reduce((a,t)=>a+t.counts[k],0);
   const counts={levels:traced[0]!.counts.levels,lines:sum('lines'),closed:sum('closed'),vertices:sum('vertices'),
@@ -282,9 +290,10 @@ export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unkn
   if(level){
     // A CELL AT THE LEVEL IS NOT BELOW IT, as Contour lines counts a cell at the level as above.
     const values=clipped.values instanceof Float64Array?new Float64Array(clipped.values.length):new Float32Array(clipped.values.length);
-    let kept=0,valid=0;
+    // THE LEVEL AS THE CELLS HOLD IT (gis-2, 2026-12-25): in 32 bits a cell at the level is at it, not below it.
+    let kept=0,valid=0;const {levelAsHeld}=await import('./contour-lines.js'),under=levelAsHeld(clipped.values,level.value);
     for(let i=0;i<values.length;i++){const v=clipped.values[i]!;if(!Number.isFinite(v)){values[i]=NaN;continue;}valid++;
-      if(v<level.value){values[i]=v;kept++;}else values[i]=NaN;}
+      if(v<under){values[i]=v;kept++;}else values[i]=NaN;}
     grid={...clipped,values,below:{level:level.value,kept,valid,...(level.column?{column:level.column}:{})}} as typeof clipped;
   }
   value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from,level));return value;

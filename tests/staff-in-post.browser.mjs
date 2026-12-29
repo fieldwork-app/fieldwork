@@ -38,7 +38,7 @@ test('Cases by period counts each person in every month from joined to left, a b
   await expect(page.getByText('Records in each month from joined to left, a blank left running to 2026-03-27 · 3 records')).toBeVisible();
   await page.locator('.react-flow__node[data-id="in-post"]').click({force:true}).catch(()=>{});
   await expect(page.locator('#inspector')).toContainText('Counts each record in every month from joined to left, a blank left running to 2026-03-27.');
-  await expect(page.locator('#inspector')).toContainText('Records per month: each record counted in every month from joined to left, a blank left running to 2026-03-27.');
+  await expect(page.locator('#inspector')).toContainText('Records per month: each record counted in every month from joined to left, a blank left running to 2026-03-27, 2025-01 to 2026-03, 15 months.');
   await expect(page.locator('#inspector')).not.toContainText('2026-03-27..');
   const params=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='in-post').params);
   expect(params.endField).toBe('left');

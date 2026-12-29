@@ -169,3 +169,5 @@
 <urn:fieldwork:widget:voronoi> a fw:WidgetDefinition; fw:nodeType "voronoi"; rdfs:label "Voronoi catchments";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/voronoi.md>.
 <urn:fieldwork:widget:xpert> a fw:WidgetDefinition; fw:nodeType "xpert"; rdfs:label "Diagnostic evidence".
+<urn:fieldwork:widget:time_to_event> a fw:WidgetDefinition; fw:nodeType "time_to_event"; rdfs:label "Time to event";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/time_to_event.md>.

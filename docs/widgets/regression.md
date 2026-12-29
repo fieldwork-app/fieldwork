@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-21_
+_Created 2026-11-04 · Updated 2026-12-28_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios; negative binomial for counts that vary more than
@@ -38,6 +38,7 @@ left out.
 | **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical, **Spline, 4 df** (R's `bs(x, df)`, for a curved relation such as season and trend; its **degrees of freedom** can be changed, and the choice then names them) or **Groups of equal size** (the column cut at its quantiles, as R's `cut(x, quantile(x, 0:10/10))` for tenths; the lowest group is the reference). A column of dates is read as days, so a spline of the date is a spline of time |
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
+| **Matched sets** (logistic) | The column naming each matched set of one case and its controls. The model is then **conditional logistic regression**: each case is compared only with the controls of its own set, and there is no intercept. A set with no case or no control is dropped; a set with more than one case is left out, and the result says how many. Intervals are likelihood-ratio or Wald |
 | **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
 | **No exposure** (counts) | The outcome's mean alone, or its rate per unit of the offset, with no exposure column: for a count you want described rather than compared. A negative binomial then offers **Wald** and not **Likelihood-ratio**, because the refit would leave alpha to fit with no column |
 | **An interaction** | One numeric or categorical variable the exposure's effect may differ by. The result gives the exposure within each level of it, and the interaction's p-value |
@@ -72,6 +73,24 @@ adjusted for the rainfall 2 weeks before, from a second Relate that brings the r
 
 Untick every column to go back to one model.
 
+### Under a survey's design
+
+Where the table's **Describe columns…** says which column is the sampling weight, the stratum or the cluster,
+logistic, Poisson and linear models are fitted under that design. Nothing is set in Regression itself.
+
+- The coefficients are the weighted fit's: each record counts as many times as its weight says.
+- Their standard errors are by Taylor linearization, with clusters taken as drawn with replacement and no finite
+  population correction.
+- The intervals and p-values are t on the clusters less the strata, less one for each coefficient beside the
+  intercept.
+- A stratum with one cluster is centred on the overall mean, and named.
+- The design's intervals take the place of the ones chosen in Configure…. Where you chose likelihood-ratio, HAC or
+  scaled intervals, the sentence says they are not used.
+- A record with no usable weight, stratum or cluster is left out, and counted with the other rows left out.
+- Matched sets, strata in Configure… and negative binomial models are not fitted under a design, and the sentence says
+  so.
+- The Inspector, the receipt and the sentence name the design.
+
 ## What it will not do
 
 **It will not choose the variables.** It fits what it is given; deciding what to adjust for is the investigator's.
@@ -99,10 +118,30 @@ adjustment with how it entered the model, strata, an offset, how the intervals w
 coefficient is an `fw:EpiEstimate` naming its term, interval method and level, and two SHACL shapes check that it
 says so.
 
-**It does not do** model selection, more than one interaction, random effects, conditional logistic regression for individually
-matched studies, or exact methods.
+**It does not do** model selection, more than one interaction, random effects, matched sets with more than one case,
+or exact methods.
 
 ## History
+
+### 2026-12-28 · No degrees of freedom, and a design with no stratum (0.19.1)
+
+**Fixed:** Under a survey design whose clusters and strata leave no degrees of freedom for the coefficients, the errors were said as *t on 0* or *-1 degrees of freedom*. They now say no degrees of freedom are left for t, so no interval or p. A design with a cluster and no stratum is no longer said as *undefined has one cluster*. A model fitted after a survey model no longer carries the survey fit’s degrees of freedom in the kernel.
+
+### 2026-12-27 · Fitted under a survey's design (0.19.0)
+
+**Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, logistic,
+Poisson and linear models are fitted under that design. The coefficients are weighted, and their intervals take
+account of the strata and clusters. Matched sets, strata and negative binomial models are not fitted under a design,
+and the sentence says so.
+
+### 2026-12-25 · Conditional logistic regression (0.18.0)
+
+A logistic model now offers **Matched sets**. Name the column of matched sets, and each case is compared only with the
+controls of its own set: conditional logistic regression, for 1:1 and 1:M matched case-control studies. A set with
+more than one case is left out and counted.
+
+Also fixed: a likelihood-ratio interval for a stratified model's only column had both limits on the estimate. It is
+now found as for any other term.
 
 ### 2026-12-21 · A likelihood-ratio interval for the outcome alone (0.17.5)
 

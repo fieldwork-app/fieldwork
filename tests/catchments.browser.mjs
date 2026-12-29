@@ -50,7 +50,7 @@ test('canvas selection reveals and highlights its library primitive without addi
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="locations"]').click();await expect(page.locator('[data-add="point_input"]')).toHaveClass(/primitive-selected/);
   assert.equal((await saved(page)).nodes.length,before.nodes.length);
-  await page.locator('.react-flow__pane').click({position:{x:10,y:10}});await expect(page.locator('.primitive-selected')).toHaveCount(0);
+  await page.locator('.react-flow__pane').click({position:{x:40,y:40}});await expect(page.locator('.primitive-selected')).toHaveCount(0);
 });
 test('John Snow examples use shared primitives, persist parameters and replay offline',async({page,context,browserName})=>{
   const errors=collectPageErrors(page);
@@ -146,12 +146,12 @@ test('Street network downloads bounded OSM data explicitly, preserves failed dow
 });
 });
 test('sized study boundaries preserve reporting geometry',async({page})=>{
-  await page.goto('/?example=snow-voronoi');await runOpened(page,{timeout:45000});await page.locator('.react-flow__node[data-id="study"]').click();await page.locator('#configure-step').click();await page.locator('#area-online').uncheck();await page.locator('#area-sized-box summary').click();await page.locator('#area-box-shape').selectOption('square');await page.locator('#area-box-width').fill('1000');await page.locator('#area-box-create').click();await page.locator('#area-apply').click();
+  await page.goto('/?example=snow-voronoi');await runOpened(page,{timeout:45000});await page.locator('.react-flow__node[data-id="study"]').click();await page.locator('#configure-step').click();await page.locator('#area-online').uncheck();await page.locator('#area-sized-box summary').click();await page.locator('#area-box-shape').selectOption('square');await page.locator('#area-box-width').fill('1000');await page.locator('#area-box-create').click();await page.locator('#area-dialog #config-apply').click();
   let w=await saved(page),area=w.nodes.find(n=>n.id==='study');assert.equal(area.params.selectionMode,'bbox');const original=area.params.geometry;
   await page.locator('[data-view="workflow"]').click();
   // Buffer study area was retired on 2026-11-06: a source's own margin fetches beyond an area. The study area's own
   // geometry is what this test holds, and it is unchanged by anything downstream.
-  await page.locator('.react-flow__node[data-id="study"]').click();await page.locator('#configure-step').click();await page.locator('#area-sized-box summary').click();await page.locator('#area-box-shape').selectOption('rectangle');await page.locator('#area-box-width').fill('2000');await page.locator('#area-box-height').fill('1000');await page.locator('#area-box-create').click();await page.locator('#area-apply').click();w=await saved(page);const ring=w.nodes.find(n=>n.id==='study').params.geometry.coordinates[0];assert.ok(ring[1][0]-ring[0][0]>original.coordinates[0][1][0]-original.coordinates[0][0][0]);
+  await page.locator('.react-flow__node[data-id="study"]').click();await page.locator('#configure-step').click();await page.locator('#area-sized-box summary').click();await page.locator('#area-box-shape').selectOption('rectangle');await page.locator('#area-box-width').fill('2000');await page.locator('#area-box-height').fill('1000');await page.locator('#area-box-create').click();await page.locator('#area-dialog #config-apply').click();w=await saved(page);const ring=w.nodes.find(n=>n.id==='study').params.geometry.coordinates[0];assert.ok(ring[1][0]-ring[0][0]>original.coordinates[0][1][0]-original.coordinates[0][0][0]);
 });
 
 /** THE CONTROL AND THE MAP ARE ONE FACT, NOT TWO.

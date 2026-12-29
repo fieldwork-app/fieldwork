@@ -9,6 +9,7 @@
  *  record removed, an edit taken back, an earlier version restored. The file is never written; the edits are applied to a
  *  copy when the records are handed on. Download as CSV writes that copy, as the table is shown, to a new file. */
 import type {Escape} from './types.js';
+import {openConfigDialog} from './config-dialog.js';
 import {recordsCsv,valueText,editsAt,versionWords,versionOf,editedTitle,isCellEdit,type CellEdit,type EditEntry} from './cell-edits.js';
 
 export interface RecordsView {
@@ -38,13 +39,20 @@ export interface RecordsView {
 }
 const PAGE=50;
 
-export function openEditRecords(first:RecordsView,esc:Escape):void{
+/** IN THE STANDARD DIALOG, KEPT ON APPLY (cfg-2, 0.237). Each change was written to the step the moment it was made, in a
+ *  dialog of its own frame. The practitioner, 2026-12-24: "Full move so behaviors are consistent". The edit log is now a
+ *  draft the application holds while this is open: every change below is a version in that draft, Apply writes the log
+ *  as one change (one Undo), and Cancel, × and Escape ask before discarding. */
+export interface RecordsFinish {
+  /** Write the draft log to the step; false when it could not be saved. */
+  apply:()=>boolean;
+  /** The dialog closed without Apply. */
+  discard:()=>void;
+}
+export function openEditRecords(first:RecordsView,esc:Escape,finish:RecordsFinish):void{
   let view=first,tab:'records'|'edits'='records',page=0;
-  const dialog=document.createElement('dialog');
-  dialog.id='edit-records';
-  dialog.setAttribute('aria-labelledby','edit-records-title');
-  const close=()=>{dialog.close();dialog.remove();};
-  const refresh=(next:RecordsView|undefined)=>{if(!next)return;view=next;render();};
+  let redrawDialog=()=>{};
+  const refresh=(next:RecordsView|undefined)=>{if(!next)return;view=next;redrawDialog();};
 
   const recordsTab=()=>{
     const ids=view.recordIds,pages=Math.max(1,Math.ceil(view.rows.length/PAGE));page=Math.min(page,pages-1);
@@ -94,49 +102,53 @@ export function openEditRecords(first:RecordsView,esc:Escape):void{
       +`<li value="0"><strong>Version 0</strong>: the records as imported <button class="button small" data-restore-version="0">Restore this version</button></li></ol>`:'';
     return current+history;
   };
-  const render=()=>{
-    dialog.innerHTML=`<div class="manual-head"><h2 id="edit-records-title">${esc(view.title)}</h2><div>`
-      +(view.csvName?`<button class="button" id="edit-records-csv">Download as CSV</button>`:'')
-      +`<button class="button" id="edit-records-close">Close</button></div></div>`
-      +`<div class="result-switch quality-tabs" role="tablist">`
+  const body=()=>`<div class="result-switch quality-tabs" role="tablist" aria-label="Records and edits">`
       +([['records','Records'],['edits',`Edits (${editsAt(view.edits).length})`]] as const).map(([key,label])=>
-        `<button role="tab" aria-selected="${key===tab}" data-records-tab="${key}" class="${key===tab?'active':''}">${label}</button>`).join('')
+        `<button type="button" role="tab" aria-selected="${key===tab}" data-records-tab="${key}" class="${key===tab?'active':''}">${label}</button>`).join('')
       +`</div><div class="quality-body" tabindex="0" role="region" aria-label="Records">${tab==='records'?recordsTab():editsTab()}</div>`;
-    dialog.querySelectorAll<HTMLButtonElement>('[data-records-tab]').forEach(button=>{
-      button.onclick=()=>{tab=button.dataset.recordsTab as typeof tab;render();};});
-    dialog.querySelector<HTMLButtonElement>('#edit-records-close')!.onclick=close;
-    const csv=dialog.querySelector<HTMLButtonElement>('#edit-records-csv');
+  const wire=(root:HTMLElement)=>{
+    root.querySelectorAll<HTMLButtonElement>('[data-records-tab]').forEach(button=>{
+      button.onclick=()=>{tab=button.dataset.recordsTab as typeof tab;redrawDialog();};});
+    const csv=root.querySelector<HTMLButtonElement>('#edit-records-csv');
     if(csv)csv.onclick=()=>{
       const url=URL.createObjectURL(new Blob([recordsCsv(view)],{type:'text/csv'}));
       const a=document.createElement('a');a.href=url;a.download=view.csvName!;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-    dialog.querySelectorAll<HTMLButtonElement>('[data-records-page]').forEach(button=>{
-      button.onclick=()=>{page=Number(button.dataset.recordsPage);render();};});
-    dialog.querySelectorAll<HTMLInputElement>('[data-edit-record]').forEach(box=>{
+    root.querySelectorAll<HTMLButtonElement>('[data-records-page]').forEach(button=>{
+      button.onclick=()=>{page=Number(button.dataset.recordsPage);redrawDialog();};});
+    root.querySelectorAll<HTMLInputElement>('[data-edit-record]').forEach(box=>{
       const held=valueText(box.value);
       box.addEventListener('change',()=>{
         const to=valueText(box.value.trim());if(to===held)return;
         refresh(view.onEdit({record:box.dataset.editRecord!,column:box.dataset.editColumn!,from:held,to,at:new Date().toISOString()}));});
-      box.addEventListener('keydown',e=>{if(e.key==='Enter')box.blur();});
+      // ENTER COMMITS THE VALUE AND DOES NOT PRESS APPLY.
+      box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();box.blur();}});
     });
-    dialog.querySelectorAll<HTMLButtonElement>('[data-remove-record]').forEach(button=>{
+    root.querySelectorAll<HTMLButtonElement>('[data-remove-record]').forEach(button=>{
       button.onclick=()=>refresh(view.onRemove?.(button.dataset.removeRecord!));});
-    const add=dialog.querySelector<HTMLButtonElement>('#edit-records-add');
+    const add=root.querySelector<HTMLButtonElement>('#edit-records-add');
     if(add)add.onclick=()=>{
-      const values=Object.fromEntries([...dialog.querySelectorAll<HTMLInputElement>('[data-add-column]')]
+      const values=Object.fromEntries([...root.querySelectorAll<HTMLInputElement>('[data-add-column]')]
         .map(box=>[box.dataset.addColumn!,valueText(box.value.trim())]));
-      const status=dialog.querySelector<HTMLElement>('#edit-records-add-status')!;
+      const status=root.querySelector<HTMLElement>('#edit-records-add-status')!;
       if(view.required&&values[view.required]===null){status.textContent=`Give ${view.required} first: it names the record.`;return;}
       if(Object.values(values).every(v=>v===null)){status.textContent='Give at least one value.';return;}
       const next=view.onAdd?.(values);
       if(next){page=Math.max(0,Math.ceil(next.rows.length/PAGE)-1);refresh(next);}
     };
-    dialog.querySelectorAll<HTMLButtonElement>('[data-remove-edit]').forEach(button=>{
+    root.querySelectorAll<HTMLButtonElement>('[data-remove-edit]').forEach(button=>{
       button.onclick=()=>refresh(view.onRemoveEdit(Number(button.dataset.removeEdit)));});
-    dialog.querySelectorAll<HTMLButtonElement>('[data-restore-version]').forEach(button=>{
+    root.querySelectorAll<HTMLButtonElement>('[data-restore-version]').forEach(button=>{
       button.onclick=()=>refresh(view.onRestore(Number(button.dataset.restoreVersion)));});
   };
-  render();
-  document.body.append(dialog);
-  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-  dialog.showModal();
+  // THE TITLE AS THE STANDARD DIALOG NAMES A STEP: the widget's words, then the step's own name.
+  const step=view.title.replace(/ · edit records$/,'');
+  openConfigDialog<{edits:EditEntry[]}>({id:'edit-records',widget:'Edit records',step,wide:true,
+    draft:{edits:structuredClone(first.edits)},
+    sections:()=>({settings:body(),
+      ...(view.csvName?{act:{heading:'Download',body:`<p class="description">The records as shown, with every edit in this draft, to a new CSV. The file it came from is not changed.</p><button type="button" class="button" id="edit-records-csv">Download as CSV</button>`}}:{})}),
+    wire:(root,d,redraw)=>{redrawDialog=()=>{d.edits=structuredClone(view.edits);redraw();};wire(root);},
+    apply:()=>{},
+    applyAsync:async()=>{if(!finish.apply())throw new Error('The edits could not be saved on this device. The dialog is still open; try again.');return true;},
+    onClose:finish.discard,
+  },esc);
 }

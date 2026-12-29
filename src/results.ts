@@ -246,7 +246,7 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
    *  points has nothing to offer a picker that a list of 500 does not. Over the cap the step is absent rather than
    *  truncated: half a list offered as the whole one is the silent loss this project refuses elsewhere, and the
    *  dialog can say the layer is too large to name instead. */
-  computed?:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>;
+  computed?:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number;columns?:string[]}>;
   /** WHAT EACH STEP CARRIES, counted by its output's shape (carried.ts, 0.215): the first line of its Inspector's Result. */
   carried?:Record<string,string>;
   /** What each process step made, in a few numbers (summarizeStep in core.ts), for its Result. */

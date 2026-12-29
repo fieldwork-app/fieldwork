@@ -45,7 +45,8 @@ test('the relate step reports the join before the table it produced',async({page
 
   // THE STANDARD INSPECTOR (experiment 186): six sections in one order, and the settings in one sentence.
   const sections=await inspector.locator('[data-standard-section]').evaluateAll(els=>els.map(e=>e.dataset.standardSection));
-  expect(sections).toEqual(['label','inputs','settings','result','as sql','learn and record']);
+  // A STORY MAP SECTION where the project writes towards one, as South London does since 2026-12-28.
+  expect(sections).toEqual(['label','inputs','settings','result','as sql','story map','learn and record']);
   await expect(inspector.locator('#duplicate-node')).toBeVisible();
   await expect(inspector.locator('#delete-node')).toBeVisible();
   await expect(inspector.locator('.standard-sentence')).toContainText('Brings water_supply from');
@@ -54,7 +55,7 @@ test('the relate step reports the join before the table it produced',async({page
   // Snow's Table VIII offers 32 sub-districts at two measures each, and Table XII names a
   // company for every one of them. So the denominator is 64 and nothing left -- said as a
   // sentence, because "0 dropped" is the claim a reader needs.
-  await expect(inspector.locator('.standard-result')).toHaveText('64 of 64 rows related. No row was dropped.');
+  await expect(inspector.locator('.standard-result:not([data-story-taken])')).toHaveText('64 of 64 rows related. No row was dropped.');
 
   // THE METHODS NOTE AND THE JOINED TABLE, in the configuration dialog, on the example that is the demo. Asserted
   // here and not only on the synthetic fixture: the note is the deliverable.
@@ -108,8 +109,8 @@ const importTable=async (page,name,csv,{alreadyLong=false}={})=>{
   }else{
     await expect(page.locator('#table-shape-alert')).toBeHidden();
   }
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
 };
 
@@ -189,8 +190,9 @@ test('the dialog shows the shape, the effect on each variable, the note and the 
   await expect(dialog).toBeVisible();
   // THE STANDARD DIALOG: × at the top, Settings then Preview then Decisions, Cancel left of Apply.
   await expect(dialog.locator('.config-head #config-close')).toHaveText('×');
+  // DECISIONS WITH THE SETTINGS, the preview in its own column beside them (cfg-1, 0.237).
   expect(await dialog.locator('[data-config-section]').evaluateAll(els=>els.map(e=>e.dataset.configSection)))
-    .toEqual(['settings','preview','decisions']);
+    .toEqual(['settings','decisions','preview']);
   expect(await dialog.locator('.config-foot .button').allTextContents()).toEqual(['Cancel','Apply']);
   await expect(dialog.locator('#relate-on')).toBeFocused();
 

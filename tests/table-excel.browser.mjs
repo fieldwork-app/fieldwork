@@ -26,7 +26,7 @@ test('a workbook sheet is chosen, read as a table, and named on the step',async(
   await page.goto('/?example=blank');
   await page.locator('#node-library [data-add="table_input"]').click();
   await page.locator('#configure-step').click();
-  await expect(page.locator('label[for="table-file"]')).toContainText('CSV, Excel, Stata or PSMSL file');
+  await expect(page.locator('label[for="table-file"]')).toContainText('CSV, Excel, Stata, Parquet or PSMSL file');
   await page.locator('#table-file').setInputFiles({name:'districts.xlsx',
     mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:workbook()});
   // TWO SHEETS, so the choice is offered; the first is read until another is chosen.
@@ -40,7 +40,7 @@ test('a workbook sheet is chosen, read as a table, and named on the step',async(
   await page.locator('#table-keys input[value="district"]').check();
   for(const c of ['cases','deaths'])await page.locator(`#table-keys input[value="${c}"]`).uncheck();
   await expect(page.locator('#table-after')).toContainText('Northgate');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   await expect(page.locator('.inspector .standard-sentence')).toContainText('Reads districts.xlsx, sheet Cases, wide: one row per district, 2 variables');
   // Harbour's empty deaths cell is kept as unknown, never zero. Three districts, said as three records since

@@ -20,7 +20,7 @@ test('a wide CSV keeps its own columns in Edit records and in Quick look',async(
   // THE DIALOG'S STATUS COUNTS THE FILE'S ROWS AND VALUES, not the stored long rows.
   await expect(page.locator('#table-status')).toContainText('3 rows × 3 value columns = 9 values');
   await expect(page.locator('#table-status')).not.toContainText('= 9 rows');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
   // THE NODE ON THE CANVAS: the file's subject and columns, its records, nothing about "rows" of the melted table.
   const node=page.locator('.react-flow__node').filter({hasText:'Tabular data'}).first();

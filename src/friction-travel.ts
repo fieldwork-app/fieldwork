@@ -17,6 +17,7 @@
  *  them times the mean of the two cells' friction. It is a model of walking over ground, not a route: nobody walks
  *  this line, and the minutes are what the surface says the ground costs. */
 import type {PointCollection,PointFeature,Position,WorkflowNode} from './types.js';
+import {isUTMRaster,pointsInGrid} from './raster-crs.js';
 import type {RasterGrid} from './raster.js';
 import type {Receipt} from './results.js';
 import {defaultSpatialReference} from './spatial-reference.js';
@@ -77,6 +78,15 @@ export function cellAt(grid:RasterGrid,[x,y]:Position):{column:number;row:number
  *  of them. Dijkstra over eight neighbours, each step costing its metres times the mean friction of the pair. A row is
  *  as wide as the cosine of its latitude says, a diagonal as wide as the mean of its two rows, so a walk costs the
  *  same either way. The kernel keeps the friction and the minutes in 32 bits and adds in 64. */
+/** EACH FEATURE'S POSITION IN THE GRID (gis-2): taken into a UTM grid in one call to the kernel; a grid in degrees is
+ *  its own longitude and latitude. A feature with no geometry is null. */
+function positionsInGrid(grid:RasterGrid,features:readonly {geometry?:{coordinates:unknown}|null}[]):(Position|null)[]{
+  const held=features.map(f=>f.geometry?f.geometry.coordinates as Position:null);
+  if(!isUTMRaster(grid.metadata))return held;
+  const moved=pointsInGrid(held.filter((p):p is Position=>!!p),grid.metadata);let k=0;
+  return held.map(p=>p?moved[k++]!:null);
+}
+
 export function travelMinutes(grid:RasterGrid,origins:PointCollection,
   options:{maxMinutes?:number}={}):{minutes:Float32Array;originsUsed:number;
     originsSkipped:{id:string;name:string;why:Unreachable}[];cells:number}{
@@ -89,9 +99,10 @@ export function travelMinutes(grid:RasterGrid,origins:PointCollection,
   const usable=(index:number)=>{const v=values[index];return typeof v==='number'&&Number.isFinite(v)&&v>=0;};
   const originsSkipped:{id:string;name:string;why:Unreachable}[]=[];
   const seeds:number[]=[];
-  for(const feature of origins.features??[]){
+  const originAt=positionsInGrid(grid,origins.features??[]);
+  for(const [k,feature] of (origins.features??[]).entries()){
     const name=String(feature.properties?.name??feature.id??'');
-    const cell=feature.geometry?cellAt(grid,feature.geometry.coordinates as Position):null;
+    const cell=originAt[k]?cellAt(grid,originAt[k]!):null;
     if(!cell){originsSkipped.push({id:String(feature.id),name,why:'outside the raster'});continue;}
     if(!usable(cell.index)){originsSkipped.push({id:String(feature.id),name,why:'no usable friction where it stands'});continue;}
     seeds.push(cell.index);
@@ -103,11 +114,12 @@ export function travelMinutes(grid:RasterGrid,origins:PointCollection,
   const times=new Float32Array(kernel.memory.buffer,kernel.travel_ptr(1),cells).fill(Infinity);
   for(const index of seeds)times[index]=0;
   // A degree of longitude shortens with latitude, and on the WGS84 ellipsoid a degree of latitude lengthens a little
-  // towards the poles. The grid is EPSG:4326 by the raster contract, so each row's width and height are those of a
-  // degree at the latitude of its centre (earth.ts).
+  // towards the poles. In EPSG:4326 each row's width and height are those of a degree at the latitude of its centre
+  // (earth.ts); in UTM (gis-2) every row is as wide and as tall as the grid's resolution, in metres.
   const rows=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(2),height),tall=new Float64Array(kernel.memory.buffer,kernel.travel_ptr(3),height);
+  const metric=isUTMRaster(grid.metadata);
   for(let r=0;r<height;r++){const lat=origin[1]+(r+0.5)*resolution[1];
-    rows[r]=Math.abs(resolution[0])*metresEast(lat);tall[r]=Math.abs(resolution[1])*metresNorth(lat);}
+    rows[r]=Math.abs(resolution[0])*(metric?1:metresEast(lat));tall[r]=Math.abs(resolution[1])*(metric?1:metresNorth(lat));}
   const ceiling=options.maxMinutes&&options.maxMinutes>0?options.maxMinutes:Infinity;
   if((kernel.travel_run(ceiling)>>>0)===4294967295)
     throw new Error('This surface\'s cells have no size in metres: check its resolution and that its rows lie between the poles.');
@@ -123,9 +135,10 @@ export function travelToPlaces(grid:RasterGrid,origins:PointCollection,places:Po
   const attribute=options.attribute?.trim()||'minutes';
   const unreached:{id:string;name:string;why:Unreachable}[]=[];
   let reached=0;
-  const features:PointFeature[]=(places.features??[]).map(feature=>{
+  const placeAt=positionsInGrid(grid,places.features??[]);
+  const features:PointFeature[]=(places.features??[]).map((feature,k)=>{
     const name=String(feature.properties?.name??feature.id??'');
-    const cell=feature.geometry?cellAt(grid,feature.geometry.coordinates as Position):null;
+    const cell=placeAt[k]?cellAt(grid,placeAt[k]!):null;
     const why:Unreachable|null=!cell?'outside the raster'
       :!Number.isFinite(minutes[cell.index]!)?'no path within the surface':null;
     if(why){unreached.push({id:String(feature.id),name,why});
@@ -156,7 +169,7 @@ export function travelValue(
   const {reached,unreached,originsUsed,originsSkipped,cells}=answer;
   const asset=friction.asset;
   const metadata=friction.metadata;
-  const metres=Math.round(Math.abs(metadata.resolution[0])*metresEast(0));
+  const metric=isUTMRaster(metadata),metres=Math.round(Math.abs(metadata.resolution[0])*(metric?1:metresEast(0)));
   const notes=[
     `${attribute} is the time to the nearest of ${originsUsed} origin${originsUsed===1?'':'s'}, accumulated cell by cell across the friction surface, `
       +`written onto ${places.features.length} place${places.features.length===1?'':'s'}. ${reached} of them ${reached===1?'was':'were'} reached.`,
@@ -166,9 +179,10 @@ export function travelValue(
     `The surface states the cost of crossing one metre of each cell, and every minute reported here comes from those values. `
       +`If the surface is wrong about the ground — a road built since, a river in flood, a season — every number above is wrong with it, `
       +`and nothing in this step can tell.`,
-    `Cells ${cells.toLocaleString('en')}, each about ${metres.toLocaleString('en')} m across at the equator. A cell is the finest distinction this answer can make: `
+    `Cells ${cells.toLocaleString('en')}, each ${metric?'':'about '}${metres.toLocaleString('en')} m across${metric?` in the grid of ${metadata.crs}`:' at the equator'}. A cell is the finest distinction this answer can make: `
       +'two places in the same cell have the same answer, however far apart they stand in it.',
-    'Metres across and up a cell are computed per row from its latitude on the WGS84 ellipsoid; a step between rows takes the mean of the two.',
+    metric?'Metres across and up a cell are the grid’s own; the origins and places are taken into it.'
+      :'Metres across and up a cell are computed per row from its latitude on the WGS84 ellipsoid; a step between rows takes the mean of the two.',
   ];
   // CARRIED, NOT DROPPED, and said here as well as on the feature: a place the walk cannot reach is what a
   // microplan is looking for, so it is in the notes rather than only in a null the reader has to notice.

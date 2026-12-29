@@ -16,6 +16,7 @@
  *  WHAT IS NOT DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not proposed, and a model that did
  *  not converge reports no estimate. A row missing any variable the model uses is left out and counted, as R's
  *  complete-case default does, and the count is part of the result. */
+import {lonelySentence} from './survey-design.js';
 import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
 import {adjustedP,MULTIPLICITY_NAMES} from './multiplicity.js';
@@ -55,7 +56,11 @@ export interface RegressionSpec {
   /** NO EXPOSURE (the practitioner, 2026-12-19, of Hagelloch: k of the offspring distribution): the outcome alone, an
    *  intercept and nothing else, for a count model. `exposure` is then not read. */
   noExposure?:boolean;
+  /** A SURVEY'S DESIGN, as Describe columns… declared it upstream (data-2): the model is then fitted under it. Never saved
+   *  with the step: a run reads it from the table each time. */
+  survey?:SurveyColumns;
 }
+export interface SurveyColumns {weight?:string; stratum?:string; cluster?:string}
 export type Row=Record<string,string|number|null|undefined>;
 /** The strata columns as a list: none, one, or several, as saved. */
 export const strataOf=(strata:string|string[]|undefined):string[]=>
@@ -91,7 +96,9 @@ export interface RegressionResult {
   /** Columns adjusted for, as the model states them: an adjusted ratio names what it is adjusted for. */
   adjustedFor:string[];
   rows:{used:number; leftOut:number; reasons:Record<string,number>};
-  strata?:{used:number; dropped:number};
+  /** The strata fitted and those dropped; for conditional logistic regression, the matched sets, and `multiCase` the
+   *  sets with more than one case, left out because their exact conditional likelihood is not computed. */
+  strata?:{used:number; dropped:number; multiCase?:number};
   iterations:number; loglik:number; dispersion:number; residualDf:number;
   /** NEGATIVE BINOMIAL: alpha, Var(y) = mu + alpha mu^2, with its Wald interval and standard error; k is 1 / alpha. */
   alpha?:{value:number;lower:number;upper:number;se:number};
@@ -102,7 +109,21 @@ export interface RegressionResult {
    *  practitioner, 2026-12-08, "Yes, in 0.222" to residuals). Undefined with strata, whose fitted values are within
    *  strata and not the model's. */
   fitted?:(number|null)[];
+  /** UNDER A SURVEY'S DESIGN (data-2): the design, its degrees of freedom before the coefficients' (clusters less
+   *  strata), the clusters and strata held, the strata of one cluster, and the error setting not used where one was
+   *  chosen. `surveyNotEstimated` says why a declared design was not used. */
+  survey?:SurveyColumns&{degreesOfFreedom:number;clusters:number;strata:number;lonely:string[];settingNotUsed?:string};
+  surveyNotEstimated?:string;
 }
+/** WHY A DECLARED DESIGN IS NOT USED by this model, or undefined where the model is fitted under it. */
+export function regressionNotUnderSurvey(spec:Pick<RegressionSpec,'family'|'strata'>):string|undefined{
+  if(strataOf(spec.strata).length)return spec.family==='logistic'
+    ?'The table declares a survey’s design; matched sets are not estimated under it.'
+    :'The table declares a survey’s design; strata absorbed as fixed effects are not estimated under it.';
+  if(spec.family==='negbin')return 'The table declares a survey’s design; a negative binomial model is not estimated under it.';
+  return undefined;
+}
+const surveyDeclared=(d:SurveyColumns|undefined):d is SurveyColumns=>!!(d&&(d.weight||d.stratum||d.cluster));
 
 const Z:Record<number,number>={90:1.6448536269514722,95:1.959963984540054,99:2.5758293035489004};
 const KERNEL_ERRORS:Record<number,string>={
@@ -160,7 +181,13 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   for(const term of terms){if(seen.has(term.column))throw new Error(`"${term.column}" is in the model twice.`);seen.add(term.column);}
   if(seen.has(spec.outcome))throw new Error(`"${spec.outcome}" cannot be both the outcome and a variable.`);
   const strataColumns=strataOf(spec.strata);
-  if(!countFamily(spec.family)&&(strataColumns.length||spec.offset))throw new Error('Strata and an offset are for Poisson and negative binomial models.');
+  // CONDITIONAL LOGISTIC REGRESSION (item 28, 0.237): a logistic model with strata reads them as matched sets, and is
+  // fitted on the conditional likelihood within each. Its intervals are from that likelihood, Wald or profile.
+  const conditional=spec.family==='logistic'&&strataColumns.length>0;
+  if(spec.family==='linear'&&strataColumns.length)throw new Error('Strata are for Poisson and negative binomial models, and matched sets for logistic ones.');
+  if(!countFamily(spec.family)&&spec.offset)throw new Error('An offset is for Poisson and negative binomial models.');
+  if(conditional&&spec.errors&&(spec.errors.kind==='hac'||spec.errors.kind==='overdispersed'))
+    throw new Error('Conditional logistic regression\u2019s intervals are from its conditional likelihood: Wald or likelihood-ratio.');
   if(spec.family==='negbin'&&spec.errors&&(spec.errors.kind==='hac'||spec.errors.kind==='overdispersed'))
     throw new Error('A negative binomial model allows for the extra spread itself: its intervals are Wald or likelihood-ratio.');
   if(spec.family==='linear'&&spec.errors&&spec.errors.kind!=='model')
@@ -184,9 +211,21 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   // THE RULE IS IN regression-sample.ts, so the dialog can apply it without this kernel. Same rule, same words.
   const rule={family:spec.family,outcome:spec.outcome,cases:spec.cases,controls:spec.controls,
     terms,strata:spec.strata,offset:spec.offset};
+  const surveyNot=surveyDeclared(spec.survey)?regressionNotUnderSurvey(spec):undefined;
+  const survey=surveyDeclared(spec.survey)&&!surveyNot?spec.survey:undefined;
+  const placeOf=(row:Row)=>{
+    if(!survey)return null;
+    const w=survey.weight?asNumber(row[survey.weight]):1;
+    if(!Number.isFinite(w)||w<0||(survey.stratum&&!asText(row[survey.stratum]))||(survey.cluster&&!asText(row[survey.cluster])))return undefined;
+    return {weight:w,stratum:survey.stratum?asText(row[survey.stratum]):'',cluster:survey.cluster?asText(row[survey.cluster]):undefined};
+  };
+  const places:{weight:number;stratum:string;cluster:string|undefined}[]=[];
   for(const [at,row] of input.entries()){
     const why=exclusionReason(row,rule);
     if(why){leave(why);continue;}
+    const place=placeOf(row);
+    if(place===undefined){leave('no usable weight, stratum or cluster');continue;}
+    if(place)places.push(place);
     usedAt.push(at);
     const y=spec.family==='logistic'?(spec.cases!.includes(asText(row[spec.outcome]))?1:0):asNumber(row[spec.outcome]);
     used.push(row);outcome.push(y);
@@ -275,6 +314,18 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   const offsets=used.map(row=>spec.offset?asNumber(row[spec.offset]):0);
   const strata=used.map(row=>{if(!strataColumns.length)return 0xFFFFFFFF;const key=strataColumns.map(c=>asText(row[c])).join('\u001f');
     if(!strataIndex.has(key))strataIndex.set(key,strataIndex.size);return strataIndex.get(key)!;});
+  // THE SURVEY'S CODES: strata as met, clusters within their stratum and coded in stratum order, as the kernel reads
+  // them; with no cluster column each record is its own cluster.
+  const stratumCode=new Map<string,number>(),clusterKey:string[]=[];
+  if(survey){
+    places.forEach((p,i)=>{if(!stratumCode.has(p.stratum))stratumCode.set(p.stratum,stratumCode.size);
+      clusterKey.push(JSON.stringify([p.stratum,p.cluster??`row ${i}`]));});
+  }
+  const clusterCode=new Map<string,number>();
+  if(survey){
+    const keys=[...new Set(clusterKey)].sort((a,b)=>stratumCode.get(JSON.parse(a)[0])!-stratumCode.get(JSON.parse(b)[0])!);
+    keys.forEach((k,c)=>clusterCode.set(k,c));
+  }
   /** Loads the design, optionally with column `held` removed and its coefficient fixed at `at`, and fits it. */
   const fit=(held?:number,at=0):number=>{
     const width=columns.length-(held===undefined?0:1);
@@ -288,7 +339,10 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       values.forEach((v,j)=>{if(j!==held&&!kernel.glm_set_x(i,c++,v))throw new Error(`Row ${usedAt[i]!+1}: the kernel refused the value ${v} of ${columns[j]}.`);});
       if(!kernel.glm_set_row(i,outcome[i]!,offsets[i]!+(held===undefined?0:at*values[held]!),strata[i]!))
         throw new Error(`Row ${usedAt[i]!+1}: the kernel refused the outcome ${outcome[i]} or its offset.`);
+      if(survey&&!kernel.glm_set_design(i,places[i]!.weight,stratumCode.get(places[i]!.stratum)!,clusterCode.get(clusterKey[i]!)!))
+        throw new Error(`Row ${usedAt[i]!+1}: the kernel refused its weight ${places[i]!.weight}.`);
     });
+    if(survey)return kernel.glm_fit_survey(spec.family==='logistic'?0:spec.family==='poisson'?1:2,100,1e-10);
     return kernel.glm_fit(spec.family==='logistic'?0:spec.family==='poisson'?1:spec.family==='negbin'?3:2,strataColumns.length?1:0,100,1e-10);
   };
   // SEPARATION (lab check 33, 2026-11-05): a category, or the reference, in which every row is a case, or none is,
@@ -334,16 +388,21 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   if(fittedValues)usedAt.forEach((at,i)=>{fittedValues[at]=kernel.glm_fitted_value(i);});
 
   const parameters=columns.length+(strataColumns.length?kernel.glm_used_strata():0);
-  const residualDf=kernel.glm_used_rows()-parameters;
-  const dispersion=residualDf>0?kernel.glm_pearson()/residualDf:NaN;
-  const errors=spec.errors??{kind:'model'};
+  // UNDER THE DESIGN: the sandwich's covariance, and t on the design's degrees of freedom less k - 1, R svyglm's.
+  const surveyDf=survey?kernel.glm_survey_df()-(columns.length-1):NaN;
+  const residualDf=survey?surveyDf:kernel.glm_used_rows()-parameters;
+  const dispersion=survey?NaN:residualDf>0?kernel.glm_pearson()/residualDf:NaN;
+  const chosen=spec.errors??{kind:'model'};
+  const errors:typeof chosen=survey?{kind:'model'}:chosen;
   const linear=spec.family==='linear';
-  if(linear&&!(residualDf>0))throw new Error('A linear regression needs more rows than columns, to estimate the spread of the residuals.');
+  if(linear&&!survey&&!(residualDf>0))throw new Error('A linear regression needs more rows than columns, to estimate the spread of the residuals.');
   // LINEAR: the inverse information times the residual variance, the residual sum of squares over its degrees of
   // freedom; intervals and p on Student's t, as statsmodels' OLS gives them.
-  const t=linear?kernel.t_quantile_two_sided(1-level/100,residualDf):z;
-  const variance=(j:number)=>linear?kernel.glm_covariance(j,j)*dispersion:errors.kind==='hac'?kernel.glm_hac_covariance(j,j,errors.lag,strataColumns.length?1:0)
+  const onT=linear||!!survey;
+  const t=onT?(residualDf>0?kernel.t_quantile_two_sided(1-level/100,residualDf):NaN):z;
+  const variance=(j:number)=>survey?kernel.glm_survey_covariance(j,j):linear?kernel.glm_covariance(j,j)*dispersion:errors.kind==='hac'?kernel.glm_hac_covariance(j,j,errors.lag,strataColumns.length?1:0)
     :errors.kind==='overdispersed'?kernel.glm_covariance(j,j)*Math.max(1,dispersion):kernel.glm_covariance(j,j);
+  const tP=(v:number)=>residualDf>0?kernel.t_two_sided_p(v,residualDf):NaN;
   const estimates:Estimate[]=[];
   owner.forEach((o,j)=>{
     if(!o.report)return;
@@ -351,18 +410,18 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     const tags={...(o.interaction?{interaction:o.interaction}:{}),...(o.shown?{shown:o.shown}:{})};
     if(separated.has(j)){estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),...tags,
       ratio:NaN,lower:NaN,upper:NaN,coefficient:NaN,se:NaN,p:NaN,unavailable:separated.get(j)!});return;}
-    const asOne=spec.family==='poisson'&&(errors.kind==='model'||errors.kind==='profile')&&Number.isFinite(dispersion);
+    const asOne=!survey&&spec.family==='poisson'&&(errors.kind==='model'||errors.kind==='profile')&&Number.isFinite(dispersion);
     const scaledSe=asOne?Math.sqrt(kernel.glm_covariance(j,j)*Math.max(1,dispersion)):NaN;
     estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),...tags,
       ...(asOne?{scaled:{lower:Math.exp(coefficient-z*scaledSe),upper:Math.exp(coefficient+z*scaledSe)}}:{}),
       ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
-        :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
-      coefficient,se,p:linear?kernel.t_two_sided_p(coefficient/se,residualDf):2*normalUpper(Math.abs(coefficient/se))});
+        :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-t*se),upper:Math.exp(coefficient+t*se)}),
+      coefficient,se,p:onT?tP(coefficient/se):2*normalUpper(Math.abs(coefficient/se))});
   });
   // THE EXPOSURE WITHIN EACH LEVEL OF A CATEGORICAL MODIFIER: b_x at the reference, b_x + b_x:m at each other level,
   // its variance v_xx + v_ii + 2 v_xi from the covariance the intervals use; Wald, whatever the intervals are.
   if(spec.interaction&&modifierTerm!.as==='categorical'){
-    const covariance=(a:number,b:number)=>linear?kernel.glm_covariance(a,b)*dispersion:errors.kind==='hac'?kernel.glm_hac_covariance(a,b,errors.lag,strataColumns.length?1:0)
+    const covariance=(a:number,b:number)=>survey?kernel.glm_survey_covariance(a,b):linear?kernel.glm_covariance(a,b)*dispersion:errors.kind==='hac'?kernel.glm_hac_covariance(a,b,errors.lag,strataColumns.length?1:0)
       :errors.kind==='overdispersed'?kernel.glm_covariance(a,b)*Math.max(1,dispersion):kernel.glm_covariance(a,b);
     const reference=categoricalReference.get(modifierTerm!.column)!;
     const made=(term:string,column:string,level:string|undefined,modifierLevel:string,coefficient:number,se:number):Estimate=>{
@@ -370,10 +429,11 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       return {term,column,...(level!==undefined?{level}:{}),within:{modifier:modifierTerm!.column,modifierLevel},
         shown:`${xPart}, where ${modifierTerm!.column} is ${modifierLevel}`,coefficient,se,
         ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
-          :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
-        p:linear?kernel.t_two_sided_p(coefficient/se,residualDf):2*normalUpper(Math.abs(coefficient/se))};};
+          :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-t*se),upper:Math.exp(coefficient+t*se)}),
+        p:onT?tP(coefficient/se):2*normalUpper(Math.abs(coefficient/se))};};
     // The sum's variance is the kernel's (glm_sum_variance), scaled as a single coefficient's is.
-    const sumVariance=(a:number,b:number)=>{const v=kernel.glm_sum_variance(a,b,errors.kind==='hac'?1:0,errors.kind==='hac'?errors.lag:0,strataColumns.length?1:0);
+    const sumVariance=(a:number,b:number)=>{if(survey)return covariance(a,a)+covariance(b,b)+2*covariance(a,b);
+      const v=kernel.glm_sum_variance(a,b,errors.kind==='hac'?1:0,errors.kind==='hac'?errors.lag:0,strataColumns.length?1:0);
       return linear?v*dispersion:errors.kind==='overdispersed'?v*Math.max(1,dispersion):v;};
     // A SEPARATED TERM HAS NO ESTIMATE WITHIN A LEVEL EITHER (2026-12-21, the review of PR #65): the number here is the
     // sum of coefficients the main loop has already refused to report, so it was an unconverged ridge value with an
@@ -395,9 +455,14 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       }
     }
   }
-  const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),
+  const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),multiCase:kernel.glm_multi_case_strata(),
     iterations:kernel.glm_iterations(),loglik:kernel.glm_loglik()};
   // ALPHA, read before any refit for a profile interval moves it: its Wald interval on alpha's own scale, as statsmodels gives it.
+  const surveyFit=survey?(()=>{
+    const per=new Map<string,Set<string>>();clusterKey.forEach(k=>{const [h]=JSON.parse(k) as [string];const set=per.get(h)??new Set();set.add(k);per.set(h,set);});
+    const notUsed=chosen.kind==='hac'?'HAC':chosen.kind==='profile'?'likelihood-ratio':chosen.kind==='overdispersed'?'scaled by the dispersion':undefined;
+    return {...survey,degreesOfFreedom:kernel.glm_survey_df(),clusters:kernel.glm_survey_clusters(),strata:kernel.glm_survey_strata(),
+      lonely:[...per].filter(([,c])=>c.size===1).map(([h])=>h),...(notUsed?{settingNotUsed:notUsed}:{})};})():undefined;
   const nb=spec.family==='negbin'?{alpha:kernel.glm_alpha(),se:Math.sqrt(kernel.glm_alpha_variance())}:undefined;
 
   // LIKELIHOOD-RATIO INTERVALS: each limit is where the log-likelihood, refitted with the coefficient held there, has
@@ -432,10 +497,13 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     ...(nb?{alpha:{value:nb.alpha,lower:nb.alpha-z*nb.se,upper:nb.alpha+z*nb.se,se:nb.se}}:{}),
     adjustedFor:(spec.adjust??[]).map(t=>t.column).concat(strataColumns.length?[`${strataColumns.join(' × ')} (strata)`]:[]),
     rows:{used:used.length,leftOut:input.length-used.length,reasons},
-    ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped}}:{}),
+    ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped,...(conditional?{multiCase:fitted.multiCase}:{})}}:{}),
     iterations:fitted.iterations,loglik:fitted.loglik,dispersion,residualDf,
     ...(fittedValues?{fitted:fittedValues}:{}),
-    errors:linear?`Student's t (${residualDf} degrees of freedom)`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
+    ...(surveyFit?{survey:surveyFit}:{}),...(surveyNot?{surveyNotEstimated:surveyNot}:{}),
+    errors:survey?(residualDf>0?`the survey’s design (Taylor linearization, t on ${residualDf} degree${residualDf===1?'':'s'} of freedom)`
+      // NONE LEFT (PR #69's review): it said "t on -1 degrees of freedom" where the clusters less the strata were spent.
+      :'the survey’s design (Taylor linearization; no degrees of freedom are left for t, so no interval or p)'):linear?`Student's t (${residualDf} degrees of freedom)`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
       ?`model-based, scaled by the Pearson dispersion (${dispersion.toFixed(3)})`
       :errors.kind==='profile'?'likelihood-ratio (profile)':'model-based (Wald)',
     level,columns};
@@ -456,7 +524,9 @@ export interface RegressionParams {family:Family;outcome:string;cases?:string[];
   /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
   multiplicity?:'none'|'holm'|'fdr';
   /** One declared interaction: the exposure times this variable, which is one of `adjust` (ds-7). */
-  interaction?:{modifier:string}}
+  interaction?:{modifier:string};
+  /** The survey's design, read by a run from the table upstream and never saved (data-2). */
+  survey?:SurveyColumns}
 export function specFrom(params:RegressionParams):RegressionSpec{
   if(!params.outcome?.trim())throw new Error('Choose the outcome column.');
   if(!params.noExposure&&!params.exposure?.column?.trim())throw new Error('Choose the exposure column.');
@@ -466,7 +536,7 @@ export function specFrom(params:RegressionParams):RegressionSpec{
     errors:params.family==='linear'?{kind:'model'}:params.errors==='hac'?{kind:'hac',lag:params.hacLag??0}:params.errors==='profile'?{kind:'profile'}
       :params.errors==='overdispersed'?{kind:'overdispersed'}:{kind:'model'},
     level:params.level??95,...(params.interaction?.modifier?{interaction:{modifier:params.interaction.modifier}}:{}),
-    ...(params.noExposure?{noExposure:true}:{})};
+    ...(params.noExposure?{noExposure:true}:{}),...(params.survey?{survey:params.survey}:{})};
 }
 
 /** A table's rows as records: each key column and the value field, by name. */
@@ -553,17 +623,21 @@ export function dispersionFindings(models:readonly {column:string;result?:Regres
 export function regressionSentence(result:RegressionResult,params:RegressionParams):string{
   const e=result.estimates[0]!;
   const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
-  const model=params.family==='logistic'?'Logistic regression':params.family==='poisson'?'Poisson regression':params.family==='negbin'?'Negative binomial regression':'Linear regression';
+  const model=params.family==='logistic'?(result.strata?'Conditional logistic regression':'Logistic regression'):params.family==='poisson'?'Poisson regression':params.family==='negbin'?'Negative binomial regression':'Linear regression';
   const adjusted=result.adjustedFor.length?`, adjusted for ${result.adjustedFor.join(', ')}`:', unadjusted';
   // WHY EACH ROW WAS LEFT OUT, as counted: a control group not chosen is not a missing value.
   const reasons=Object.entries(result.rows.reasons).map(([why,n])=>`${n.toLocaleString('en')} ${why}`).join('; ');
   const left=result.rows.leftOut?` ${result.rows.leftOut.toLocaleString('en')} row${result.rows.leftOut===1?'':'s'} left out: ${reasons}.`:'';
-  const strata=result.strata?` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`:'';
+  const strata=!result.strata?'':params.family==='logistic'
+    // MATCHED SETS, said as sets: one without a case or a control says nothing, and one with two cases is left out.
+    ?` ${result.strata.used.toLocaleString('en')} matched set${result.strata.used===1?'':'s'}${result.strata.dropped?`, ${result.strata.dropped} without a case or without a control dropped`:''}`
+      +`${result.strata.multiCase?`, ${result.strata.multiCase} set${result.strata.multiCase===1?'':'s'} with more than one case left out, its exact conditional likelihood not computed`:''}.`
+    :` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`;
   if(params.noExposure){
     const per=params.offset?` per unit of the offset (${params.offset})`:' per row';
     return `${model} of ${params.outcome}, with no exposure: ${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)})${per}`
       +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${left}`
-      +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'')+alphaSentence(result);
+      +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'')+alphaSentence(result)+surveySentence(result);
   }
   return `${model} of ${params.outcome} on ${params.exposure.column}${adjusted}: `
     // THE TERM AS THE TABLE BELOW NAMES IT (Gemini's review of PR #51): *age_group7: 10-14*, not R's *age_group710-14*.
@@ -572,7 +646,24 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
     +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`
     +(params.exposure.as==='spline'?' A spline\u2019s numbers are of its basis columns, one each, not a ratio per unit: they are read together, as a curve.':'')
     +interactionSentence(result,params,e,round)+alphaSentence(result)
-    +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'');
+    +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'')+surveySentence(result);
+}
+
+/** UNDER THE SURVEY'S DESIGN, in words (data-2): how the model was fitted, the strata of one cluster, a setting not
+ *  used; or why a declared design was not used. */
+export function surveySentence(result:Pick<RegressionResult,'survey'|'surveyNotEstimated'|'columns'>):string{
+  if(result.surveyNotEstimated)return ` ${result.surveyNotEstimated}`;
+  const d=result.survey;if(!d)return '';
+  const plural=(n:number,w:string)=>`${n.toLocaleString('en')} ${w}${n===1?'':'s'}`;
+  const named=[d.weight?`weight ${d.weight}`:'every record weighing 1',d.stratum?`stratum ${d.stratum}`:'one stratum',
+    d.cluster?`cluster ${d.cluster}`:'each record its own cluster'];
+  const k=d.degreesOfFreedom-(result.columns.length-1);
+  return ` Fitted under the survey’s declared design (${named.join(', ')}): the coefficients weighted, their standard errors by Taylor`
+    +` linearization with clusters taken as drawn with replacement and no finite population correction, the intervals t on`
+    +` ${plural(k,'degree')} of freedom: ${plural(d.clusters,'cluster')} less ${plural(d.strata,'stratum').replace(/stratums$/,'strata')},`
+    +` less ${plural(result.columns.length-1,'coefficient')} beside the intercept.`
+    +(d.lonely.length?` ${lonelySentence(d.stratum,d.lonely,xs=>xs.join(', ')).trim()}`:'')
+    +(d.settingNotUsed?` The ${d.settingNotUsed} intervals chosen are not used under the design.`:'');
 }
 
 /** ALPHA AND k, in words (the practitioner, 2026-12-19, of negative binomial: Hagelloch's superspreading and Brazil's
@@ -649,6 +740,14 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
     ...(result.alpha?[`fw:negativeBinomialAlpha ${num(result.alpha.value)}`,
       ...(Number.isFinite(result.alpha.lower)?[`fw:negativeBinomialAlphaLower ${num(result.alpha.lower)}`,`fw:negativeBinomialAlphaUpper ${num(result.alpha.upper)}`]:[])]:[]),
     ...(designDeclared?[]:['fw:noDesignDeclared true']),
+    // THE SURVEY'S DESIGN (data-2): the columns declared, the method, the clusters and strata held, those of one cluster.
+    ...(result.survey?[...(result.survey.weight?[`fw:surveyWeightField ${quote(result.survey.weight)}`]:[]),
+      ...(result.survey.stratum?[`fw:surveyStratumField ${quote(result.survey.stratum)}`]:[]),
+      ...(result.survey.cluster?[`fw:surveyClusterField ${quote(result.survey.cluster)}`]:[]),
+      `fw:surveyVarianceMethod ${quote('Taylor linearization of the weighted score, clusters with replacement, no finite population correction')}`,
+      `fw:surveyClusterCount ${int(result.survey.clusters)}`,`fw:surveyStratumCount ${int(result.survey.strata)}`,
+      `fw:surveyLonelyStratumCount ${int(result.survey.lonely.length)}`]:[]),
+    ...(result.surveyNotEstimated?[`fw:surveyNotEstimated ${quote(result.surveyNotEstimated)}`]:[]),
     ...(params.interaction?.modifier?[`fw:interactionModifier ${quote(params.interaction.modifier)}`]:[]),
     // Only where an estimate was adjusted: a single model with the setting left over from several states nothing.
     ...(params.multiplicity&&params.multiplicity!=='none'&&result.estimates.some(e=>e.q!==undefined)?[`fw:multipleComparisonAdjustment ${quote(MULTIPLICITY_NAMES[params.multiplicity])}`]:[]),
@@ -814,6 +913,8 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
     +(method==='none'?`${fitted.length} ${first.level}% intervals, none adjusted for the number of comparisons.`
       :`Each exposure's p adjusted over the ${tested} exposure ${tested===1?'term':'terms'} by ${method==='holm'?"Holm's method, so the chance that any is below 0.05 by chance alone is at most 0.05":"Benjamini and Hochberg's method, so about one in twenty of those below 0.05 is expected to be by chance"}, and given as q; the ${fitted.length} ${first.level}% intervals are not adjusted.`)
     +(takesDispersionAsOne(params,first.dispersion)?' Each takes its Pearson dispersion as 1.':'')
+    // THE DESIGN, said once from the first model fitted: every model reads the same declared columns.
+    +surveySentence(first)
     +(failed.length?` Not fitted: ${failed.map(m=>`${m.column} (${m.reason})`).join('; ')}`:'');
 }
 

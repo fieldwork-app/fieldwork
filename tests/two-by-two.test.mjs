@@ -222,20 +222,48 @@ test('stratified by a third column: the strata, Mantel-Haenszel across them, and
     {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'e'}),/third column/);
 });
 
+/** ONE CASE AND SEVERAL CONTROLS (item 28, fepi-6's first half, 0.237): sets of 1:1, 1:2 and 1:3 together. Each set is
+ *  a stratum, and the figures are statsmodels' StratifiedTable over the 41 sets: the Mantel-Haenszel odds ratio, its
+ *  Robins-Breslow-Greenland interval, and the Mantel-Haenszel chi-square uncorrected and corrected. */
+test('matched sets of one case and several controls: the Mantel-Haenszel odds ratio over the sets, every control kept',()=>{
+  const shapes=[[1,0,1,6],[1,1,0,2],[1,1,1,3],[1,0,0,4],[2,0,1,5],[2,1,0,3],[2,2,1,2],[2,1,1,4],[3,0,1,4],[3,2,0,3],[3,1,0,2],[3,0,0,3]];
+  const rows=[];let s=0;
+  for(const [m,x,e,k] of shapes)for(let i=0;i<k;i++){s++;rows.push({key:{set:`s${s}`,e:e?'y':'n',o:'case'},value:null});
+    for(let j=0;j<m;j++)rows.push({key:{set:`s${s}`,e:j<x?'y':'n',o:'control'},value:null});}
+  rows.push({key:{set:'lone',e:'y',o:'case'},value:null});
+  const table={kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows};
+  const r=computeTwoByTwo(table,{exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',
+    level:95,rowsAreSubjects:true,matchColumn:'set'});
+  assert.equal(r.matched.shape,'sets');
+  assert.equal(r.matched.included,41);assert.equal(r.matched.excluded['no control'],1);
+  assert.deepEqual(r.matched.byControls,{1:15,2:14,3:12},'the sets counted by how many controls each holds');
+  const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  const m=named(r,'odds ratio, matched sets');
+  near(m.value,2.6666666666666665);near(m.lower,1.2283625904858153);near(m.upper,5.789097751909458);
+  assert.equal(r.estimates.some(e=>e.name==='odds ratio, matched pairs'),false,'the pairs\' ratio is for pairs only');
+  const t=name=>r.tests.find(x=>x.name===name);
+  near(t('Mantel-Haenszel, matched sets').statistic,6.794055201698515);near(t('Mantel-Haenszel, matched sets').twoTailed,0.009146191348877175);
+  near(t('Mantel-Haenszel, matched sets, corrected').statistic,5.813163481953292);
+  near(t('Mantel-Haenszel, matched sets, corrected').twoTailed,0.015906655122917668);
+  assert.equal(r.tests.some(x=>/McNemar/.test(x.name)),false,'McNemar is for pairs');
+  assert.equal(r.total,41+15*1+14*2+12*3,'the crude table is the subjects of the sets');
+});
+
 /** MATCHED PAIRS (experiment 237, step 3): a line list's sets, each one case and one control. The figures as statsmodels'
  *  mcnemar (uncorrected, corrected, exact) and scipy's beta and binom give them for 15 case-only and 5 control-only pairs,
  *  stated as numbers; sets that are not pairs left out by reason. */
 test('matched pairs: the discordant pairs, the matched odds ratio and McNemar, sets not pairs counted',()=>{
   const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
   for(let i=0;i<10;i++)pair(1,1);for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<20;i++)pair(0,0);
-  rows.push({key:{set:'x1',e:'y',o:'case'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null});
+  // A set of two cases and one control: left out, for the exact conditional likelihood it needs (item 28).
+  rows.push({key:{set:'x1',e:'y',o:'case'},value:null},{key:{set:'x1',e:'n',o:'case'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null});
   rows.push({key:{set:'x2',e:'',o:'case'},value:null},{key:{set:'x2',e:'n',o:'control'},value:null},{key:{set:'',e:'y',o:'case'},value:null});
   const table={kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows};
   const request={exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'};
   const r=computeTwoByTwo(table,request);
   assert.deepEqual(r.matched.pairs,{both:10,caseOnly:15,controlOnly:5,neither:20});
   assert.equal(r.matched.included,50);
-  assert.equal(r.matched.excluded['more than one control'],1);assert.equal(r.matched.excluded['a missing value'],1);
+  assert.equal(r.matched.excluded['more than one case'],1);assert.equal(r.matched.shape,'pairs');assert.equal(r.matched.excluded['a missing value'],1);
   assert.equal(r.matched.unmatchedRows,1);
   assert.equal(r.total,100,'the crude table is the subjects of the pairs');
   const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
@@ -314,18 +342,22 @@ test('the strata table follows the design: no risk ratio under case-control, pre
   const cs=twoByTwoStrataMarkup(read('cross-sectional'),String);
   assert.match(cs,/prevalence ratio/);assert.match(cs,/prevalence odds ratio/);
 });
-test('a conditional MLE the kernel cannot reach is not called infinite (Copilot, PR #16)',()=>{
+// Since 2026-12-27 the kernel enumerates every table (the practitioner: "Remove all three"), so the table that was
+// once called infinite, and then said to be past 100,000 tables, has its estimate: one, with an interval around it.
+test('a conditional MLE over 200,001 tables is computed, not called infinite (Copilot, PR #16)',()=>{
   const r=computeTwoByTwo(countTable([['p',100000,100000,100000,100000]]).rows.length?{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
     rows:[['y','ill'],['y','well'],['n','ill'],['n','well']].map(([e,o])=>({key:{e,o},value:100000}))}:null,REQ);
   for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){
-    assert.ok(e.unavailable,'unavailable');assert.doesNotMatch(e.unavailable,/is zero|infinite/);assert.match(e.unavailable,/100,000/);}
+    assert.equal(e.unavailable,null,e.unavailable);assert.ok(Math.abs(e.value-1)<1e-9,String(e.value));assert.ok(e.lower<1&&e.upper>1);}
 });
-test('more strata than the kernel holds say so, not zero cells (Copilot, PR #16)',()=>{
-  const S=Array.from({length:1025},(_,i)=>[`s${i}`,1,1,1,1]);
+// The kernel held 1,024 strata and refused more, which Copilot's review of PR #16 had made say so; since 2026-12-27 its
+// room grows to the table (the practitioner: "Grow on demand now"), so 5,000 strata are computed.
+test('5,000 strata are computed, past the 1,024 the kernel once held',()=>{
+  const S=Array.from({length:5000},(_,i)=>[`s${i}`,1,1,1,1]);
   const r=computeTwoByTwo(countTable(S),{...REQ,stratumColumn:'s'});
   for(const name of ['odds ratio, Mantel-Haenszel','risk ratio, Mantel-Haenszel']){
-    const e=named(r,name);assert.match(e.unavailable??'',/1,025 strata.*1,024/);assert.doesNotMatch(e.unavailable??'',/zero/);}
-  for(const t of r.tests.filter(t=>/across strata/.test(t.name)))assert.match(t.unavailable??'',/1,024/);
+    const e=named(r,name);assert.equal(e.unavailable,null,e.unavailable);assert.ok(Math.abs(e.value-1)<1e-9,String(e.value));}
+  for(const t of r.tests.filter(t=>/Mantel-Haenszel, across strata/.test(t.name)))assert.equal(t.unavailable,null,t.unavailable);
 });
 test('the dialog preview counts the cells and computes no statistic (Copilot, PR #16)',async()=>{
   const {cellsMarkup}=await import('../build/two-by-two-mapping.js');

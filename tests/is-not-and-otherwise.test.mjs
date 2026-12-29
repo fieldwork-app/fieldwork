@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInThisContext} from 'node:vm';
 import {compileAuthoredRuleset,evaluatedDirectly,otherwiseProblems} from '../build/authored-rules.js';
 import {authoredFacts,authoredConclusions} from '../build/authored-application.js';
-import {evaluateAuthored,evaluationSentence} from '../build/rule-evaluation.js';
+import {evaluateAuthored,rulesetMethod} from '../build/rule-evaluation.js';
 
 /** IS NOT AND OTHERWISE (experiment 192). Made-up records shaped like a measles line list: a laboratory result, a link
  *  to a confirmed case, and a rash. */
@@ -60,7 +60,8 @@ test('an otherwise waits for the columns its column reads, so each record lands 
   assert.deepEqual(e.records[4].defaulted.sort(),['class','labResult','link'],'every column of case 5 took its otherwise');
   assert.deepEqual(e.defaultedByColumn,{labResult:4,link:5,class:2},'two of seven have a contact; four have no result');
   assert.ok(e.records.every(r=>!r.conflicts.length));
-  assert.match(evaluationSentence(e,cases.map(c=>c.label)),/2 records took class's otherwise, because no rule gave class a value/);
+  assert.match(rulesetMethod(e,{rules:who,otherwise:defaults},cases.map(c=>c.label)),
+    /2 records took "CannotBeClassified" for class, the value given when no rule gives one\./);
 });
 
 test('an otherwise never settles a conflict, and a ruleset with one is evaluated directly, not compiled',()=>{

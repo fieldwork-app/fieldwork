@@ -8,6 +8,7 @@
 import {escapeHtml} from './html-escape.js';
 import pageKeys from '../widgets/manual-page-keys.json';
 import {repositoryFile} from './site.js';
+import {markDialogGuest} from './dialog-guests.js';
 
 // THE PAGES LOAD WHEN A MANUAL IS FIRST OPENED (experiment 215; the practitioner, 2026-12-15: "Proceed with ... lazy
 // loading"): 744 KB that every start read and few starts use. Which pages exist is known at once, from their names.
@@ -118,7 +119,7 @@ export function renderManualPage(scroll=0):void{
   const page=state?loaded?.[state.nodeType]:undefined;
   let panel=document.getElementById('widget-manual-float');
   if(!state||!page){panel?.remove();return;}
-  if(!panel){panel=document.createElement('aside');panel.id='widget-manual-float';panel.className='manual-float widget-manual-float';
+  if(!panel){panel=document.createElement('aside');panel.id='widget-manual-float';panel.className='manual-float widget-manual-float';markDialogGuest(panel);
     panel.setAttribute('role','dialog');panel.setAttribute('aria-label',`Manual: ${state.title}`);document.body.append(panel);}
   panel.innerHTML=`<header class="manual-float-head"><strong>Manual \u00b7 ${escText(state.title)}</strong>`
     +`<button class="button small" id="widget-manual-float-close">Close</button></header>`

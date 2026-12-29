@@ -115,7 +115,7 @@ test('the steps that complete a step: its note, its settings and its files, each
     {file:'table-file',label:'CSV, Excel, Stata or PSMSL file',dialog:'Tabular data',
       download:{site:'PSMSL',from:'https://psmsl.org/data/obtaining/rlr.annual.data/',names:['145.rlrdata','1708.rlrdata']}},
     {choose:'table-value',label:'Value column',value:'msl_mm',dialog:'Tabular data'},
-    {click:'#table-save',label:'Apply',dialog:'Tabular data'},
+    {click:'#table-dialog #config-apply',label:'Apply',dialog:'Tabular data'},
     {note:'The four years, each on its own.'},
     {add:'select_rows',as:'y1993'},{select:'y1993'},{fill:'select-from',label:'From',value:'1993'}];
   const m=validateManual({schema:MANUAL_SCHEMA,example:'urn:test',workflows:[
@@ -147,7 +147,7 @@ test('where an input comes from: worded with its files linked, shown in a walkth
     {add:'table_input',as:'records'},{select:'records'},
     {click:'#configure-step',label:'Configure…',opens:'Tabular data'},
     source,
-    {click:'#table-save',label:'Apply',dialog:'Tabular data'}]}]});
+    {click:'#table-dialog #config-apply',label:'Apply',dialog:'Tabular data'}]}]});
   const said=stepSentence(source,{},title,esc);
   assert.match(said,/Get it yourself/);
   assert.match(said,/href="https:\/\/psmsl\.org\/data\/obtaining\/rlr\.annual\.data\/145\.rlrdata"/);

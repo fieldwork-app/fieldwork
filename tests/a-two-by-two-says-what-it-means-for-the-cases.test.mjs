@@ -91,6 +91,25 @@ test('the chi-square for trend is the kernel\'s, over levels in order of their s
   assert.match(html,/Chi-square for linear trend[^<]*26\.6/);
 });
 
+test('a trend over 5,000 levels is tested, past the 1,024 the kernel once held',()=>{
+  const rows=Array.from({length:5000},(_,k)=>[[String(k),'ill',10],[String(k),'well',10]]).flat();
+  const t=trendOf(counts(rows),{...REQUEST,exposed:'4999',unexposed:'0'},Array.from({length:5000},(_,k)=>({value:String(k),score:k})));
+  assert.equal(t.unavailable,null,t.unavailable);
+  close(t.chiSquare,0);
+  close(t.levels[4999].oddsRatio,1);
+});
+
+// EACH ROW READ ONCE FOR THE TREND (2026-12-27): each level's two cells filtered the whole table, so 50,000 levels took
+// 53 s in Chromium against 3.8 s for 10,000. Counted here as reads of the table's rows, through a proxy.
+test('the trend reads the table once, not once for each level',()=>{
+  const n=2000,rows=Array.from({length:n},(_,k)=>[[String(k),'ill',10],[String(k),'well',10]]).flat();
+  const table=counts(rows);let reads=0;
+  table.rows=new Proxy(table.rows,{get(t,key,r){if(typeof key==='string'&&/^\d+$/.test(key))reads++;return Reflect.get(t,key,r);}});
+  const t=trendOf(table,{...REQUEST,exposed:String(n-1),unexposed:'0'},Array.from({length:n},(_,k)=>({value:String(k),score:k})));
+  assert.equal(t.unavailable,null);
+  assert.ok(reads<=2*rows.length,`${reads.toLocaleString('en-US')} reads of ${rows.length.toLocaleString('en-US')} rows`);
+});
+
 test('a level missing from a table of counts is not a zero, and one score alone tests nothing',()=>{
   assert.throws(()=>trendOf(VANILLA,REQUEST,[{value:'Y',score:1},{value:'N',score:0},{value:'M',score:2}]),/no row/);
   const same=trendOf(VANILLA,REQUEST,[{value:'Y',score:1},{value:'N',score:1}]);

@@ -40,9 +40,10 @@ const STANDARD=/\b(?:ISO|EPSG|RFC|IEC|ICD|WGS|UTM|ISO\/IEC)[\s:-]*\d[\d:.-]*/g;
 const DATE=/\b\d{4}-\d{2}(?:-\d{2}(?:T[\d:.]+Z?)?)?\b/g;
 /** "and 157 more" is the remainder of a list the sentence names, not a result. */
 const REMAINDER=/\band [\d,]+ more\b/g;
-/** "Rule 5: 3" names a rule by its place in the ruleset, as "SK_39" names a case: the 5 is a label, the 3 the result
- *  (found 2026-11-13 on MERS's event review, whose fifth rule's number matched no value). */
-const RULE_LABEL=/\bRule \d+(?=:)/g;
+/** "Rule 5, which gives …" names a rule by its place in the ruleset, as "SK_39" names a case: the 5 is a label, the
+ *  count after it the result (found 2026-11-13 on MERS's event review, whose fifth rule's number matched no value; the
+ *  sentence's form changed 2026-12-28, Apply ruleset 0.29.0, from "Rule 5: 3"). */
+const RULE_LABEL=/\b[Rr]ule \d+(?=:|, which )/g;
 /** "(Besag and Clifford 1991)" cites a method; its year is a reference, not a result (2026-11-14). */
 const CITATION=/\([A-Z][A-Za-z.' -]+(?: and [A-Z][A-Za-z.' -]+| et al\.?)?,? (?:1[89]|20)\d{2}[a-z]?\)/g;
 const IN_A_NAME=/[A-Za-z_][\w]*[-_:]\d[\w.-]*|\b[A-Za-z]+\d[\w]*/g;

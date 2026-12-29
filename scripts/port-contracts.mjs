@@ -28,7 +28,7 @@ export const VARIANTS={
   table_output:[{inputMode:'spatial'},{inputMode:'decisions'},{inputMode:'polygons'},{inputMode:'table'}],
   chart_output:[{inputMode:'decisions'},{inputMode:'polygons'}],
   case_series:[{source:'table'},{source:'points'}],
-  rate:[{source:'table'},{source:'points'}],
+  rate:[{source:'table'},{source:'points'},{source:'polygons'}],
   compare_point_sets:[{},{centers:true}],
   coverage_check:[{}],
   sample_raster:[{source:'raster',over:'points'},{source:'raster',over:'areas'},{source:'satellite-files'}],

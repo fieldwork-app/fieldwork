@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-12-23_
+_Created 2026-10-26 · Updated 2026-12-28_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -225,22 +225,60 @@ odds and risk ratios, and the table above is the strata added up. Across them:
 A row with no value in the stratum column is in no stratum, and counted. Under a case-control design the
 Mantel-Haenszel risk ratio is not reported, as the crude one is not.
 
-### Matched pairs
+### Matched pairs and matched sets
 
-In a line list, **Matched sets** names the column holding each matched set. A set of one case and one control is a
-pair; the pairs are counted by who was exposed: both, the case only, the control only, neither. Only the pairs where
-just one was exposed carry the comparison:
+In a line list, **Matched sets** names the column holding each matched set. Each set holds one case and one or more
+controls.
+
+**Where every set is one case and one control**, the sets are pairs. The pairs are counted by who was exposed: both,
+the case only, the control only, neither. Only the pairs where just one was exposed carry the comparison:
 
 - **odds ratio, matched pairs**: the case-only pairs over the control-only pairs, with its exact interval, at 95% only;
 - **McNemar**, uncorrected and corrected, and the **exact** and **mid-P** two-sided p values.
 
-A set that is not one case and one control is left out and counted by its reason: a missing value, a value not named,
-more than one control (1:2 matching is a different design), or any other mix. Matched sets and strata are not named
-together: the matching is already the strata.
+**Where any set holds more than one control** (1:2, 1:3, 1:4), each set is a stratum of its own, and every control is
+kept:
+
+- **odds ratio, matched sets**: the Mantel-Haenszel odds ratio over the sets, with its Robins-Breslow-Greenland
+  interval;
+- **Mantel-Haenszel, matched sets**, uncorrected and corrected.
+
+The table under Results counts the sets by how many controls each holds.
+
+A set is left out and counted by its reason: a missing value, a value not named, no case, more than one case, or no
+control. A set with more than one case needs a calculation that is not done here. Matched sets and strata are not
+named together: the matching is already the strata.
+
+**To adjust for other variables as well**, use **Regression**, logistic, with the same **Matched sets** column: that
+is conditional logistic regression.
 
 **In Study design, these follow the boxes you already have:** the conditional MLE, the Mantel-Haenszel odds ratio and
 the matched odds ratio are reported where **odds ratio** is ticked, the Mantel-Haenszel risk ratio where **risk ratio**
 is.
+
+### Under a survey's design
+
+Where the table's **Describe columns…** says which column is the sampling weight, the stratum or the cluster, the risk
+difference, the risk ratio and the odds ratio are also estimated under that design. Nothing is set in Two-by-two
+itself.
+
+- It needs **Each row is one subject**, one exposure, and no **Stratify by** or matched sets. Otherwise the sentence
+  says the layout is not estimated under the design, and the unweighted figures are given as before.
+- Each group's risk is its weighted share of cases, with Korn and Graubard's interval, as **Descriptive statistics**
+  gives a percent's.
+- The standard errors are by Taylor linearization, with clusters taken as drawn with replacement and no finite
+  population correction. The ratios' intervals are worked on the log scale.
+- The intervals are t on the degrees of freedom of the clusters and strata holding either group.
+- A stratum with one cluster is centred on the overall mean, and named.
+
+What you see:
+
+- Each measure under the design sits right after its unweighted one, named the same with **, under the survey's
+  design** added. The unweighted measure stays first.
+- The sentence gives each group's weighted risk and its interval.
+- A record with no usable weight, stratum or cluster is in the four cells and in no survey figure, and the sentence
+  counts it.
+- The receipt and the Methods note carry the design, each group's weighted risk and the measures under it.
 
 ### The equation, as a note for your Methods section
 
@@ -291,6 +329,36 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-28 · No degrees of freedom, and a design with no stratum (0.15.1)
+
+**Fixed:** Under a survey design whose clusters and strata leave no degrees of freedom, the measures had no interval and blamed a weighted risk of 0 or 1. Each now says there are no degrees of freedom, and the sentence says no measure has an interval rather than *t on the 0 degrees of freedom*. A design with a cluster and no stratum is no longer said as *undefined has one cluster*.
+
+### 2026-12-27 · Any number of strata and trend levels (0.15.0)
+
+**Changed:** stratified, the Mantel-Haenszel figures and Breslow-Day are given over any number of strata, where they
+stopped past 1,024. Scored, the chi-square for trend is given over any number of levels, where it stopped past 1,024.
+A trend over many levels is also faster: 50,000 levels took 53 s and now take about 4 s.
+
+### 2026-12-27 · The exact tests for any table (0.14.0)
+
+**Changed:** Fisher's exact test, the mid-P exact test and the conditional odds ratio's exact intervals are given for
+any table, where they stopped past 100,000 tables sharing its margins; the matched pairs' exact test and interval are
+given past 100,000 discordant pairs. A large table can take seconds: about 9 s for a million people half of them ill.
+
+### 2026-12-27 · Measures under a survey's design (0.13.0)
+
+**Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, a line list of
+one exposure also gives the risk difference, the risk ratio and the odds ratio under that design. Each comes with its
+interval, right after the unweighted measure. Each group's weighted risk is in the sentence. Counts, strata, matched
+sets and several exposures are not estimated under a design, and the sentence says so.
+
+### 2026-12-25 · Matched sets with more than one control (0.12.0)
+
+A set of one case and several controls is now read. Before, a set with more than one control was left out, and with
+it most of a small investigation's data. Each set is its own stratum, and the result is the Mantel-Haenszel odds ratio
+over the sets, its interval, and the Mantel-Haenszel chi-square. Sets that are all pairs give the same figures as
+before. A set left out is now counted as having no case, more than one case, or no control.
 
 ### 2026-12-22 · What it means for the cases, and dose-response (0.11.0)
 

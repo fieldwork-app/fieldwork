@@ -21,7 +21,7 @@ const NEWICK='((TipA:0.002,TipB:0.004):0.001,(TipC:0.003,TipD:0.005):0.002);';
 test('Sequence data -> Call mutations -> Genetic distance configure and run in studio',async({page})=>{
   await page.setViewportSize({width:1400,height:900});
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="workflow"]').click();
   await page.evaluate(({nodes,edges})=>{
     const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));w.nodes=nodes;w.edges=edges;delete w.manifest;
@@ -41,7 +41,7 @@ test('Sequence data -> Call mutations -> Genetic distance configure and run in s
       edge('dist','out','table'),
     ],
   });
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
   await page.locator('[data-view="workflow"]').click();
 
@@ -84,7 +84,7 @@ test('Sequence data -> Call mutations -> Genetic distance configure and run in s
 test('Phylogenetic tree Configure… previews SVG phylogram and Inspector renders Download tree (SVG)',async({page})=>{
   await page.setViewportSize({width:1400,height:900});
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="workflow"]').click();
   await page.evaluate(({nodes,edges})=>{
     const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));w.nodes=nodes;w.edges=edges;delete w.manifest;
@@ -98,7 +98,7 @@ test('Phylogenetic tree Configure… previews SVG phylogram and Inspector render
     ],
     edges:[edge('tree','out','table')],
   });
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
   await page.locator('[data-view="workflow"]').click();
 
@@ -134,7 +134,7 @@ test('Phylogenetic tree Configure… previews SVG phylogram and Inspector render
 test('Gallery harvests Phylogenetic tree SVG phylogram when project writes towards Gallery',async({page})=>{
   await page.setViewportSize({width:1400,height:900});
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="workflow"]').click();
   await page.evaluate(({nodes,edges,nwk})=>{
     const key='phylo-gallery-demo/w1';
@@ -178,7 +178,7 @@ test('Gallery harvests Phylogenetic tree SVG phylogram when project writes towar
  *  binding made before the run named a column that never arrived. */
 test('a Chart wired to a tree is offered the columns the tip table really has',async({page})=>{
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('[data-view="workflow"]').click();
   await page.evaluate(({nodes,edges})=>{
     const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));w.nodes=nodes;w.edges=edges;delete w.manifest;
@@ -189,7 +189,7 @@ test('a Chart wired to a tree is offered the columns the tip table really has',a
     nodes:[node('tree','tree_input',0,{label:'Outbreak tree'}),node('chart','chart_output',280,{label:'Tips',figure:'bars'})],
     edges:[edge('tree','chart','records')],
   });
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
   await page.locator('[data-view="workflow"]').click();
   const chart=page.locator('.react-flow__node[data-id="chart"]');

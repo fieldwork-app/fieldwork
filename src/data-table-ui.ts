@@ -1,3 +1,4 @@
+import {openConfigDialog} from './config-dialog.js';
 import {editedTitle,type EditedCells} from './cell-edits.js';
 import {openSourceDialog,sourceSaid} from './source-dialog.js';
 import type {Escape,Workflow,WorkflowNode} from './types.js';
@@ -7,10 +8,12 @@ import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,anySuppr
 import {type OwnInspector,type StepKit} from './inspector-kit.js';
 import {describableColumns,isDescribed,dictionaryKeyOf} from './column-metadata.js';
 import type {DataTable,DataTableSource,TableSelection} from './data-table.js';
-import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,declaredUnits,rowsNotKeptFrom,rowsNotKeptSaid,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
-import {parseCSV,readTextFile,isCoordinateColumn} from './input-data.js';
+import {tableHandedOn} from './table-handed-on.js';
+import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,rowsNotKeptFrom,rowsNotKeptSaid,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
+import {parseCSV,csvDelimiter,readTextFile,isCoordinateColumn} from './input-data.js';
 import {readStata,type StataTable} from './stata.js';
 import {readXlsx,type Sheet} from './xlsx.js';
+import {readParquet,type ParquetTable} from './parquet-table.js';
 import {fetchOrDeviceCopy,tablesInArchive,archiveEntry,asFile,type RemoteTableSource,progressText} from './remote-table.js';
 import {contentHash} from './project-files.js';
 import {dictionarySheets} from './columns-dialog.js';
@@ -208,12 +211,14 @@ function censusChoices():string{
     +'</ul>';
 }
 export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boolean>,existing?:TableReopen,frame:TableFrame={}):void{
-  const dialog=document.createElement('dialog');dialog.id='table-dialog';dialog.className='config-dialog';dialog.setAttribute('aria-labelledby','table-title');
   const named=escapeHtml;
-  dialog.innerHTML='<header class="config-head"><h2 id="table-title">Tabular data'
-    // The step's own name after the widget's, unless it is still the widget's name, as the standard dialog does.
-    +(frame.step?.trim()&&frame.step.trim().toLowerCase()!=='tabular data'?`<span class="config-step"> \u00b7 ${named(frame.step)}</span>`:'')+'</h2>'
-    +'<button class="config-close" id="table-close" aria-label="Close">\u00d7</button></header><div class="config-body">'
+  // IN THE STANDARD DIALOG (cfg-2, 0.237). It already borrowed the standard's classes, but Cancel, × and Escape discarded a
+  // file read and settings chosen without asking, an Apply during a run was not held for it, and its message and buttons
+  // were its own. The practitioner, 2026-12-24: "Full move so behaviors are consistent". The body is built once; Apply
+  // is ready when a table is read (or the convert-on-run setting alone changed); a refusal is the standard message.
+  let ready=false,failure='',failText='',applying:(()=>Promise<boolean>)|null=null,teardown:(()=>void)|null=null;
+  let tell:{draft:{changed:boolean};redraw:()=>void}|null=null;
+  const BODY=''
     +'<p>A <strong>wide</strong> CSV is assumed: one row per subject and a column per variable, which is what a line list, a surveillance export and a published table look like. Name the columns that identify the subject and the columns holding values; the rest of the application reads one long table, and this converts. A table has no geometry; latitude and longitude columns, if present, are ordinary columns.</p>'
     // WHERE THE TABLE COMES FROM, as tabs (2026-11-20). The practitioner: "Perhaps in the tabular input config dialog we can add
     // tabs, with one for census tables". Everything below the tabs is the same whichever one the table came through.
@@ -232,7 +237,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     // paste from a spreadsheet works the same way as typing.
     +'<button type="button" role="tab" id="table-tab-typed" data-table-tab="typed" aria-controls="table-typed-part">Type or paste</button></div>'
     +'<section id="table-file-part" role="tabpanel" aria-labelledby="table-tab-file">'
-    +'<label class="field-label" for="table-file">CSV, Excel, Stata or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.xlsx,.dta,.rlrdata,.zip" multiple>'
+    +'<label class="field-label" for="table-file">CSV, Excel, Stata, Parquet or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.tsv,.txt,.xlsx,.dta,.parquet,.rlrdata,.zip" multiple>'
     // ONLY FOR A FILE OF YOUR OWN (2026-11-20): a census table brings its dictionary, and a table from an address can be
     // given one in Describe columns. The practitioner: "we do not need the file picker section" there.
     // ITS DATA DICTIONARY, imported with it (the practitioner, 2026-11-13: "importable and viewable with the table input
@@ -316,9 +321,18 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     +'<div id="table-after"></div>'
     +'<ul id="table-reconcile" class="muted"></ul>'
     +'</div>'
-    +'</div><div class="config-message-slot"><p id="table-error" class="config-message config-message-refusal" role="alert" hidden></p></div>'
-    +'<footer class="config-foot"><button id="table-cancel" class="button">Cancel</button><button id="table-save" class="button primary" disabled>Apply</button></footer>';
-  document.body.append(dialog);
+    ;
+  openConfigDialog<{changed:boolean}>({id:'table-dialog',widget:'Tabular data',step:frame.step?.trim()??'',bodyOnce:true,
+    draft:{changed:false},
+    sections:()=>({settings:BODY,blocked:!ready,...(failure?{message:{tone:'refusal' as const,text:failure,id:'table-error'}}:{})}),
+    wire:(root,draft,redraw)=>{tell={draft,redraw};editor(root.closest('dialog') as HTMLDialogElement);
+      // CHANGED ONCE ANYTHING IS CHOSEN OR TYPED, so Cancel asks before a read file and its settings are discarded.
+      const touched=()=>{if(!draft.changed){draft.changed=true;redraw();}};
+      root.addEventListener('input',touched);root.addEventListener('change',touched);},
+    beforeRedraw:()=>{teardown?.();teardown=null;},
+    apply:()=>{},applyAsync:async()=>applying?applying():false,
+  },escapeHtml);
+  function editor(dialog:HTMLDialogElement){
   const q=<T extends HTMLElement>(id:string)=>dialog.querySelector<T>(id)!;
   const fileInput=q<HTMLInputElement>('#table-file'),keysBox=q<HTMLFieldSetElement>('#table-keys'),valueSelect=q<HTMLSelectElement>('#table-value');
   const shapeSelect=q<HTMLSelectElement>('#table-shape'),valuesBox=q<HTMLFieldSetElement>('#table-values');
@@ -372,7 +386,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     section.addEventListener('toggle',()=>{if(section.open)draw();});
     scrollLongTables(afterPane);
   };
-  const error=q<HTMLElement>('#table-error'),save=q<HTMLButtonElement>('#table-save'),cancel=q<HTMLButtonElement>('#table-cancel');
+  // THE EDITOR'S OWN WORDS FOR ITS MESSAGE AND ITS APPLY, kept: each now sets the standard dialog's.
+  const error={get textContent(){return failText;},set textContent(t:string){failText=t;},
+    get hidden(){return !failure;},set hidden(h:boolean){failure=h?'':failText;tell?.redraw();},scrollIntoView(_?:ScrollIntoViewOptions){}};
+  const save={get disabled(){return !ready;},set disabled(d:boolean){if(ready!==!d){ready=!d;tell?.redraw();}}};
   if(existing?.unit)unitInput.value=existing.unit;
   const distinctBox=q<HTMLFieldSetElement>('#table-distinct'),distinctBoxes=q<HTMLElement>('#table-distinct-boxes');
   let distinctChosen=new Set(existing?.distinctValuesFor??[]);
@@ -466,26 +483,25 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
    *  Every column carries its ROLE, because the one failure nobody notices is a column quietly
    *  left behind: value columns are named rather than inferred, so a column the file has and the
    *  selection does not is dropped by decision and said so here. */
-  const SHOWN_ROWS=PREVIEW_ROWS;
+  // THE PAGE OF THE FILE SHOWN, kept across a change of the reading and set back to the first by a new file.
+  let beforeRowPage=0,beforeColumnPage=0,beforeFile:File|undefined;
+  beforePane.addEventListener('click',event=>{
+    const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-before-rows],[data-before-columns]');
+    if(!button||button.disabled)return;
+    event.preventDefault();
+    if(button.dataset.beforeRows!==undefined)beforeRowPage=Number(button.dataset.beforeRows);
+    else beforeColumnPage=Number(button.dataset.beforeColumns);
+    renderBefore(chosenKeys(),shape()==='wide'?chosenValues():[valueSelect.value].filter(Boolean));
+  });
   function renderBefore(keys:string[],valueFields:string[]):string[]{
     if(!parsed||!file)return [];
+    if(beforeFile!==file){beforeFile=file;beforeRowPage=0;beforeColumnPage=0;}
     const headers=parsed.headers.map(h=>h.trim());
     const role=(name:string)=>keys.includes(name)?'key':valueFields.includes(name)?'value':'untaken';
-    const label={key:'subject',value:'variable',untaken:'not taken'} as const;
-    const shown=parsed.rows.slice(0,SHOWN_ROWS);
     beforePane.innerHTML=
       `<div class="table-meta muted">${esc(file.name)} \u00b7 ${parsed.rows.length.toLocaleString()} `
       +`row${parsed.rows.length===1?'':'s'} \u00b7 ${headers.length} columns</div>`
-      +'<div class="table-scroll"><table><thead><tr>'
-      +headers.map(h=>`<th scope="col" class="role-${role(h)}">${esc(h)}`
-        +`<span class="muted role-note">${label[role(h)]}</span></th>`).join('')
-      +'</tr></thead><tbody>'
-      +shown.map(row=>'<tr>'+headers.map((h,i)=>
-        `<td class="role-${role(h)}">${esc((row[i]??'').trim())}</td>`).join('')+'</tr>').join('')
-      +'</tbody></table></div>'
-      +(parsed.rows.length>shown.length
-        ?`<p class="muted">${shown.length} of ${parsed.rows.length.toLocaleString()} rows shown.</p>`
-        :'');
+      +beforeMarkup(headers,parsed.rows,role,esc,{rowPage:beforeRowPage,columnPage:beforeColumnPage});
     scrollLongTables(beforePane);
     return headers.filter(h=>role(h)==='untaken');
   }
@@ -855,11 +871,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   let typedTimer=0,typedRead:{headers:string[];rows:string[][]}|undefined;
   // A PASTE FROM A SPREADSHEET IS TABS. Copying six rows out of Excel or Sheets puts TSV on the clipboard, and a
   // comma-only reader would make that one column per line. The header line decides, and the status line says which.
-  const delimiterOf=(text:string):','|'\t'|';'=>{
-    const first=text.split(/\r?\n/,1)[0]??'';
-    const count=(d:string)=>first.split(d).length-1;
-    return count('\t')>count(',')?'\t':count(';')>count(',')?';':',';
-  };
+  const delimiterOf=csvDelimiter;
   const asCsv=(text:string,delimiter:string):string=>delimiter===','?text
     :text.split(/\r?\n/).map(line=>line.split(delimiter)
       .map(cell=>/[",\n]/.test(cell)?`"${cell.replace(/"/g,'""')}"`:cell).join(',')).join('\n');
@@ -971,6 +983,9 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     try{
       // A STATA FILE IS READ AS STATA WROTE IT, then meets the same dialog a CSV does. Experiment 169.
       stata=/\.dta$/i.test(file.name)?readStata(new Uint8Array(await file.arrayBuffer())):undefined;
+      // A PARQUET FILE (ds-3, 0.237), each cell as the file holds it, written as a CSV of it would say it.
+      const parquet:ParquetTable|undefined=/\.parquet$/i.test(file.name)?await readParquet(new Uint8Array(await file.arrayBuffer()),MAX_TABLE_ROWS):undefined;
+      if(request!==serial)return;
       // AN EXCEL WORKBOOK is read as its cells are written, one sheet at a time, then meets the same dialog a CSV does.
       const workbook=/\.xlsx$/i.test(file.name);
       if(workbook){
@@ -992,14 +1007,18 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       }else{sheets=undefined;sheet=undefined;sheetRow.hidden=true;workbookSays.hidden=true;}
       if(request!==serial)return;
       // A TIDE GAUGE'S RECORD FROM PSMSL (2026-12-10): its .rlrdata, or the bundle, read as a table of years or months.
-      const psmsl=stata||workbook?undefined:await readPsmslFile(file);if(request!==serial)return;psmslRead=!!psmsl;
+      const psmsl=stata||workbook||parquet?undefined:await readPsmslFile(file);if(request!==serial)return;psmslRead=!!psmsl;
       if(psmsl&&psmsl.rows.rows.length>MAX_TABLE_ROWS)throw new Error(`${psmsl.rows.rows.length.toLocaleString()} rows; at most ${MAX_TABLE_ROWS.toLocaleString()} can be imported.`);
-      const read=stata||workbook||psmsl?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
-      parsed=stata??psmsl?.rows??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES),...(read?.encoding?{encoding:read.encoding}:{})};
+      const read=stata||workbook||psmsl||parquet?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
+      const delimiter=read?csvDelimiter(text):',';
+      parsed=stata??parquet??psmsl?.rows??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES,delimiter),...(read?.encoding?{encoding:read.encoding}:{})};
       status.textContent=stata?`Stata format ${stata.format}: ${stata.rows.length.toLocaleString()} rows of ${stata.headers.length} variables.`
         +(stata.notes.length?` ${stata.notes.join(' ')}`:''):'';
       // SAID WHERE IT STAYS, as a workbook's sheet is: the status line is the table's count.
       if(psmsl){workbookSays.textContent=psmslSays(psmsl);workbookSays.hidden=false;}
+      if(parquet){workbookSays.textContent=`Parquet file: ${parquet.rows.length.toLocaleString()} rows of ${parquet.headers.length} columns, in ${parquet.rowGroups} row ${parquet.rowGroups===1?'group':'groups'}.`
+        +(parquet.notes.length?` ${parquet.notes.join(' ')}`:'')+' Missing values are empty.';workbookSays.hidden=false;}
+      if(read&&delimiter!==','){workbookSays.textContent=`${delimiter===';'?'Semicolon':'Tab'} separated: the header line has more ${delimiter===';'?'semicolons':'tabs'} than commas, so the file is read in columns at each one.`;workbookSays.hidden=false;}
       const guessValue=guessValueColumn(parsed.headers,parsed.rows);
       keysBox.innerHTML+=parsed.headers.map((header,i)=>{
         const escaped=escapeHtml(header);
@@ -1037,16 +1056,13 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   if(existing&&!existing.wide&&existing.valueColumn)q<HTMLInputElement>('#table-long-value-name').value=existing.valueField;
   valueSelect.onchange=build;unitInput.onchange=()=>{unitTyped=!!unitInput.value.trim();unitFrom.hidden=true;build();};
   
-  cancel.onclick=()=>dialog.close();dialog.oncancel=e=>{if(busy)e.preventDefault();};
-  q<HTMLButtonElement>('#table-close').onclick=()=>{if(!busy)dialog.close();};
   // THE SETTING ALONE can be applied without reading the file again.
   const convert=q<HTMLInputElement>('#table-convert-on-run');
   convert.onchange=()=>{if(!result)save.disabled=convert.checked===!!frame.convertOnRun;};
-  dialog.onclose=()=>{serial++;file=undefined;result=undefined;dialog.remove();};
-  save.onclick=async()=>{
-    if(!result&&frame.onConvertOnRun&&convert.checked!==!!frame.convertOnRun){
-      if(frame.onConvertOnRun(convert.checked))dialog.close();return;}
-    if(!result||!file||busy)return;busy=true;save.disabled=true;cancel.disabled=true;fileInput.disabled=true;error.hidden=true;
+  teardown=()=>{serial++;file=undefined;result=undefined;};
+  applying=async()=>{
+    if(!result&&frame.onConvertOnRun&&convert.checked!==!!frame.convertOnRun)return !!frame.onConvertOnRun(convert.checked);
+    if(!result||!file||busy)return false;busy=true;fileInput.disabled=true;error.hidden=true;
     try{
       const bytesOf=async(f:Blob)=>new Uint8Array(await f.arrayBuffer());
       const sha256=await contentHash(several&&psmslRead
@@ -1078,11 +1094,11 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       // AWAITED: the rows are kept on this device before the dialog says they are (found 2026-11-08, a reload right after
       // Save could find the workflow pointing at rows not yet written).
       if(!await onSave(saved))throw new Error('The table could not be saved. Your previous project is unchanged; retry Save.');
-      dialog.close();
-    }catch(e){fail(e);status.textContent='This table has not been added to the project.';}
-    finally{busy=false;save.disabled=!result;cancel.disabled=false;fileInput.disabled=false;}
+      return true;
+    }catch(e){fail(e);status.textContent='This table has not been added to the project.';return false;}
+    finally{busy=false;save.disabled=!result;fileInput.disabled=false;}
   };
-  dialog.showModal();
+  }
 }
 
 /** Results view: key columns, then the value, with the unit stated or marked unstated. */
@@ -1429,6 +1445,41 @@ export function wireTablePages(container:HTMLElement|null|undefined,table:DataTa
   };
 }
 
+/** THE FILE AS PUBLISHED, A PAGE AT A TIME (the practitioner, 2026-12-25: 40 rows by 40 columns). Before drew 1,000 rows of
+ *  every column, PREVIEW_ROWS, chosen for long files: the Sri Lanka leptospirosis file's 230 columns were 808,619 elements,
+ *  and each Keep these redrew them, over 15 s on WebKit. */
+export const BEFORE_PAGE_ROWS=40;
+/** Columns a page of Before holds beside the key columns, which stand on every page so a row is known by what identifies it. */
+export const BEFORE_PAGE_COLUMNS=40;
+type BeforeRole='key'|'value'|'untaken';
+const BEFORE_ROLE_LABEL={key:'subject',value:'variable',untaken:'not taken'} as const;
+/** One page of the file as published: its header and cells as the file spells them, each column marked by its role, and a
+ *  pager for rows and one for columns where there is more than a page. A page past the end is the last. */
+export function beforeMarkup(headers:string[],rows:string[][],role:(name:string)=>BeforeRole,esc:Escape,
+    {rowPage,columnPage}:{rowPage:number;columnPage:number}):string{
+  const keyAt=headers.flatMap((h,i)=>role(h)==='key'?[i]:[]),restAt=headers.flatMap((h,i)=>role(h)==='key'?[]:[i]);
+  const rowPages=Math.max(1,Math.ceil(rows.length/BEFORE_PAGE_ROWS)),columnPages=Math.max(1,Math.ceil(restAt.length/BEFORE_PAGE_COLUMNS));
+  const r=Math.min(Math.max(0,rowPage),rowPages-1),c=Math.min(Math.max(0,columnPage),columnPages-1);
+  const at=[...keyAt,...restAt.slice(c*BEFORE_PAGE_COLUMNS,(c+1)*BEFORE_PAGE_COLUMNS)];
+  const shown=rows.slice(r*BEFORE_PAGE_ROWS,(r+1)*BEFORE_PAGE_ROWS);
+  const button=(kind:'rows'|'columns',to:number,label:string,off:boolean)=>
+    `<button type="button" class="button small" data-before-${kind}="${to}"${off?' disabled':''}>${label}</button>`;
+  const span=(from:number,size:number,total:number)=>`${(from*size+1).toLocaleString('en')} to ${Math.min(total,(from+1)*size).toLocaleString('en')} of ${total.toLocaleString('en')}`;
+  const keysSaid=keyAt.length===0?'':keyAt.length===1?', beside the key column':`, beside the ${keyAt.length} key columns`;
+  const pagers=(rowPages>1
+      ?`<div class="table-page-group">${button('rows',r-1,'Previous rows',r===0)}<span role="status">Rows ${span(r,BEFORE_PAGE_ROWS,rows.length)}</span>`
+        +`${button('rows',r+1,'Next rows',r+1>=rowPages)}</div>`:'')
+    +(columnPages>1
+      ?`<div class="table-page-group">${button('columns',c-1,'Previous columns',c===0)}<span role="status">Columns ${span(c,BEFORE_PAGE_COLUMNS,restAt.length)}${keysSaid}</span>`
+        +`${button('columns',c+1,'Next columns',c+1>=columnPages)}</div>`:'');
+  return '<div class="table-scroll"><table><thead><tr>'
+    +at.map(i=>`<th scope="col" class="role-${role(headers[i]!)}">${esc(headers[i]!)}`
+      +`<span class="muted role-note">${BEFORE_ROLE_LABEL[role(headers[i]!)]}</span></th>`).join('')
+    +'</tr></thead><tbody>'
+    +shown.map(row=>'<tr>'+at.map(i=>`<td class="role-${role(headers[i]!)}">${esc((row[i]??'').trim())}</td>`).join('')+'</tr>').join('')
+    +'</tbody></table></div>'+pagers;
+}
+
 /** PREVIOUS AND NEXT, under any view of a table longer than a page. */
 const pager=(page:number,pages:number)=>pages>1?`<div class="table-page-group"><button class="button small" data-table-page="${page-1}" ${page===0?'disabled':''}>Previous rows</button><span role="status">Page ${page+1} of ${pages}</span><button class="button small" data-table-page="${page+1}" ${page+1>=pages?'disabled':''}>Next rows</button></div>`:'';
 /** HOW MANY ROWS THE FRAME AND THE CROSS-TAB SHOW AT ONCE (2026-11-19). They drew every row: 25,000 rows were 325,971
@@ -1599,7 +1650,8 @@ export async function tableFromFetched(file:File,settings:{keys:string[];valueFi
   if(workbook&&settings.sheet&&sheet!.name!==settings.sheet)throw new Error(`This workbook has no sheet "${settings.sheet}".`);
   const psmsl=await readPsmslFile(file);
   const parsed:TableRows=psmsl?psmsl.rows:/\.dta$/i.test(file.name)?readStata(new Uint8Array(await file.arrayBuffer()))
-    :sheet?{headers:sheet.headers,rows:sheet.rows}:await readTextFile(file).then(r=>({...parseCSV(r.text,MAX_TABLE_ROWS,FILE_BYTES),...(r.encoding?{encoding:r.encoding}:{})}));
+    :/\.parquet$/i.test(file.name)?await readParquet(new Uint8Array(await file.arrayBuffer()),MAX_TABLE_ROWS)
+    :sheet?{headers:sheet.headers,rows:sheet.rows}:await readTextFile(file).then(r=>({...parseCSV(r.text,MAX_TABLE_ROWS,FILE_BYTES,csvDelimiter(r.text)),...(r.encoding?{encoding:r.encoding}:{})}));
   const roles={...(settings.primaryKey?.length?{primaryKey:settings.primaryKey}:{}),...(settings.secondaryKeys?.length?{secondaryKeys:settings.secondaryKeys}:{})};
   if(settings.wide){
     const data=wideDataTable(parsed,{keys:settings.wide.keys,valueFields:settings.wide.valueFields,measureKey:settings.wide.measureKey,
@@ -1689,7 +1741,8 @@ export const tableInspector:OwnInspector<'table_input'>={
       const columns=describableColumns(p.data,p.wide),described=columns.filter(c=>isDescribed(p.columns?.[c])).length;
       const proposed=columns.filter(c=>p.columns?.[c]&&!p.columns[c]!.confirmed).length;
       // VALUES IN ANOTHER UNIT THAN A CONFIRMED ONE, said here as soon as the unit is accepted, not only after a run.
-      const unitFindings=declaredUnits(p.data,p.columns).findings;
+      // And dates not in their declared form (fepi-1), as the run reads them: after the edits.
+      const unitFindings=tableHandedOn(p).findings;
       const findings=[...(p.data.findings?.filter(f=>f.kind!=='undescribed-column'&&f.kind!=='unconfirmed-description')??[]),...unitFindings];
       html+=kit.section('Result',`<p class="standard-result${findings.length?' standard-result-warning':''}">`
         +`${esc(`${recordsSaid(declaredWide(p.data,p.wide))}, ${p.data.missingValueCount.toLocaleString('en-US')} values absent and kept as unknown.`)}</p>`

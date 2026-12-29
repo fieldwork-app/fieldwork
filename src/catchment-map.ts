@@ -1,4 +1,6 @@
 import {escapeHtml} from './html-escape.js';
+import {drawableGrid} from './raster-drawable.js';
+import {MAX_IMAGE_SIDE} from './raster-panels.js';
 import {outlineDrawing,areaBorderWidth} from './outline-style.js';
 import {CONTOUR_COLOUR,LINE_COLOURS,arrowIconSvg,endBearing,labelPlace,labelSpace,contourLabeller,inViewRuns,marksDirection} from './map-lines.js';
 import {proportionalRadius,layerRanks,colouredClasses,MERGED_MARKS_FROM,recordAttributesHtml,observationRadius} from './point-layers.js';
@@ -32,6 +34,7 @@ import L from 'leaflet';
 import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
 guardCanvasRedraw(L);
 import {TurnedImage} from './turned-image.js';
+import {turnOf,turnedCrs,turnedBounds} from './map-turn.js';
 /** HOW MANY STREET SEGMENTS AN INTERACTIVE MAP DRAWS. See the sampling below for the measurement
  *  this comes from: past about a quarter of a million, every pan and zoom reprojects them all. */
 import {generationColours} from './presentation.js';
@@ -266,8 +269,14 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // waited behind the study area, which was then drawn by a renderer not yet on the map ("reading 'min'"). Made and
   // added here, it is the first to arrive.
   const svgRenderer=options.svgOnly?L.svg():undefined;
+  // A STUDY AREA ACROSS 180° (gis-8): the map's coordinate system carries every longitude west of the area a turn on, so
+  // every layer below is drawn side by side across 180°, as the static map draws it. See map-turn.ts.
+  const turn=turnOf(layers.boundary as never);
   const map=L.map(canvas,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,
+    ...(turn===undefined?{}:{crs:turnedCrs(turn)}),
     ...(svgRenderer?{renderer:svgRenderer}:{})}),all=L.featureGroup(),overlays:Record<string,L.Layer>=Object.create(null);
+  /** What a fit asks for: Leaflet's bounds, or across 180° the same taken as the map places each vertex. */
+  const boundsOf=(layer:L.Layer&{getBounds():L.LatLngBounds})=>turn===undefined?layer.getBounds():turnedBounds(layer,turn);
   if(svgRenderer)map.addLayer(svgRenderer);
   /** ONE PANE PER LAYER, at its place in the stack. Clamped to the layers a key can tell apart, so a rank nobody set
    *  cannot climb over the sites or under the basemap; within the pane Leaflet orders by latitude, as it should. */
@@ -324,8 +333,10 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort(key)){plate.addTo(map);(plate as L.ImageOverlay).bringToBack?.();all.addLayer(plate);}
     place(key,sheet.label,plate);});
   if(layers.raster?.metadata){
-    const [west,south,east,north]=layers.raster.metadata.bounds;
-    const overlay=L.imageOverlay(rasterImage(layers.raster,undefined,layers.rasterScale,layers.rasterRelief),[[south,west],[north,east]],
+    // PLACED BY THE BOX OF THE COPY IT IS DRAWN FROM: a UTM raster's is on longitude and latitude (gis-2).
+    const drawnGrid=drawableGrid(layers.raster,MAX_IMAGE_SIDE,layers.rasterScale?.mode==='density'?'count':'value');
+    const [west,south,east,north]=drawnGrid.metadata.bounds;
+    const overlay=L.imageOverlay(rasterImage(drawnGrid,undefined,layers.rasterScale,layers.rasterRelief),[[south,west],[north,east]],
       {opacity:.75,interactive:false,className:'raster-result-image'});
     if(!hiddenPort('raster')){overlay.addTo(map);all.addLayer(overlay);}
     // Named for its source and what it shows, not "Population raster" whatever it holds (2026-11-17).
@@ -977,7 +988,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     };
     legend.addTo(map);
   }
-  const fit=()=>{if(all.getBounds().isValid())map.fitBounds(all.getBounds(),{padding:[20,20]});else map.setView([0,0],2);};
+  const fit=()=>{const b=boundsOf(all);if(b.isValid())map.fitBounds(b,{padding:[20,20]});else map.setView([0,0],2);};
   // The identity of what is being looked at: this node, showing these bounds. `fit` is the
   // right arrival for a map nobody has moved yet and the wrong one for a remount caused by a
   // presentation change, and the key is what tells the two apart.
@@ -1215,7 +1226,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
       const found=id===null?undefined:partLayers.get(id);if(!found?.length)return;
       marked={layers:found,styles:found.map(l=>{const o=(l.getLayers()[0] as L.Path|undefined)?.options;return {color:o?.color,weight:o?.weight};})};
       found.forEach(l=>{l.setStyle({color:'#c0392b',weight:3});l.bringToFront();});
-      const bounds=L.featureGroup(found).getBounds();
+      const bounds=boundsOf(L.featureGroup(found));
       if(bounds.isValid()&&!map.getBounds().contains(bounds))map.fitBounds(bounds,{maxZoom:Math.max(map.getZoom(),6)});
       found[0]!.openPopup(bounds.isValid()?bounds.getCenter():undefined);
     });

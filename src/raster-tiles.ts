@@ -9,6 +9,7 @@
  *
  *  Nothing is resampled. Files whose cells differ in size, or that lie on grids offset by part of a cell, stop with
  *  both named: joining them would need resampling, which is not built. */
+import {boundaryInGrid,cellSizeSaid,gridLonLatBounds} from './raster-crs.js';
 import type {Boundary} from './types.js';
 import {cellFloor,cellCeil,type RasterMetadata,type RasterValues} from './raster.js';
 import {geometryBounds} from './study-area.js';
@@ -27,8 +28,9 @@ export interface TilePlan {
 }
 
 /** Whether a file reaches the study area's bounding box, widened by `padding` of the file's own cells. */
-export function reachesArea(m:Pick<RasterMetadata,'bounds'|'resolution'>,boundary:Boundary,padding=0):boolean{
-  const [w,s,e,n]=geometryBounds(boundary),px=padding*m.resolution[0],py=padding*-m.resolution[1];
+export function reachesArea(m:Pick<RasterMetadata,'bounds'|'resolution'>&{crs?:string},boundary:Boundary,padding=0):boolean{
+  // IN THE FILE'S OWN GRID (gis-2): a UTM file's bounds are eastings and northings, so the area is taken into them.
+  const [w,s,e,n]=geometryBounds(boundaryInGrid(boundary,{crs:m.crs??'EPSG:4326'})),px=padding*m.resolution[0],py=padding*-m.resolution[1];
   const [left,bottom,right,top]=m.bounds;
   return e+px>left&&w-px<right&&n+py>bottom&&s-py<top;
 }
@@ -42,8 +44,12 @@ export function planTiles(tiles:readonly TileFile[],boundary:Boundary,padding=0)
   if(!tiles.length)throw new Error('Choose at least one file.');
   const first=tiles[0]!.metadata,[rx,ry]=first.resolution;
   for(const {name,metadata:m} of tiles){
+    // ONE GRID FOR ALL (gis-2): files in two UTM zones, or in UTM and degrees, lie on two grids, and joining them would
+    // need resampling.
+    if((m.crs??'EPSG:4326')!==(first.crs??'EPSG:4326'))
+      throw new Error(`${name} is in ${m.crs}, ${tiles[0]!.name} in ${first.crs}. Laying them side by side would need resampling, which is not built: read the files of one zone.`);
     if(!close(m.resolution[0],rx,rx)||!close(m.resolution[1],ry,ry))
-      throw new Error(`${name} has cells of ${m.resolution[0]} by ${-m.resolution[1]} degrees, ${tiles[0]!.name} of ${rx} by ${-ry}. `
+      throw new Error(`${name} has cells of ${cellSizeSaid(m).replace(' x ',' by ')}, ${tiles[0]!.name} of ${cellSizeSaid(first).replace(' x ',' by ')}. `
         +'Laying them side by side would need resampling, which is not built.');
     const dx=(m.origin[0]-first.origin[0])/rx,dy=(m.origin[1]-first.origin[1])/ry;
     if(!close(dx,Math.round(dx),1)||!close(dy,Math.round(dy),1))
@@ -63,7 +69,7 @@ export function planTiles(tiles:readonly TileFile[],boundary:Boundary,padding=0)
     ...(first.sourceRegistration?{sourceRegistration:first.sourceRegistration}:{}),
     description:`${tiles.length} file${tiles.length===1?'':'s'} laid side by side`};
   // THE WINDOW over the area, on that grid and within it, as rasterWindow places one in a single file.
-  const [w,s,e,n]=geometryBounds(boundary),px=padding*rx,py=padding*-ry;
+  const [w,s,e,n]=geometryBounds(boundaryInGrid(boundary,source)),px=padding*rx,py=padding*-ry;
   if(!reachesArea(source,boundary,padding))throw new Error('None of the chosen files reaches the study area: check that they cover it.');
   const window:[number,number,number,number]=[Math.max(0,cellFloor((w-px-west)/rx)),Math.max(0,cellFloor((n+py-north)/ry)),
     Math.min(width,cellCeil((e+px-west)/rx)),Math.min(height,cellCeil((s-py-north)/ry))];
@@ -136,6 +142,28 @@ export function tilesSentence(names:readonly string[],plan:TilePlan,counts:TileC
   return `${names.length} file${names.length===1?'':'s'} laid side by side (${listed}): ${plan.metadata.width.toLocaleString('en')} by `
     +`${plan.metadata.height.toLocaleString('en')} cells, ${counts.noData.toLocaleString('en')} with no value.`
     +(counts.differing?` ${counts.differing.toLocaleString('en')} cell${counts.differing===1?' was':'s were'} given different values by two files; the later file's is kept.`:'');
+}
+
+/** A FILE'S BOX ON LONGITUDE AND LATITUDE, where the chooser draws it: a UTM file's bounds are eastings and northings
+ *  (gis-2). Kept per file, since a box is drawn on every change to what is chosen. */
+const lonLatBoxes=new WeakMap<object,[number,number,number,number]>();
+export function tileLonLatBounds(m:Pick<RasterMetadata,'bounds'|'crs'>):[number,number,number,number]{
+  const known=lonLatBoxes.get(m);if(known)return known;
+  const box=gridLonLatBounds(m) as [number,number,number,number];lonLatBoxes.set(m,box);return box;
+}
+/** The ground the chooser draws: the study area's box, widened by the size of a file around it, in degrees. */
+export function tileFrame(tiles:readonly {reaches?:boolean;metadata?:RasterMetadata}[],boundary:Boundary):[number,number,number,number]{
+  const [w,s,e,n]=geometryBounds(boundary),sized=tiles.find(t=>t.reaches&&t.metadata)?.metadata??tiles.find(t=>t.metadata)?.metadata;
+  const box=sized?tileLonLatBounds(sized):null,dx=box?box[2]-box[0]:0,dy=box?box[3]-box[1]:0;
+  return [w-dx,s-dy,e+dx,n+dy];
+}
+/** Whether a file lies in a frame of degrees. */
+export const inTileFrame=(m:RasterMetadata,f:readonly number[])=>{const b=tileLonLatBounds(m);
+  return b[2]>f[0]!&&b[0]<f[2]!&&b[3]>f[1]!&&b[1]<f[3]!;};
+/** The ground drawn: the study area and every file shown, whole, in degrees. */
+export function tilesExtent(shown:readonly RasterMetadata[],boundary:Boundary):[number,number,number,number]{
+  const [aw,as,ae,an]=geometryBounds(boundary),boxes=shown.map(tileLonLatBounds);
+  return [Math.min(aw,...boxes.map(b=>b[0])),Math.min(as,...boxes.map(b=>b[1])),Math.max(ae,...boxes.map(b=>b[2])),Math.max(an,...boxes.map(b=>b[3]))];
 }
 
 /** EACH FILE'S NAME ON THE MAP (the practitioner, 2026-12-12: the tiles should carry the filename, to map name to tile).

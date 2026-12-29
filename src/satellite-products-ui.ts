@@ -7,6 +7,7 @@
  *  the licence as read, whether a browser can read it, the quality rule. Experiment 179. */
 import type {Escape,WorkflowNode} from './types.js';
 import type {OwnInspector,InspectorKit} from './inspector-kit.js';
+import {openConfigDialog} from './config-dialog.js';
 import {productFor,SATELLITE_TOPICS,SIGN_IN_WORDS,VENDORED,productsFor,resolve,type SatelliteProduct,type SatelliteTopic,type DatasetCitation}
   from './satellite-products.js';
 
@@ -62,48 +63,49 @@ export function resultsMarkup(question:string,chosenRoute:string|undefined,esc:E
   }).join('');
 }
 
-export function openProductsDialog(initial:{question?:string;route?:string},esc:Escape,
-  onChoose:(choice:{question:string;topic:string;route:string})=>void):void{
-  const dialog=document.createElement('dialog');
-  dialog.id='satellite-products-dialog';dialog.className='wide-dialog satellite-dialog';
-  dialog.setAttribute('aria-labelledby','satellite-products-title');
-  let question=initial.question??'',chosen=initial.route;
-  const close=()=>{dialog.close();dialog.remove();};
-  dialog.innerHTML=`<div class="manual-head"><h2 id="satellite-products-title">Find satellite products</h2>`
-    +`<div><button class="button" id="sat-close">Done</button></div></div>`
-    +`<p class="muted">Start with a research question: which satellites and products measure it, and what each one `
-    +`measures. Products needing no sign-in come first. Nothing is downloaded here.</p>`
-    +`<div class="field"><label class="field-label" for="sat-question">Research topic or measurement</label>`
-    +`<div class="satellite-ask"><input id="sat-question" type="search" autocomplete="off" placeholder="NO2, aerosols, ozone…" `
-    +`value="${esc(question)}"><button class="button primary" id="sat-find">Find data pathways</button></div></div>`
-    +`<div class="satellite-chips" role="group" aria-label="Topics">`
-    +SATELLITE_TOPICS.map(t=>`<button class="chip" data-sat-chip="${esc(t.aliases[0]??t.id)}">${esc(t.label)}</button>`).join('')
-    +`</div><div id="sat-results"></div>`
-    +`<p class="muted satellite-note">Topics and routes from JLT's <a href="${esc(VENDORED.repository)}" target="_blank" `
-    +`rel="noopener">EO Satellite Guide</a> (MIT), commit ${esc(VENDORED.commit.slice(0,7))}; Fieldwork's additions read in `
-    +`experiment 179.</p>`;
-  const results=dialog.querySelector<HTMLElement>('#sat-results')!;
-  const input=dialog.querySelector<HTMLInputElement>('#sat-question')!;
-  const show=()=>{
-    results.innerHTML=resultsMarkup(question,chosen,esc);
-    results.querySelectorAll<HTMLButtonElement>('[data-sat-choose]').forEach(button=>{
-      button.onclick=()=>{
-        const route=button.dataset.satChoose!;
-        const topic=button.closest<HTMLElement>('[data-sat-topic]')?.dataset.satTopic??'';
-        chosen=route;onChoose({question,topic,route});show();
+/** WHAT THE DIALOG EDITS: the question as typed, and the product chosen for it. */
+export interface ProductsDraft {question:string; topic?:string; route?:string}
+
+/** ON THE STANDARD STEP DIALOG (0.237; the practitioner, 2026-12-27: "see Done instead of Apply or Cancel and no x
+ *  button"). It had a frame of its own, closed by a Done at the top, and wrote a product to the step the moment it was
+ *  chosen. Now the heading and ×, Cancel and Apply are the standard ones: a product chosen is a draft until Apply, and
+ *  Cancel, × or Escape ask before they discard it. */
+export function openProductsDialog(step:string,initial:ProductsDraft,esc:Escape,apply:(choice:ProductsDraft)=>void):void{
+  openConfigDialog<ProductsDraft>({id:'satellite-products-dialog',widget:'Find satellite products',step,draft:initial,
+    wide:true,previewBeside:false,
+    sections:d=>({settings:`<p class="muted">Start with a research question: which satellites and products measure it, and what each one `
+      +`measures. Products needing no sign-in come first. Nothing is downloaded here.</p>`
+      +`<div class="field"><label class="field-label" for="sat-question">Research topic or measurement</label>`
+      +`<div class="satellite-ask"><input id="sat-question" type="search" autocomplete="off" placeholder="NO2, aerosols, ozone…" `
+      +`value="${esc(d.question)}"><button class="button primary" id="sat-find">Find data pathways</button></div></div>`
+      +`<div class="satellite-chips" role="group" aria-label="Topics">`
+      +SATELLITE_TOPICS.map(t=>`<button class="chip" data-sat-chip="${esc(t.aliases[0]??t.id)}">${esc(t.label)}</button>`).join('')
+      +`</div><div id="sat-results"></div>`
+      +`<p class="muted satellite-note">Topics and routes from JLT's <a href="${esc(VENDORED.repository)}" target="_blank" `
+      +`rel="noopener">EO Satellite Guide</a> (MIT), commit ${esc(VENDORED.commit.slice(0,7))}; Fieldwork's additions read in `
+      +`experiment 179.</p>`}),
+    // THE RESULTS ALONE ARE REDRAWN as the question is typed, so the box keeps its focus and caret.
+    wire:(root,d)=>{
+      const results=root.querySelector<HTMLElement>('#sat-results')!;
+      const input=root.querySelector<HTMLInputElement>('#sat-question')!;
+      const show=()=>{
+        results.innerHTML=resultsMarkup(d.question,d.route,esc);
+        results.querySelectorAll<HTMLButtonElement>('[data-sat-choose]').forEach(button=>{
+          button.onclick=()=>{
+            d.route=button.dataset.satChoose!;
+            d.topic=button.closest<HTMLElement>('[data-sat-topic]')?.dataset.satTopic??'';
+            show();
+          };
+        });
       };
-    });
-  };
-  input.oninput=()=>{question=input.value;show();};
-  dialog.querySelector<HTMLButtonElement>('#sat-find')!.onclick=()=>{question=input.value;show();};
-  dialog.querySelectorAll<HTMLButtonElement>('[data-sat-chip]').forEach(chip=>{
-    chip.onclick=()=>{question=chip.dataset.satChip!;input.value=question;show();};
-  });
-  dialog.querySelector<HTMLButtonElement>('#sat-close')!.onclick=close;
-  show();
-  document.body.append(dialog);
-  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-  dialog.showModal();
+      input.oninput=()=>{d.question=input.value;show();};
+      root.querySelector<HTMLButtonElement>('#sat-find')!.onclick=()=>{d.question=input.value;show();};
+      root.querySelectorAll<HTMLButtonElement>('[data-sat-chip]').forEach(chip=>{
+        chip.onclick=()=>{d.question=chip.dataset.satChip!;input.value=d.question;show();};
+      });
+      show();
+    },
+    apply},esc);
 }
 
 /** FIND SATELLITE PRODUCTS ON THE STANDARD INSPECTOR (2026-11-22, the Inspector move's batch D): the name, no inputs, one
@@ -128,7 +130,8 @@ export const findProductsInspector:OwnInspector<'find_satellite_products'>={
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=kit.workflow().nodes.find(x=>x.id===n.id) as WorkflowNode<'find_satellite_products'>|undefined;if(!node)return;
-      openProductsDialog({question:node.params.question??node.params.topic,route:node.params.route},kit.esc,choice=>{
+      const p=node.params;
+      openProductsDialog(p.label||'Find satellite products',{question:p.question??p.topic??'',topic:p.topic,route:p.route},kit.esc,choice=>{
         kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id) as WorkflowNode<'find_satellite_products'>|undefined;if(t)Object.assign(t.params,choice);});
       });
     });

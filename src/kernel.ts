@@ -24,7 +24,7 @@ export interface Kernel {
   conditional_odds_ratio:Cells;
   /** Ordered levels of one exposure (fepi-2): set each level's score, cases and non-cases in turn from 0, then read the
    *  extended Mantel-Haenszel chi-square for linear trend, its p on one degree of freedom, and each level's odds against
-   *  the first. `trend_set_row` returns 0 for a row out of turn, past 1,024, or not finite and non-negative. */
+   *  the first. `trend_set_row` returns 0 for a row out of turn, past the memory the kernel can grow to, or not finite and non-negative. */
   trend_reset():void; trend_set_row(index:number,score:number,cases:number,controls:number):number;
   trend_chi_square(count:number):number; trend_p_value(count:number):number; trend_odds_ratio(index:number,count:number):number;
   /** Strata (experiment 237, step 2): set each table, then read the figures across the first `count`. */
@@ -49,12 +49,22 @@ export interface Kernel {
   standardize_direct_lower(count:number,level:number):number; standardize_direct_upper(count:number,level:number):number;
   standardize_expected(count:number):number; standardize_ratio(count:number):number;
   standardize_ratio_lower(count:number,level:number):number; standardize_ratio_upper(count:number,level:number):number;
+  /** TIME TO EVENT (data-1, experiment 265, kernel/src/survival.rs): add each subject (group, days, 1 for the event), then
+   *  read one group's Kaplan–Meier curve, a row per distinct day: 0 day, 1 at risk, 2 events, 3 censored, 4 survival, 5 and
+   *  6 the exponential Greenwood limits at `z` (NaN where survival is 0 or 1). The log-rank chi-square between groups 0 to
+   *  k - 1, on k - 1 degrees of freedom. -1 or NaN where nothing can be read. */
+  survival_reset():void; survival_add(group:number,days:number,event:number):number;
+  survival_curve(group:number,z:number):number; survival_row(row:number,column:number):number;
+  survival_logrank(groups:number):number;
   /** Matched pairs (experiment 237, step 3), from the two discordant counts: case only exposed, control only exposed. */
   /** A frequency's 95% interval as a proportion: exact below a total of 300, Wilson from 300. NaN for counts that are not
    *  whole. Rate's interval (0.220). */
   frequency_ci_lower(frequency:number,total:number):number; frequency_ci_upper(frequency:number,total:number):number;
   matched_odds_ratio_exact_lower(b:number,c:number,level:number):number; matched_odds_ratio_exact_upper(b:number,c:number,level:number):number;
   matched_mcnemar_uncorrected(b:number,c:number):number; matched_mcnemar_corrected(b:number,c:number):number;
+  matched_sets_reset():void; matched_sets_add(controls:number,exposedControls:number,caseExposed:number,count:number):number;
+  matched_sets_mh_odds_ratio():number; matched_sets_mh_odds_ratio_bound(z:number,upper:number):number;
+  matched_sets_mh_chi_square(corrected:number):number; matched_sets_count():number;
   matched_exact_two_sided(b:number,c:number):number; matched_exact_mid_p_two_sided(b:number,c:number):number;
   conditional_odds_ratio_fisher_lower:Bound; conditional_odds_ratio_fisher_upper:Bound;
   conditional_odds_ratio_mid_p_lower:Bound; conditional_odds_ratio_mid_p_upper:Bound;
@@ -68,8 +78,17 @@ export interface Kernel {
   /** Negative binomial (family 3, kernel/src/negbin.rs): alpha and its variance from the observed information. */
   glm_alpha():number; glm_alpha_variance():number;
   glm_hac_covariance(col:number,other:number,lag:number,stratified:number):number;
+  /** Under a survey's design (data-2, kernel/src/glm_survey.rs): each row's weight, stratum and cluster codes, clusters
+   *  coded in stratum order; the weighted fit and its sandwich; the design's degrees of freedom before the coefficients'. */
+  glm_set_design(row:number,weight:number,stratum:number,cluster:number):number;
+  glm_fit_survey(family:number,maxIter:number,tol:number):number;
+  glm_survey_covariance(row:number,col:number):number;
+  glm_survey_df():number;
+  glm_survey_clusters():number;
+  glm_survey_strata():number;
+  glm_survey_lonely():number;
   glm_iterations():number; glm_loglik():number; glm_pearson():number;
-  glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_fitted_value(row:number):number;
+  glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_multi_case_strata():number; glm_fitted_value(row:number):number;
   // The space-time scan's test (TODO 17, step 3): arrays laid out, written through scan_ptr, shuffles run in batches.
   memory:WebAssembly.Memory;
   scan_prepare(n:number,places:number,bins:number,centers:number,circles:number,order:number,replications:number):number;
@@ -93,7 +112,7 @@ export interface Kernel {
   // f64 at geodesic_ptr(0), ring starts u32 at 1 (rings + 1), signed areas f64 out at 2, perimeters at 3.
   geodesic_inverse(lat1:number,lon1:number,lat2:number,lon2:number):number;
   geodesic_direct(lat1:number,lon1:number,azi1:number,s12:number):number; geodesic_last(which:number):number;
-  geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number;
+  geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number; straight_ring_areas():number;
   // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
   // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5, the node each
   // was reached from u32 at 8 (4294967295 for the origin and the unreached, 0.215). network_within
@@ -126,9 +145,22 @@ export interface Kernel {
   // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
   // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
   cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;
+  // How much of each cell an area covers, for the cells its edges cross (kernel/src/coverage.rs, gis-4, 2026-12-25): edges
+  // in cells at coverage_ptr(0); coverage_cells writes [row, column, share] at coverage_ptr(1) and gives how many, or -1
+  // (more cells than the room given) or -2 (one column's rows did not fit), for the caller to give more room.
+  coverage_prepare(edges:number,limit:number,rows:number):number; coverage_ptr(which:number):number; coverage_cells():number;
+  // WGS84 UTM each way and what a raster in it needs (kernel/src/utm.rs, gis-2, 2026-12-25): pairs at utm_ptr(), in place;
+  // a ring of degrees cut into the grid, written at utm_cut_ptr(); a UTM raster's drawn copy, gathered then taken onto
+  // longitude and latitude, written at utm_drawn_ptr().
+  utm_prepare(pairs:number):number; utm_ptr():number; utm_points(pairs:number,zone:number,south:number,back:number):void;
+  utm_cut_ring(vertices:number,zone:number,south:number,toleranceM:number):number; utm_cut_ptr():number;
+  utm_gather_prepare(gw:number,gh:number,room:number):number; utm_gather_ptr(which:number):number;
+  utm_gather_rows(width:number,row0:number,rows:number,factor:number,ox:number,rx:number,ry:number,count:number,noData:number,hasNoData:number):void;
+  utm_drawn(zone:number,south:number,ox:number,oy:number,gx:number,gy:number,west:number,north:number,dlon:number,dlat:number,
+    width:number,height:number,count:number):number; utm_drawn_ptr():number;
   // A raster totalled over areas, one strip of rows at a time (src/raster-stream.ts, 2026-11-19).
   zonal_prepare(areas:number,edges:number,width:number,strip:number,bins:number,collect:number):number;
-  zonal_ptr(which:number):number; zonal_begin(mode:number):number;
+  zonal_ptr(which:number):number; zonal_begin(mode:number):number; zonal_count(k:number):number;
   zonal_rows(first:number,rows:number,values:number,mode:number,noData:number,hasNoData:number):number;
   // A kernel density surface (experiment 225's spike, src/density.ts): points (x, y, weight) at density_ptr(0), the grid at
   // density_ptr(1); density_run's count comes back signed, read with >>>0, where 4294967295 means the bandwidth was refused.
@@ -173,6 +205,13 @@ export interface Kernel {
   // 2 Benjamini-Hochberg, returns how many were counted as tests or a negative code.
   multiplicity_prepare(tests:number):number; multiplicity_ptr(which:number):number; multiplicity_run(method:number):number;
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
+  // Design-based estimates (kernel/src/survey.rs, stat-1): value, weight, stratum code and cluster code a row at
+  // survey_ptr(0); eighteen figures at survey_ptr(1) in survey.rs's Out order. survey_run returns the rows or a negative code.
+  // A ratio (Rate under a design, data-2): each row's units at survey_ptr(2), and survey_run_ratio.
+  survey_prepare(rows:number,strata:number,clusters:number):number; survey_ptr(which:number):number; survey_run(level:number):number;
+  survey_run_ratio(level:number):number;
+  // A contrast of two groups (Two-by-two under a design, data-2): each row's group, 1, 0 or -1, at survey_ptr(2).
+  survey_run_contrast(level:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
   // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each
   // area's neighbours start (2) and the neighbours (3), as f64; eight figures of the layer then four an area at (4).

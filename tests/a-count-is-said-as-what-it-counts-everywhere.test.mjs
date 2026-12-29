@@ -29,9 +29,9 @@ const flow=(data,record,groupParams)=>({schema:'fieldwork/workflow/1',name:'Visi
 test('one row counted is said as one: "1 visit counted", "1 row counted"',async()=>{
   const one=dataTable(parseCSV('id,date,ward,age\n1,2026-01-05,A,4'),{keys:['id','date','ward'],valueField:'age'});
   const said=await executeWorkflow(validateWorkflow(flow(one,VISIT,{})),reason);
-  assert.match(said.receipts.find(x=>x.nodeId==='g').method,/^1 visit counted/);
+  assert.match(said.receipts.find(x=>x.nodeId==='g').method,/the 1 visit was counted within ward, into 1 group\./);
   const unsaid=await executeWorkflow(validateWorkflow(flow(one,undefined,{})),reason);
-  assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/^1 row counted/);
+  assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/the 1 row was counted within/);
 });
 
 test('a count beside each row is named for what a row is: "visits within ward"',async()=>{

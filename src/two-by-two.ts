@@ -128,6 +128,10 @@ export interface TwoByTwoResult {
   impact?:import('./two-by-two-impact.js').TwoByTwoImpact;
   /** Ordered levels and the chi-square for trend, where scores are declared (fepi-2). */
   trend?:import('./two-by-two-impact.js').TwoByTwoTrend;
+  /** UNDER A SURVEY'S DESIGN (data-2), where Describe columns… declared one: each group's weighted risk and the design;
+   *  the measures are among `estimates`, beside the unweighted ones. Or why none is estimated. */
+  survey?:import('./two-by-two-survey.js').TwoByTwoSurvey;
+  surveyNotEstimated?:string;
 }
 
 /** ONE TEST, its statistic where it has one and each p value the method gives. A p value says how often counts this
@@ -170,7 +174,7 @@ export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:stri
       unavailable:`${empty}, so every table with these margins is this one and there is nothing to test.`}
     :!Number.isFinite(one)||(two!==null&&!Number.isFinite(two))
       ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
-        unavailable:'More than 100,000 tables share these margins, more than the exact test enumerates.'}
+        unavailable:'The exact computation gave no value for these counts.'}
     :{name,statistic:null,oneTailed:one,twoTailed:two,method,...label(conventional),unavailable:null};
   return [
     chi('chi-square, uncorrected','Pearson chi-square','Chi-square - uncorrected',kernel.pearson_chi_square(a,b,c,d)),
@@ -352,8 +356,8 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest,options:
   if(exact)for(const [method,lower,upper] of [
     ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
     ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
-    // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
-    // a=b=c=d=100,000, no cell zero, was called infinite.
+    // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN where it computes nothing, and
+    // a=b=c=d=100,000, no cell zero, was once called infinite. It enumerates every table since 2026-12-27.
     if(beyond){estimates.push(estimateUnavailable(CONDITIONAL,level,method,beyond,CONDITIONAL_LABEL,RESULTS_PANEL));continue;}
     if(Number.isNaN(mle)){
       // A ZERO OUTCOME MARGIN FIRST (Copilot's review of PR #16): with nobody of one outcome only one table has these
@@ -361,7 +365,7 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest,options:
       const margin=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
       estimates.push(estimateUnavailable(CONDITIONAL,level,method,margin
         ?`${margin}, so only one table has these margins and no odds ratio is estimable.`
-        :'More than 100,000 tables share these margins, more than the exact computation enumerates; the cross-product odds ratio above stands.',
+        :'The exact computation gave no value for these counts; the cross-product odds ratio above stands.',
         CONDITIONAL_LABEL,RESULTS_PANEL));
       continue;
     }
@@ -455,6 +459,24 @@ export const twoByTwoSentence=(r:TwoByTwoResult):string=>{
     +`, from ${r.exposedTotal.toLocaleString()} and ${r.unexposedTotal.toLocaleString()} subjects.`;
 };
 
+/** THE DESIGN ON THE RECEIPT, after the two-by-two's own facts: the columns declared, the method, the records left out,
+ *  the strata of one cluster, and each group's weighted risk. The measures are among the receipt's estimates already. */
+function twoByTwoSurveyFacts(survey:import('./two-by-two-survey.js').TwoByTwoSurvey,exposed:string,unexposed:string):string{
+  const quote=(v:string)=>JSON.stringify(v),num=(v:number)=>`"${v}"^^xsd:double`;
+  const {design}=survey;
+  const group=(label:string,r:import('./two-by-two-survey.js').SurveyRisk|null)=>`;\n  fw:surveyGroup [ a fw:RateGroup; fw:groupLabel ${quote(label)}; `
+    +(r===null?`fw:surveyRateUnavailable ${quote('No record of this group has a weight above 0.')} ]`
+      :`fw:surveyRateValue ${num(r.risk)}; fw:surveyStandardError ${num(r.se)}; fw:surveyDegreesOfFreedom ${num(r.degreesOfFreedom)}`
+        +(r.lower!==null&&r.upper!==null?`; fw:surveyIntervalLower ${num(r.lower)}; fw:surveyIntervalUpper ${num(r.upper)}`:'')
+        +(r.designEffect!==null?`; fw:surveyDesignEffect ${num(r.designEffect)}`:'')+`; fw:surveyIntervalMethod "Korn and Graubard" ]`);
+  return (design.weight?`;\n  fw:surveyWeightField ${quote(design.weight)}`:'')
+    +(design.stratum?`;\n  fw:surveyStratumField ${quote(design.stratum)}`:'')
+    +(design.cluster?`;\n  fw:surveyClusterField ${quote(design.cluster)}`:'')
+    +`;\n  fw:surveyVarianceMethod "Taylor linearization, clusters with replacement, no finite population correction"`
+    +`;\n  fw:surveyRecordsLeftOut "${survey.leftOut}"^^xsd:integer;\n  fw:surveyLonelyStratumCount "${survey.lonely.length}"^^xsd:integer`
+    +group(exposed,survey.exposed)+group(unexposed,survey.unexposed);
+}
+
 export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:string,
   sourceNodeId:string){
   const entity=`<urn:fieldwork:run:${runId}:output:${node.id}>`;
@@ -522,8 +544,15 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
       +(result.trend.chiSquare!==null?`;\n  fw:trendChiSquare ${num(result.trend.chiSquare)};\n  fw:trendPValue ${num(result.trend.p!)}`
         :`;\n  fw:trendUnavailable ${quote(result.trend.unavailable??'')}`)
       +result.trend.levels.map(l=>`;\n  fw:trendLevel [ a fw:TrendLevel; fw:trendLevelValue ${quote(l.value)}; fw:trendScore ${num(l.score)}; fw:trendCaseCount "${l.cases}"^^xsd:integer; fw:trendNonCaseCount "${l.nonCases}"^^xsd:integer ]`).join(''):'')
-    +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
-      +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`:'')
+    +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n`
+      // OVER PAIRS, the pairs and the discordant ones; OVER SETS WITH MORE CONTROLS, the sets and their controls (item 28).
+      +(result.matched.shape==='pairs'
+        ?`  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
+          +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`
+        :`  fw:matchedSetCount "${result.matched.included}"^^xsd:integer;\n`
+          +`  fw:matchedControlCount "${Object.entries(result.matched.byControls).reduce((t,[k,v])=>t+Number(k)*v,0)}"^^xsd:integer`):'')
+    +(result.survey?twoByTwoSurveyFacts(result.survey,request.exposed,request.unexposed):'')
+    +(result.surveyNotEstimated?`;\n  fw:surveyNotEstimated ${quote(result.surveyNotEstimated)}`:'')
     +`.\n`
     +estimateFacts+'\n'
     // THE TESTS, each with its method and the label a results panel prints for it (experiment 237, step 1).

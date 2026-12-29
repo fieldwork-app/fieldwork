@@ -5,7 +5,7 @@ import {test,expect} from './fixtures.mjs';
  *  needed. I am not sure we have a clear FW projects button."* */
 
 test('the header says how full the store is, and the figure moves with what is saved',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await expect(page.locator('#storage-status')).toContainText('/ 5.2 MB');
   const before=await page.locator('#storage-status').textContent();
   await page.locator('[data-view="workflow"]').click();
@@ -20,7 +20,7 @@ test('the header says how full the store is, and the figure moves with what is s
 });
 
 test('the indicator warns before a save is refused, not after',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.evaluate(()=>{
     try{const big='x'.repeat(256*1024);for(let i=0;i<16;i++)localStorage.setItem(`ballast-${i}`,big);}catch{/* enough is enough */}
   });
@@ -31,7 +31,7 @@ test('the indicator warns before a save is refused, not after',async({page})=>{
 });
 
 test('the storage figure opens one list of everything on this device, with its cost',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#new-project').click();
   await page.locator('#project-name-input').fill('Kivu');
   await page.locator('#project-create').click();
@@ -48,7 +48,7 @@ test('the storage figure opens one list of everything on this device, with its c
 });
 
 test('a workflow can be deleted from the list without being opened first',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#new-project').click();
   await page.locator('#project-name-input').fill('Kivu');
   await page.locator('#project-create').click();
@@ -66,7 +66,7 @@ test('a workflow can be deleted from the list without being opened first',async(
 });
 
 test('both stores are reported, because only one of them refuses a save',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#storage-status').click();
   const meter=page.locator('#storage-meter');
   await expect(meter).toContainText('Workspace store');
@@ -78,7 +78,7 @@ test('both stores are reported, because only one of them refuses a save',async({
 });
 
 test('the figure does not push the header off a phone',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.setViewportSize({width:390,height:844});
   await expect(page.locator('#storage-status .storage-short')).toBeVisible();
   await expect(page.locator('#storage-status .storage-long')).toBeHidden();
@@ -98,7 +98,7 @@ test('the figure does not push the header off a phone',async({page})=>{
 // after that point left bytes behind that nothing referred to: "data 416.2 MB" beside a Street
 // network widget reading "0 nodes · 0 directed edges", 2026-10-21.
 test('payloads no workflow refers to are reported and can be removed',async({page})=>{
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   // Written straight into the store the application keeps payloads in, which is how one gets
   // there without a workflow: a refusal after the write.
   await page.evaluate(async()=>{
@@ -110,7 +110,10 @@ test('payloads no workflow refers to are reported and can be removed',async({pag
       tx.objectStore('payloads').put({nodes:[{id:'n1',coordinates:[0,0]}],edges:[],source:'orphan'},'a'.repeat(64));
       tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
   });
-  await page.reload();
+  // THE STORAGE FIGURE IS IN THE PAGE BEFORE THE APPLICATION BINDS IT: a click on it before
+  // html[data-ready] opens nothing, which is how WebKit verify failed here on 2026-12-20 and 2026-12-24
+  // with an empty meter. Reproduced on Chromium by delaying build/app.js three seconds.
+  await page.reload();await page.waitForSelector('html[data-ready]');
   await page.locator('#storage-status').click();
   const meter=page.locator('#storage-meter');
   await expect(meter).toContainText('referred to by no workflow');

@@ -12,6 +12,7 @@
 import {DESIGN_LICENCES,includedMeasures,upstreamNodeIds} from './study-design.js';
 import {contradictionSentences,designQuestions,chosenOption,openSlots,DESIGN_TABLES,TABLE_CELLS,cellDescribed} from './study-design-questions.js';
 import type {Workflow,WorkflowNode} from './types.js';
+import {designReach,notAdjustedLimitations} from './study-design-survey.js';
 
 /** `unknown` is "not sure / not stated", which is an answer. `open` is no answer yet. `differs`
  *  is two wordings that may or may not be one group: a person's to judge, so nothing is left to do
@@ -106,7 +107,7 @@ function implemented(w:Workflow,node:WorkflowNode<'study_design'>):ChecklistItem
   return items;
 }
 
-function declared(node:WorkflowNode<'study_design'>):ChecklistItem[]{
+function declared(w:Workflow,node:WorkflowNode<'study_design'>):ChecklistItem[]{
   const answers=node.params.answers;
   const stated=(id:string,text:string,value:string):ChecklistItem=>
     ({id,kind:'declared',text,status:value.trim()?'done':'open'});
@@ -121,15 +122,30 @@ function declared(node:WorkflowNode<'study_design'>):ChecklistItem[]{
     ...designQuestions(node.params).map((q):ChecklistItem=>{
       const option=chosenOption(q,answers?.[q.id]);
       const blanks=openSlots(q,answers?.[q.id],node.params.table);
+      const read=q.id==='X6'&&option?.id==='X6.1'&&blanks.includes('method')?samplingRead(w,node.id):undefined;
+      if(read)return {id:q.id,kind:'declared',text:q.text.split('? ')[0]!.replace(/\?*$/,'?'),...read};
       return {id:q.id,kind:'declared',text:q.text.split('? ')[0]!.replace(/\?*$/,'?'),
         status:!option||blanks.length?'open':option.unknown?'unknown':'done',
         ...(option?{detail:blanks.length?`Answered; still to fill: ${blanks.join(', ')}.`:option.label}:{})};
     })];
 }
 
+/** X6.1 AS THE RUN READS IT (`samplingDesignRead`, src/run-epidemiology.ts). Where a step the design reaches estimates
+ *  under it, the run writes the method itself, so the slot is not the practitioner's to fill; where every step it
+ *  reaches does not, the run prints a limitation in place of the answer, which is a thing to compare. Where it reaches
+ *  none, the run prints the answer as given, and the slot is open as before. */
+function samplingRead(w:Workflow,designId:string):Pick<ChecklistItem,'status'|'detail'>|undefined{
+  const reach=designReach(w,designId);
+  if(!reach.length)return undefined;
+  const covered=reach.filter(r=>!r.notAdjusted);
+  if(covered.length)return {status:'done',detail:`The run writes the method: ${covered.map(r=>`"${r.label}"`).join(', ')} `
+    +`${covered.length===1?'estimates':'estimate'} under the design declared on ${covered.length===1?'its table':'their tables'}.`};
+  return {status:'differs',detail:`The run writes a limitation instead: ${notAdjustedLimitations(reach).join(' ')}`};
+}
+
 export function designChecklist(w:Workflow,nodeId:string):ChecklistItem[]{
   const node=w.nodes.find(n=>n.id===nodeId&&n.type==='study_design') as WorkflowNode<'study_design'>|undefined;
-  return node?[...implemented(w,node),...declared(node)]:[];
+  return node?[...implemented(w,node),...declared(w,node)]:[];
 }
 
 /** One line for the Inspector. Counts of each state, deliberately not a percentage: a percentage

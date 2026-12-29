@@ -28,15 +28,34 @@ export function networkOrder(figure:NetworkFigure):string[]{
     ||b.degree-a.degree||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)).map(n=>n.id);
 }
 
-export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link',width,spaced=true}:{title?:string;form?:NetworkForm;width?:number;spaced?:boolean}={}):Record<string,unknown>{
+/** How wide a text is drawn in a font: Vega's own measure, a canvas in a browser and its estimate elsewhere. */
+export type TextMeasure=(text:string,font:{fontSize:number;fontWeight?:string})=>number;
+const TITLE_FONT={fontSize:18,fontWeight:'bold'},SUBTITLE_FONT={fontSize:FONT};
+/** A TEXT IN AS MANY LINES AS THE FIGURE'S WIDTH NEEDS, less its padding, broken at spaces; a word longer than the width
+ *  keeps a line of its own. Unmeasured, or with no width given, the text stays one line as before. */
+export function wrapped(text:string,font:{fontSize:number;fontWeight?:string},width:number|undefined,measure:TextMeasure|undefined):string|string[]{
+  if(!text||!measure||!(width&&width>0))return text;
+  const room=width-32,lines:string[]=[];let line='';
+  for(const word of text.split(' ')){
+    const next=line?`${line} ${word}`:word;
+    if(line&&measure(next,font)>room){lines.push(line);line=word;}else line=next;
+  }
+  lines.push(line);
+  return lines.length===1?text:lines;
+}
+
+export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link',width,spaced=true,measure}:{title?:string;form?:NetworkForm;width?:number;spaced?:boolean;measure?:TextMeasure}={}):Record<string,unknown>{
   // DRAWN FOR THE WIDTH IT IS SHOWN AT, where one is given (TODO item 43): the plot is that less the 16 px padding each
   // side, so its 14 px names are 14 px as shown.
   const WIDTH=width&&width>0?Math.max(240,Math.round(width-32)):DEFAULT_WIDTH;
   const nodes=figure.nodes.map(n=>({id:n.id,label:n.label,x:n.x,y:n.y,degree:n.degree,component:n.component}));
   const links=figure.links.map(l=>({source:l.source,target:l.target,weight:l.weight}));
   const base={$schema:'https://vega.github.io/schema/vega/v6.json',background:SURFACE,padding:16,autosize:'pad',
-    title:{text:title,subtitle:form==='matrix'?(figure.directed?'Each row a link’s source, each column its target.':'')
-      :NAMES_WHERE_THEY_FIT,anchor:'start',fontSize:18,subtitleFontSize:FONT,color:INK,subtitleColor:QUIET,offset:12},
+    // WRAPPED TO THE FIGURE'S WIDTH (0.237, found by Verify on WebKit 2026-12-24): Vega keeps a title on one line and
+    // widens the drawing to hold it, so the HIV cluster network asked for 653 px was 731 wide whatever its plot, and
+    // shown smaller, its names at 12.5 px. Measured as Vega measures, and broken at spaces.
+    title:{text:wrapped(title,TITLE_FONT,width,measure),subtitle:wrapped(form==='matrix'?(figure.directed?'Each row a link’s source, each column its target.':'')
+      :NAMES_WHERE_THEY_FIT,SUBTITLE_FONT,width,measure),anchor:'start',fontSize:18,subtitleFontSize:FONT,color:INK,subtitleColor:QUIET,offset:12},
     config:{text:{font:'system-ui, sans-serif'},title:{font:'system-ui, sans-serif',subtitleFont:'system-ui, sans-serif'},
       axis:{labelFont:'system-ui, sans-serif',labelFontSize:FONT,labelColor:QUIET,domain:false,ticks:false}}};
   const dot={fill:{value:NODE},stroke:{value:SURFACE},strokeWidth:{value:1.5},
@@ -150,8 +169,11 @@ export function recordedNetworkSpec(spec:Record<string,unknown>):Record<string,u
 
 /** Drawn as an SVG, off the page: for the Notes, a draft, a gallery and the dialog's preview. */
 export async function networkVegaSvg(figure:NetworkFigure,given:{title?:string;form?:NetworkForm;width?:number}={}):Promise<string>{
-  const options={...given,spaced:typeof document!=='undefined'||typeof OffscreenCanvas!=='undefined'};
   const vega=await import('vega');
+  // Vega's own measure, exported though its types do not declare it, so a line breaks where Vega would measure it.
+  const metrics=(vega as unknown as {textMetrics:{width:(item:object,text:string)=>number}}).textMetrics;
+  const measure:TextMeasure=(text,font)=>metrics.width({font:'system-ui, sans-serif',...font},text);
+  const options={...given,measure,spaced:typeof document!=='undefined'||typeof OffscreenCanvas!=='undefined'};
   const draw=async(spec:Record<string,unknown>)=>{const view=new vega.View(vega.parse(spec as never),{renderer:'none'});
     try{return await view.toSVG();}finally{view.finalize();}};
   let svg=await draw(networkVegaSpec(figure,options));

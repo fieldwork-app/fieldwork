@@ -1,6 +1,6 @@
 # Georeferenced map image
 
-_Created 2026-10-27 · Updated 2026-12-21_
+_Created 2026-10-27 · Updated 2026-12-26_
 
 ## What it does
 
@@ -133,6 +133,11 @@ one, with the pairs.
 file's extent to 7½′, 15′ or 30′, so its margin covers no neighbouring sheet.
 
 ## History
+
+### 2026-12-26 · Typing a number no longer waits on the scan (0.9.1)
+
+Each number typed in the point table drew the dialog again with the whole scan: about 3 seconds a number on Snow's
+Map 2. The scan is now read once each time Configure… opens, and a number takes a few hundredths of a second.
 
 ### 2026-12-22 · The image in Results, the notes and a draft (0.9.0)
 
