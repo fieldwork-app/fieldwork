@@ -22,3 +22,8 @@ test('a ceiling below the chosen discovery caps fails',()=>{
 test('a ceiling above them fails too, so it is lowered',()=>{
   const r=run(l=>({...l,chosenDiscoveryCeiling:l.chosenDiscoveryCeiling+1}));
   assert.equal(r.status,1,r.stdout+r.stderr);assert.match(r.stderr,/Lower it/);});
+// A DERIVED NUMBER STILL COUNTS (moved here 2026-12-29, when the last derived discovery cap was decided and the live
+// ledger stopped holding one): a discovery cap derived rather than measured or decided is over a ceiling of 0.
+test('a derived discovery cap counts against the ceiling',()=>{
+  const r=run(l=>({...l,caps:l.caps.map(c=>c.id==='attempt-seconds'?{...c,basis:'derived'}:c)}));
+  assert.equal(r.status,1,r.stdout+r.stderr);assert.match(r.stderr,/against a ceiling/);});

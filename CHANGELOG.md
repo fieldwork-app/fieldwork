@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.238.0 — In development
 
+- **Street network's limits settled (Street network 0.20.0).** Pushed in Chromium, 1,960,000 junctions were read, kept
+  and reloaded, past the 1,000,000 the graph limit stopped at. What stopped a file was its length: a browser holds only
+  so much text at once, 536,870,888 bytes in Chromium. So the graph limit has no upper bound, and a file is read
+  whatever its size; one too long for the browser says so, where it failed as "Unexpected end of JSON input".
+  OpenStreetMap is given 180 seconds for a query, where it was given 25, as OSMnx gives it. The limits ledger now
+  counts a number the practitioner decided as settled, lists what refuses nothing as refusing nothing, and holds no
+  limit on discovery that rests on a number nobody measured or decided.
+
 ## 0.237.0 — 2026-12-29
 
 - **Survey figures with no degrees of freedom, or no stratum (Two-by-two 0.15.1, Regression 0.19.1, Rate 0.13.1, Descriptive statistics 0.4.1).** Where a design's clusters and strata leave no degrees of freedom, each measure says so, where Two-by-two blamed a risk of 0 or 1 and Regression wrote *t on -1 degrees of freedom*. A design with a cluster and no stratum is said as *The design has one cluster*, never as *undefined has one cluster*.

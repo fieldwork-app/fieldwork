@@ -655,12 +655,24 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.19.2",
-   "released": "2026-12-27",
+   "version": "0.20.0",
+   "released": "2026-12-29",
    "changes": [
     {
      "kind": "changed",
-     "description": "Use these edits reads the network JSON whatever its length, where it stopped at 2 MB; the edit box is still offered only for a network of up to 20,000 junctions and streets."
+     "description": "The graph limit has no upper bound, where it stopped at 1,000,000 junctions; it sets how much one request to OpenStreetMap carries, and a larger area is downloaded in more requests."
+    },
+    {
+     "kind": "changed",
+     "description": "A GraphML or JSON file is read whatever its size, where it was refused when larger than the graph limit allowed (600 bytes a junction)."
+    },
+    {
+     "kind": "fixed",
+     "description": "A file longer than the browser can hold as one piece of text says so, with its size, where it failed as \"Unexpected end of JSON input\"; in Chromium that is a file over 536,870,888 bytes."
+    },
+    {
+     "kind": "changed",
+     "description": "OpenStreetMap is asked to spend up to 180 seconds on a query, where it was asked for 25; 180 is Overpass's own default and OSMnx's."
     }
    ],
    "breaking": false,

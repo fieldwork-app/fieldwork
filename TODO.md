@@ -3934,6 +3934,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
           (150,000, a receipt that writes a long series compactly). The trend's 100,000 levels is item 12.
         - **Offered, not answered:** the exact computations in a worker, so a large table does not hold the tab.
         - **On other hardware:** a 4 GB laptop, WebKit, a real iPad (the practitioner's hardware).
+        **The ten discovery caps, done 2026-12-29** (the practitioner, on four questions: *"Remove both"*, *"Courtesy,
+        not limits"*, *"180 s, as OSMnx"*, *"Declare as decided"*). All ten were the street network's. Pushed in
+        Chromium on a made-up grid ([the audit](docs/audits/limits-outside-the-ledger.md), The street network's limits,
+        pushed): 1,960,000 junctions read, kept and reloaded, and the brink a file over 536,870,888 bytes, the
+        browser's longest string. Street network 0.20.0:
+        - `NETWORK_NODE_LIMIT_MAX` and the upload's size refusal are removed;
+        - a file too long to read says so, where it failed as "Unexpected end of JSON input";
+        - `[timeout:25]`, unseen by the ledger, is `OVERPASS_QUERY_TIMEOUT_S`, 180 and decided.
+
+        In the ledger: the default and the two per-junction rates are `courtesy`, the floors, `SEGMENTS_PER_NODE`
+        and `MAX_EDGE_METRES` are `none`, and the two waits are `decided`. `chosenDiscoveryCeiling` is 0, and a
+        decided number no longer counts against it. `tests/a-street-network-is-not-capped.test.mjs` failed first.
+        **Left in this item:** the five owed (with items 9 and 11), the isochrone's 10 sites, the two lift tests, the
+        exact computations in a worker, and other hardware.
     14. **`data-3` to `data-6`, moved from 0.237 on 2026-12-28** ([data_types_audit.md](docs/audits/data_types_audit.md),
         sections 2 to 4), in the audit's order of field value to new surface. **`data-6` first, with its source chosen:**
         no open file of rabies PEP or antivenom stock by facility was found (2026-12-27), and the practitioner accepted

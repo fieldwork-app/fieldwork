@@ -11,8 +11,12 @@ test('a cap says what it bounds, and the dangerous kind is named',()=>{
   const preview=capById('preview-segments');
   assert.equal(preview.kind,'artefact','a drawing this application makes is its own to bound');
   assert.equal(capById('storage-quota').kind,'platform','a measured limit of the environment');
-  assert.equal(capById('graph-limit-ceiling').kind,'discovery');
-  assert.equal(capById('edge-length').kind,'discovery');
+  assert.equal(capById('attempt-seconds').kind,'discovery');
+  // Decided 2026-12-29 (0.238 item 13): the size of one request to a public service is a courtesy to it, and a floor or
+  // a unit check refuses nothing a practitioner came to find.
+  assert.equal(capById('graph-limit-default').kind,'courtesy');
+  assert.equal(capById('edge-length').kind,'none');
+  assert.equal(capById('graph-limit-ceiling'),undefined,'the ceiling on the graph limit is removed');
   for(const cap of CAPS){
     assert.ok(cap.evidence.trim(),`${cap.id} must say where its number came from`);
     assert.ok(cap.refuses.trim(),`${cap.id} must say what it refuses`);
@@ -52,12 +56,11 @@ test('a receipt names the caps a run was governed by, at the value in force',()=
 // it was not the same as being held to it.
 test('the ratchet counts every unmeasured limit on discovery',async()=>{
   const ledger=JSON.parse(await readFile('widgets/caps.json','utf8'));
-  const chosen=ledger.caps.filter(c=>c.kind==='discovery'&&c.basis!=='measured');
+  // A decision settles a number that cannot be measured here (2026-12-29); a derived one still counts, which
+  // tests/the-caps-ceiling-fails-the-gate.test.mjs holds on a copy of the ledger.
+  const chosen=ledger.caps.filter(c=>c.kind==='discovery'&&c.basis!=='measured'&&c.basis!=='decided');
   assert.equal(chosen.length,ledger.chosenDiscoveryCeiling,
     'the ceiling is the measurement, not room above it');
-  // A derived number is still a number nobody measured here, so it counts.
-  assert.ok(chosen.some(c=>c.basis==='derived'),
-    'derived discovery caps are inside the ratchet, which is the whole point of widening it');
   // An artefact cap may be chosen without counting: the thing it bounds is ours.
   assert.ok(ledger.caps.some(c=>c.kind==='artefact'&&c.basis==='undderived'),
     'buffer-batch is chosen, and that is allowed');

@@ -5,7 +5,7 @@ import {sizeWords} from './pbf-thin.js';
 import type {Boundary,Workflow,WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
-import {downloadLimits,NETWORK_NODE_LIMIT_MAX,NETWORK_MEASURED_NODES,JSON_EDITOR_ELEMENT_LIMIT,offersJsonEditor,
+import {downloadLimits,NETWORK_MEASURED_NODES,JSON_EDITOR_ELEMENT_LIMIT,offersJsonEditor,
   defaultTravelMode,validateCatchmentNode,type Network,type NetworkTravelMode} from './catchments.js';
 import {networkDownloadStatus} from './network-throttle.js';
 import {payloadStoreKind,payloadBytes} from './payload-store.js';
@@ -72,7 +72,7 @@ function preview(data:Network,boundary:Boundary|undefined,esc:(s:string)=>string
  *  Inspector panel still has lots of config items on the panel itself, not on the config dialog"). Built from the draft,
  *  so a download uses the margin and limit shown beside it. What it fetches or reads waits in the dialog; Apply keeps it. */
 function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<NetworkKit['area']>):string{
-  const esc=k.esc,limits=downloadLimits(Number(d.maxNodes)),m=d.inputMethod;
+  const esc=k.esc,m=d.inputMethod;
   const ready=d.acquired?`<p class="standard-result" data-network-acquired>${esc(`${d.acquired.nodes.toLocaleString('en')} junctions and `
     +`${d.acquired.edges.toLocaleString('en')} directed streets ${d.acquired.how}. Apply keeps them on this step.`)}</p>`:'';
   const failed=actFailure?`<p class="notice" role="alert" id="network-act-failure">${esc(actFailure)}</p>`:'';
@@ -105,7 +105,7 @@ function acquisition(d:NetworkDraft,data:Network,k:NetworkKit,area:ReturnType<Ne
     +'<small>Lists a file per region of the world; download the one covering the study area, which this application cannot fetch. Middle Africa is 112 MB. ODbL. Choose the file above once it has landed; it is read where it sits.</small>'+ready;
   return '<div class="field"><label class="field-label" for="network-upload">GraphML or JSON file</label>'
     +'<input id="network-upload" type="file" accept=".json,.graphml,application/json,application/xml">'
-    +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network this application saved; others up to ${mb(limits.maxBytes)} MB. A file keeps its own extent.`)}</small></div>`
+    +`<small>${esc(`GraphML (directed, its CRS EPSG:4326), raw Overpass JSON, or a network this application saved, of any size this browser can read. A file keeps its own extent.`)}</small></div>`
     +failed+ready
     +(!data.nodes.length?'':!offersJsonEditor(data)
       ?`<p class="muted">${esc(`Too large to edit here: ${(data.nodes.length+data.edges.length).toLocaleString('en')} junctions and streets against ${JSON_EDITOR_ELEMENT_LIMIT.toLocaleString('en')}. Export the workflow to work on the graph.`)}</p>`
@@ -196,9 +196,9 @@ export const networkInspector:OwnInspector<'network_input'>={
       openConfigDialog<NetworkDraft>({id:'network-config',widget:'Street network',step:p.label||'',
         draft:{inputMethod:methodOf(p),travelMode:modeOf(p,boundaryID),marginM:String(p.marginM??250),
           pauseSeconds:String(p.pauseSeconds??60),maxNodes:String(p.maxNodes??50000)},
-        sections:d=>{const num=(key:'marginM'|'pauseSeconds'|'maxNodes',label:string,min:number,max:number)=>
+        sections:d=>{const num=(key:'marginM'|'pauseSeconds'|'maxNodes',label:string,min:number,max?:number)=>
             `<div class="field"><label class="field-label" for="network-${key}">${label}</label>`
-            +`<input id="network-${key}" data-network="${key}" type="number" min="${min}" max="${max}" value="${kit.esc(d[key])}"></div>`;
+            +`<input id="network-${key}" data-network="${key}" type="number" min="${min}"${max===undefined?'':` max="${max}"`} value="${kit.esc(d[key])}"></div>`;
           const limits=downloadLimits(Number(d.maxNodes));
           const settings='<div class="field"><label class="field-label" for="network-input-method">Where the network comes from</label><select id="network-input-method">'
             +([['file','A GraphML or JSON file'],['osm','Download from OpenStreetMap'],['extract','A published .osm.pbf extract (Geofabrik)'],
@@ -214,7 +214,7 @@ export const networkInspector:OwnInspector<'network_input'>={
                 +num('marginM',`${d.inputMethod==='osm'?'Download':'Clip'} margin outside the study area (metres)`,0,2000))
             +(d.inputMethod!=='osm'?''
               :num('pauseSeconds','Least pause between OpenStreetMap requests (seconds)',60,900)
-                +num('maxNodes','Graph limit (junctions); streets allowed at 2.5 times this',500,NETWORK_NODE_LIMIT_MAX)
+                +num('maxNodes','Graph limit (junctions); streets allowed at 2.5 times this',500)
                 +`<p class="muted">${kit.esc(`Accepts ${mb(limits.maxBytes)} MB and ${limits.maxFeatures.toLocaleString('en')} features.`)}</p>`
                 +(Number(d.maxNodes)>NETWORK_MEASURED_NODES?`<p class="notice">${kit.esc(`Past the largest response this project has downloaded: ${NETWORK_MEASURED_NODES.toLocaleString('en')} junctions from 7.4 MB.`)}</p>`:''));
           const act={heading:'Get the network',body:acquisition(d,pending??p.data,k,area)};

@@ -154,7 +154,7 @@ test('OSM walking graph respects explicit foot direction and restrictions, retai
   assert.throws(()=>networkFromOSM({elements:[{type:'way',nodes:[1,2],tags:{highway:'path'}}]}),/missing nodes/);
 });
 test('OSM query scopes acquisition with margin, and refuses only what is not on Earth',()=>{
-  const q=osmQuery(boundary,250);assert.match(q.query,/\[timeout:25\]/);assert.ok(q.bounds[0]<boundary.coordinates[0][0][0]);assert.throws(()=>osmQuery(boundary,2001),/margin/);
+  const q=osmQuery(boundary,250);assert.match(q.query,/\[timeout:180\]/);assert.ok(q.bounds[0]<boundary.coordinates[0][0][0]);assert.throws(()=>osmQuery(boundary,2001),/margin/);
   // A fixed 6 km envelope refused this 111 km box here until 2026-10-19. It refused by EXTENT,
   // before anything about the download was measured, and the practitioner hit it on Buvuma Island
   // -- a bounding box that is mostly Lake Victoria and a road network that is sparse. What a

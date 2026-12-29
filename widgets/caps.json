@@ -4,7 +4,8 @@
   "basisVocabulary": {
     "measured": "Taken from a measurement of the real thing, recorded with what was measured.",
     "derived": "Computed from a measurement, with any headroom stated.",
-    "undderived": "Chosen. Says so, and carries a liftTest that would replace it with a measurement."
+    "undderived": "Chosen. Says so, and carries a liftTest that would replace it with a measurement.",
+    "decided": "Set by the practitioner, recorded with their words and the date. Where a number depends on something this application cannot measure, such as how fast a public service answers, a decision settles it."
   },
   "watchedFiles": [
     "src/catchments.ts",
@@ -42,23 +43,11 @@
       "iri": "urn:fieldwork:cap:graph-limit-default",
       "value": 50000,
       "unit": "junctions",
-      "basis": "derived",
-      "evidence": "Bunia normalizes to 42,796 junctions and Buvuma Island to 11,359, measured 2026-10-20; the default must not refuse a town.",
-      "refuses": "Nothing by itself. It is the default value of a knob a practitioner sets.",
-      "liftTest": "Not a cap to lift: a default to re-derive when a larger real area is measured.",
-      "kind": "discovery"
-    },
-    {
-      "id": "graph-limit-ceiling",
-      "constant": "NETWORK_NODE_LIMIT_MAX",
-      "iri": "urn:fieldwork:cap:graph-limit-ceiling",
-      "value": 1000000,
-      "unit": "junctions",
-      "basis": "undderived",
-      "evidence": "Chosen 2026-10-21 to sit past what a public Overpass instance will serve in one request. It was 50,000 -- the default itself -- so the knob could be lowered and never raised, and the byte cap derived from it could never be raised either. That is the cap that cost two days.",
-      "refuses": "A graph limit a practitioner tries to set above it.",
-      "liftTest": "A measured response size at which a browser actually fails, replacing a chosen number with a met one.",
-      "kind": "discovery"
+      "basis": "decided",
+      "evidence": "Bunia normalizes to 42,796 junctions and Buvuma Island to 11,359, measured 2026-10-20; the default must not refuse a town. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\".",
+      "refuses": "Nothing by itself. It is the default of the graph limit, which sizes one request to a public Overpass instance; a larger area is asked for in tiles.",
+      "liftTest": "Not a limit: the size of one request, set as a courtesy to a donated service.",
+      "kind": "courtesy"
     },
     {
       "id": "download-bytes-per-junction",
@@ -66,11 +55,11 @@
       "iri": "urn:fieldwork:cap:download-bytes-per-junction",
       "value": 600,
       "unit": "bytes per junction",
-      "basis": "derived",
-      "evidence": "270 and 272 bytes per junction measured on two extents 2026-10-13, carried at roughly double as headroom. A province measured 163 on 2026-10-21, so the padding is nearly fourfold at that scale.",
-      "refuses": "Nothing directly; it sizes the download byte cap from the graph limit.",
-      "liftTest": "Re-derive from province-scale measurements rather than neighbourhood ones.",
-      "kind": "discovery"
+      "basis": "decided",
+      "evidence": "270 and 272 bytes per junction measured on two extents 2026-10-13, carried at roughly double as headroom. A province measured 163 on 2026-10-21, so the padding is nearly fourfold at that scale. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\".",
+      "refuses": "Nothing directly; it sizes one request to a public service from the graph limit. It no longer sizes an upload (the upload refusal was removed 2026-12-29).",
+      "liftTest": "Re-derive from province-scale Overpass responses if the size of a request is ever revisited.",
+      "kind": "courtesy"
     },
     {
       "id": "predicted-bytes-per-element",
@@ -90,11 +79,11 @@
       "iri": "urn:fieldwork:cap:features-per-junction",
       "value": 4,
       "unit": "features per junction",
-      "basis": "derived",
-      "evidence": "1.80 and 1.87 features per junction measured 2026-10-13, carried at roughly double.",
-      "refuses": "Nothing directly; it sizes the feature cap from the graph limit.",
-      "liftTest": "Re-derive at province scale.",
-      "kind": "discovery"
+      "basis": "decided",
+      "evidence": "1.80 and 1.87 features per junction measured 2026-10-13, carried at roughly double. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\".",
+      "refuses": "Nothing directly; it sizes the features one request may carry, from the graph limit.",
+      "liftTest": "Re-derive at province scale if the size of a request is ever revisited.",
+      "kind": "courtesy"
     },
     {
       "id": "segments-per-junction",
@@ -102,11 +91,11 @@
       "iri": "urn:fieldwork:cap:segments-per-junction",
       "value": 2.5,
       "unit": "directed segments per junction",
-      "basis": "derived",
-      "evidence": "2.19 measured on real street data (11,497 over 5,249); 2.04 measured on a province 2026-10-21.",
-      "refuses": "Nothing now. It sized a graph refusal that was removed on 2026-10-21.",
-      "liftTest": "Not a cap any more; kept because the pair is still reported.",
-      "kind": "discovery"
+      "basis": "measured",
+      "evidence": "2.19 directed segments a junction in Soho (11,497 over 5,249) and 2.06 on Ituri's driving network (2,376,576 over 1,152,974, experiment 129); 2.5 is above both.",
+      "refuses": "Nothing. It sized a graph refusal removed on 2026-10-21, and the pair it gives is still reported.",
+      "liftTest": "Not a limit.",
+      "kind": "none"
     },
     {
       "id": "download-floor-bytes",
@@ -115,10 +104,10 @@
       "value": 16000000,
       "unit": "bytes",
       "basis": "derived",
-      "evidence": "Twice the largest extent this project had measured (7.39 MB), so the floor cannot refuse an example it ships.",
-      "refuses": "Nothing: it is a floor under the byte cap, not a ceiling over it.",
-      "liftTest": "Not applicable.",
-      "kind": "discovery"
+      "evidence": "Twice the largest extent this project had measured (7.39 MB), so the floor cannot refuse an example it ships. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\", the floors as not limits.",
+      "refuses": "Nothing: a floor under the bytes one request may carry. At the default graph limit it never applies (50,000 junctions give 30 MB); it applies only below about 26,700.",
+      "liftTest": "Not a limit.",
+      "kind": "none"
     },
     {
       "id": "download-floor-features",
@@ -127,10 +116,10 @@
       "value": 120000,
       "unit": "features",
       "basis": "derived",
-      "evidence": "Twice the 50,791 features of that same extent.",
-      "refuses": "Nothing: a floor.",
-      "liftTest": "Not applicable.",
-      "kind": "discovery"
+      "evidence": "Twice the 50,791 features of that same extent. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\", the floors as not limits.",
+      "refuses": "Nothing: a floor under the features one request may carry. At the default graph limit it never applies (200,000 features).",
+      "liftTest": "Not a limit.",
+      "kind": "none"
     },
     {
       "id": "edge-length",
@@ -138,11 +127,11 @@
       "iri": "urn:fieldwork:cap:edge-length",
       "value": 1000000,
       "unit": "metres",
-      "basis": "undderived",
-      "evidence": "Raised from 100,000 on 2026-10-22, when 2 of 314,955 segments in a province's driving network were over it, the longest 100,723 m. A collapsed chain between junctions in rural Ituri is genuinely that long. 1,000 km is kept as a unit check: a length in degrees, or kilometres read as metres, lands orders of magnitude away.",
-      "refuses": "A single street segment longer than 1,000 km.",
-      "liftTest": "A unit declared on the field, at which point the magnitude check has nothing left to catch.",
-      "kind": "discovery"
+      "basis": "decided",
+      "evidence": "Raised from 100,000 on 2026-10-22, when 2 of 314,955 segments in a province's driving network were over it, the longest 100,723 m. A collapsed chain between junctions in rural Ituri is genuinely that long. 1,000 km is kept as a unit check: a length in degrees, or kilometres read as metres, lands orders of magnitude away. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Declare as decided\", 1,000 km as a unit check. The longest real segment met is 100,723 m, in Ituri.",
+      "refuses": "A single street segment longer than 1,000 km, which is a length in the wrong unit (degrees, or kilometres read as metres), not a road.",
+      "liftTest": "Not a limit: a unit check. A unit declared on the field would leave it nothing to catch.",
+      "kind": "none"
     },
     {
       "id": "isochrone-measured-junctions",
@@ -283,8 +272,8 @@
       "value": 180000,
       "unit": "milliseconds",
       "kind": "discovery",
-      "basis": "derived",
-      "evidence": "A RESPONSE budget, and only that since 2026-10-22. Raised 2026-10-19 from 20,000 after a one-line probe to overpass-api.de took 14.2, 27.3 and 26.3 seconds while answering 200 every time -- which showed 20 seconds was too short and nothing more. The replacement was borrowed from OSMnx, where 180 seconds is passed to Python requests, and there it is not a limit on a download at all: requests raises only when no bytes have arrived for that long. Imported here as a total elapsed deadline it meant something else, and aborted a transfer that was working.",
+      "basis": "decided",
+      "evidence": "A RESPONSE budget, and only that since 2026-10-22. Raised 2026-10-19 from 20,000 after a one-line probe to overpass-api.de took 14.2, 27.3 and 26.3 seconds while answering 200 every time -- which showed 20 seconds was too short and nothing more. The replacement was borrowed from OSMnx, where 180 seconds is passed to Python requests, and there it is not a limit on a download at all: requests raises only when no bytes have arrived for that long. Imported here as a total elapsed deadline it meant something else, and aborted a transfer that was working. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Declare as decided\". How fast a public service answers is not something a stub can measure; 180 s is OSMnx's request timeout.",
       "refuses": "A service that has not begun to answer within three minutes. It no longer refuses a transfer that is arriving; STALL_MS governs that, which is what the borrowed number always meant.",
       "liftTest": "A measured time at which a response of a given size actually arrives, so the budget follows the size rather than a borrowed default."
     },
@@ -319,10 +308,22 @@
       "value": 300000,
       "unit": "milliseconds",
       "kind": "discovery",
-      "basis": "derived",
-      "evidence": "Five minutes across the probe, the count, the failover attempts and any wait for a free slot. It is consulted between attempts and to bound a wait, never during a transfer: a stream that is delivering is governed by STALL_MS alone.",
+      "basis": "decided",
+      "evidence": "Five minutes across the probe, the count, the failover attempts and any wait for a free slot. It is consulted between attempts and to bound a wait, never during a transfer: a stream that is delivering is governed by STALL_MS alone. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Declare as decided\", with the attempt's 3 minutes. Without it, every instance tried twice could take 24 minutes before the download gives up.",
       "refuses": "A download whose attempts together run past five minutes before a service begins to answer.",
       "liftTest": "The same measurement: a budget derived from response size rather than chosen."
+    },
+    {
+      "id": "overpass-query-timeout",
+      "constant": "OVERPASS_QUERY_TIMEOUT_S",
+      "iri": "urn:fieldwork:cap:overpass-query-timeout",
+      "value": 180,
+      "unit": "seconds",
+      "basis": "decided",
+      "evidence": "Overpass's own default and OSMnx's request timeout, and the same as ATTEMPT_MS. It was 25, written into both queries and declared nowhere (found 2026-12-29). Decided 2026-12-29 (0.238 item 13; the practitioner: \"180 s, as OSMnx\").",
+      "refuses": "A query the server has not finished within 180 seconds, which the server ends.",
+      "liftTest": "Not a measurement this application can make: how long a public service takes depends on its load.",
+      "kind": "discovery"
     },
     {
       "id": "status-timeout",
@@ -556,8 +557,10 @@
   "kindVocabulary": {
     "artefact": "Bounds something this application makes and controls: a 292-pixel drawing, a batch size, how finely a shape is approximated. Reasonable by construction -- the thing it bounds is ours, and the practitioner loses nothing they came to find.",
     "platform": "A limit the environment imposes, which this application measures and reports rather than chooses. The remedy is to name it, never to pretend it is not there.",
-    "discovery": "Bounds what a practitioner can find out. These are the dangerous ones. The practitioner, 2026-10-22: \"There are reasonable caps and unreasonable ones... The others are unreasonable because they are imposing limits on things we have yet and need to discover (the DE angle).\" A number chosen here decides the answer to a question nobody has asked yet."
+    "discovery": "Bounds what a practitioner can find out. These are the dangerous ones. The practitioner, 2026-10-22: \"There are reasonable caps and unreasonable ones... The others are unreasonable because they are imposing limits on things we have yet and need to discover (the DE angle).\" A number chosen here decides the answer to a question nobody has asked yet.",
+    "courtesy": "Bounds what this application asks of a donated public service in one request, not what a practitioner may have: a larger area is asked for in more requests. Decided 2026-12-29 (0.238 item 13; the practitioner: \"Courtesy, not limits\").",
+    "none": "Refuses nothing. Declared because it is an exported magnitude in a watched file: a floor under another number, a ratio that is reported, or a unit check that catches a length in the wrong unit."
   },
-  "chosenDiscoveryCeiling": 10,
-  "ceilingRule": "It may be lowered freely and may never be raised. Widened 2026-10-22 from chosen numbers alone to every discovery cap whose basis is not a measurement. The practitioner, on finding a borrowed 180 seconds stopping a working download: \"That is the definition of an unreasonable cap, which I thought we know how to classify already.\" The classification was right -- attempt-seconds was declared discovery, derived, with a liftTest naming the measurement that would replace it -- and it bound nothing, because only undderived caps were counted. A derived number is still a number nobody measured here."
+  "chosenDiscoveryCeiling": 0,
+  "ceilingRule": "It may be lowered freely and may never be raised. Widened 2026-10-22 from chosen numbers alone to every discovery cap whose basis is not a measurement. The practitioner, on finding a borrowed 180 seconds stopping a working download: \"That is the definition of an unreasonable cap, which I thought we know how to classify already.\" The classification was right -- attempt-seconds was declared discovery, derived, with a liftTest naming the measurement that would replace it -- and it bound nothing, because only undderived caps were counted. A derived number is still a number nobody measured here. Brought to 0 on 2026-12-29 (0.238 item 13), when the last ten were measured, decided, or found to refuse nothing."
 }

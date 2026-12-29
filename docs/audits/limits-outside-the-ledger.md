@@ -629,6 +629,66 @@ Moving a number into a constant changes no behaviour. Declaring it means saying 
 the kernel's 13 that is "chosen" nearly every time. The values themselves are the practitioner's to set
 (`no-limits-without-decision`).
 
+### The street network's limits, pushed (2026-12-29, 0.238 item 13)
+
+The ten discovery caps that rest on no measurement are all the street network's. Each was read where it is used,
+and the two that bound what the tab holds were pushed in Chromium. The pushes used a made-up street grid
+(junctions 80 m apart, four directed segments each), written as a network this application saves. It was uploaded
+to Street network in Configure…, Apply was pressed, and the page was reloaded. Nothing was sent to OpenStreetMap.
+
+| Junctions | File | Read | Apply, saved to the device | Reload | JS heap |
+| --- | --- | --- | --- | --- | --- |
+| 10,000 | 2.8 MB | 0.2 s | | | 24 MB |
+| 250,000 | 59 MB | 1.4 s | | | 106 MB |
+| 1,000,000 | 241 MB | 4.3 s | 16.3 s | 6.3 s | 489 to 675 MB |
+| 1,960,000 | 482 MB | 8.8 to 9.2 s | 17.2 s | 11.6 s | 0.8 to 1.4 GB |
+| 2,250,000 | 554 MB | fails at 0.7 s | | | |
+
+**The brink is a string's length, not the graph's size.** A file is read whole as text, and Chromium's longest string
+is 536,870,888 characters. The 1,960,000-junction file padded with spaces to exactly 536,870,888 bytes was read
+(9.1 s). One byte more failed. The message shown is "Unexpected end of JSON input", which says nothing about the
+cause: **a defect**, to repair with a test that fails first.
+
+**What each of the ten does:**
+
+- **`NETWORK_NODE_LIMIT_MAX` (1,000,000) refuses a graph limit set above it.** It is not a brink: 1,960,000 junctions
+  were read, kept and reloaded. At 600 bytes a junction, the ceiling allows a 600 MB response or file, which is past
+  the string limit above.
+- **`NETWORK_NODE_LIMIT` (50,000), `BYTES_PER_NODE` (600) and `FEATURES_PER_NODE` (4) refuse nothing by
+  themselves.** They size how much one request to a public Overpass instance may carry. A larger area is split into
+  tiles by that budget. That is a courtesy to a donated service, like `OSM_PAUSE_MS`, not a bound on the tab. The
+  same budget also refuses an uploaded file larger than the graph limit allows (`importNetwork`). That refusal has no
+  service to protect: the file is already on the device.
+- **`SEGMENTS_PER_NODE` (2.5) refuses nothing.** It is measured where it is used: 2.19 segments a junction in Soho, and
+  2.06 on Ituri's driving network (2,376,576 over 1,152,974, experiment 129).
+- **`DOWNLOAD_FLOOR_BYTES` and `DOWNLOAD_FLOOR_FEATURES` refuse nothing.** They are floors under the budget, and at the
+  default they never apply: 50,000 junctions give 30 MB and 200,000 features, above both floors. They apply only when
+  the graph limit is lowered below about 26,700.
+- **`MAX_EDGE_METRES` (1,000 km) is a unit check.** The longest real segment met is 100,723 m, in Ituri.
+- **`ATTEMPT_MS` (3 minutes) and `TOTAL_MS` (5 minutes) are waits on a service.** They depend on how fast the service
+  answers, which a stub cannot measure. 180 s is OSMnx's request timeout.
+
+**Unseen by the ledger: `[timeout:25]` in every Overpass query** (`src/street-network.ts`, the download and the count).
+It tells the server to stop the query after 25 seconds. Overpass's own default is 180. A tile whose query runs past
+25 seconds fails on the server, and tiles are split by size, not by time.
+
+**Decided 2026-12-29**, on four questions:
+
+- **The ceiling and the upload refusal are removed** (*"Remove both"*). A file too long for the browser says so, with
+  its size. Built as Street network 0.20.0.
+- **The six that refuse nothing are listed as such** (*"Courtesy, not limits"*). The default and the two per-junction
+  rates are kind `courtesy`, a new kind for what bounds one request to a donated service. The two floors and
+  `SEGMENTS_PER_NODE` are kind `none`.
+- **`[timeout:25]` becomes 180** (*"180 s, as OSMnx"*), declared as `OVERPASS_QUERY_TIMEOUT_S`.
+- **The waits are decided, and the longest segment is a unit check** (*"Declare as decided"*). `ATTEMPT_MS` and
+  `TOTAL_MS` take a new basis, `decided`, which no longer counts against the ceiling. `MAX_EDGE_METRES` is kind `none`.
+
+`chosenDiscoveryCeiling` is 0. `tests/a-street-network-is-not-capped.test.mjs` failed first on 0.19.2.
+
+What this does not establish: drawing these networks on a map, an isochrone or route over them, a real network of
+this size (OSM data is uneven), WebKit, or a machine with less memory. The byte rates per junction were not
+re-derived at province scale, because that needs real Overpass responses.
+
 ## What follows
 
 These are the inputs to 0.213's item 0: each capacity limit is pushed until the tab slows past use, runs out of memory,

@@ -13,15 +13,15 @@ import caps from '../widgets/caps.json';
  *  in code without appearing here. */
 export interface Cap {
   id:string; constant:string; iri:string; value:number; unit:string;
-  basis:'measured'|'derived'|'undderived'; evidence:string; refuses:string; liftTest:string;
+  basis:'measured'|'derived'|'undderived'|'decided'; evidence:string; refuses:string; liftTest:string;
 }
 export const CAPS=(caps as {caps:Cap[]}).caps;
 export const capById=(id:string):Cap|undefined=>CAPS.find(cap=>cap.id===id);
 
 /** The caps that bound a street network, and what they were set to for this run. */
 export function networkCaps(settings:{maxNodes?:number}={}):{cap:Cap;inForce:number}[] {
-  const held=['graph-limit-ceiling','download-bytes-per-junction','predicted-bytes-per-element',
-    'features-per-junction','edge-length','download-floor-bytes','download-floor-features']
+  const held=['download-bytes-per-junction','predicted-bytes-per-element',
+    'features-per-junction','edge-length','download-floor-bytes','download-floor-features','overpass-query-timeout']
     .map(capById).filter((cap):cap is Cap=>!!cap)
     .map(cap=>({cap,inForce:cap.value}));
   const limit=capById('graph-limit-default');

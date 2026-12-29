@@ -78,24 +78,11 @@ export const NETWORK_NODE_LIMIT=50000;
  *  knob governs both rather than asking a practitioner to calibrate two numbers that move
  *  together. */
 export const SEGMENTS_PER_NODE=2.5;
-/** THE CEILING A PRACTITIONER MAY RAISE IT TO, which until 2026-10-21 was the default itself.
- *
- *  So the knob could be lowered and never raised, and the byte cap derived from it -- 50,000 x 600
- *  = 30.0 MB -- was a hard limit on every download, from a number that was modelled rather than
- *  met. The practitioner's Ituri Province download stopped at exactly that: *"The street network
- *  download for Ituri province capped at 30MB and stopped."* And then the argument, which is the
- *  same one that raised the default from 2,000 on 2026-10-20 and was not carried to the ceiling:
- *  *"if we can't download street networks for provinces we will never know how far this
- *  application can go because of an imagined cap."*
- *
- *  Nothing here was measured past the isochrone extent at 7.39 MB and 27,181 junctions. A cap that
- *  stops the measurement is not a safety property; it is the reason the limit stays imagined. So
- *  the ceiling is one million junctions -- about 600 MB at the padded rate, which the large store
- *  holds and the service is unlikely to serve in one request anyway -- and what is NOT known above
- *  the measured range is said on the widget instead of being enforced by a number nobody derived.
- *  The DEFAULT is unchanged at 50,000, so a practitioner who never touches the knob sees exactly
- *  the previous behaviour. */
-export const NETWORK_NODE_LIMIT_MAX=1_000_000;
+// NO CEILING ON THE GRAPH LIMIT (removed 2026-12-29, 0.238 item 13; the practitioner: "Remove both"). It was
+// 1,000,000, chosen on 2026-10-21 to sit past what one Overpass request serves. Pushed in Chromium that day, 1,960,000
+// junctions were read, kept and reloaded; what failed was one file longer than the browser's longest string
+// (536,870,888 characters in Chromium), which `importNetwork` now says. The graph limit sizes one request to a
+// public service and nothing else, so a practitioner may set it to what the area needs.
 /** The largest graph this repository has actually DOWNLOADED, parsed and drawn. Above it the
  *  download warns rather than refuses: the failure is then a measurement.
  *
@@ -411,7 +398,7 @@ export function validateCatchmentNode(n:WorkflowNode){
   if(Object.hasOwn(CATCHMENT_TYPES,n.type)&&(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>100))throw new Error('Name the operation using 1–100 characters.');
   if(n.type==='network_input'){
     if(!n.params.data||!Array.isArray(n.params.data.nodes)||!Array.isArray(n.params.data.edges))throw new Error('Invalid network input.');
-    if(n.params.maxNodes!==undefined&&(!Number.isInteger(n.params.maxNodes)||n.params.maxNodes<500||n.params.maxNodes>NETWORK_NODE_LIMIT_MAX))throw new Error(`Use a graph limit between 500 and ${NETWORK_NODE_LIMIT_MAX.toLocaleString('en')} junctions.`);
+    if(n.params.maxNodes!==undefined&&(!Number.isInteger(n.params.maxNodes)||n.params.maxNodes<500))throw new Error('Use a graph limit of 500 junctions or more, as a whole number.');
     if(n.params.pauseSeconds!==undefined&&(!Number.isFinite(n.params.pauseSeconds)||n.params.pauseSeconds<60||n.params.pauseSeconds>900))throw new Error('Use a 60–900 second pause between OSM requests. 60 is the minimum; it can only be raised.');
     if(n.params.data.nodes.length||n.params.data.edges.length)validateNetwork(n.params.data,n.params.maxNodes);
     if(n.params.marginM!==undefined&&(!Number.isFinite(n.params.marginM)||n.params.marginM<0||n.params.marginM>2000))throw new Error('Use a 0–2,000 metre download margin.');

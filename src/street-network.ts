@@ -1,7 +1,7 @@
 import {geodesicMetres,metresEast,metresNorth} from './earth.js';
 import type {Boundary,Bounds,Position} from './types.js';
 import type {Network} from './catchments.js';
-import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE,NETWORK_NODE_LIMIT_MAX} from './catchments.js';
+import {validateNetwork,graphLimits,downloadLimits,BYTES_PER_NODE,BYTES_PER_FEATURE} from './catchments.js';
 import {extentBoxes,geometryExtent} from './study-area.js';
 import {isRecord} from './guards.js';
 import {deferNetworkDownload,chargeNetworkDownload} from './network-throttle.js';
@@ -190,6 +190,11 @@ export const TOTAL_MS=300000;
  *
  *  It is the slow half of the feedback. The fast half is RATE_WINDOW_MS, which does not wait for
  *  a threshold at all. */
+/** HOW LONG THE SERVER IS ASKED TO SPEND ON ONE QUERY, in seconds (decided 2026-12-29, 0.238 item 13; the
+ *  practitioner: "180 s, as OSMnx"). It was 25, written into both queries and declared nowhere, so a dense tile could
+ *  fail on the server at 25 seconds while this client was prepared to wait 180 for it. 180 is Overpass's own default
+ *  and OSMnx's, and the same as `ATTEMPT_MS`. */
+export const OVERPASS_QUERY_TIMEOUT_S=180;
 export const STALL_MS=90000;
 /** THE SPEED, SAID EVERY SECOND. The practitioner: *"Feedback could also be bytes/sec download
  *  speed. If the user sees it going down, that's immediate feedback."* A rate over the last few
@@ -326,7 +331,7 @@ export function osmQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMode
   // continue" -- a query whose answer is well inside 2 MB still needs more than that to compute.
   // The service's own default is the right budget; what protects this client is the streaming byte
   // cap below, which is a real limit on a real quantity.
-  const query=`[out:json][timeout:25];${waysIn(filter.wayFilter,boxes)}out body qt;>;out skel qt;`
+  const query=`[out:json][timeout:${OVERPASS_QUERY_TIMEOUT_S}];${waysIn(filter.wayFilter,boxes)}out body qt;>;out skel qt;`
     +`node._["barrier"];out tags qt;`;
   // The mode is IN the query text, which is the cache key, so a driving download can never be
   // served a walking graph that was cached for the same bounds.
@@ -380,7 +385,7 @@ export function countQuery(boundary:Boundary,marginM:number,mode:NetworkTravelMo
   // response is 60 MB, which is exactly what happened on 2026-10-21. Recursing costs the service
   // more than counting ways and far less than serializing the result, and the count still returns
   // in one request whose timeout is its own.
-  return {...request,query:`[out:json][timeout:25];${waysIn(filter,request.boxes)}>;out count;`};
+  return {...request,query:`[out:json][timeout:${OVERPASS_QUERY_TIMEOUT_S}];${waysIn(filter,request.boxes)}>;out count;`};
 }
 /** The number of ways the query would return, or null when the answer is not a count. */
 export function readOverpassCount(raw:unknown):number|null{
@@ -665,10 +670,7 @@ export async function requestOSM(boundary:Boundary,marginM:number,fetcher:typeof
           +`download accepts ${(maxBytes/1e6).toFixed(1)} MB and normalizes `
           +`${maxFeatures.toLocaleString()} features. ${live[0].operator} was asked to COUNT them `
           +`rather than to send them, so nothing was downloaded and nothing was spent. `
-          +`${needed<=NETWORK_NODE_LIMIT_MAX
-            ?`Set the graph limit to ${needed.toLocaleString()} junctions to accept it`
-            :`A graph limit of about ${needed.toLocaleString()} junctions would be needed, which is past the `
-              +`${NETWORK_NODE_LIMIT_MAX.toLocaleString()} this widget allows`}, `
+          +`Set the graph limit to ${needed.toLocaleString()} junctions to accept it, `
           +`or draw a smaller study area.${alternative} A prediction is not a measurement: the rate `
           +`comes from two extents of a few megabytes, and this area is larger than both.`);
       }
@@ -854,10 +856,18 @@ export async function importNetwork(file:File,maxNodes?:number):Promise<Network>
   const {savedCeiling}=await import('./network-file.js');
   const saved=savedCeiling(await file.slice(0,512).text());
   if(saved!==undefined)maxNodes=Math.max(maxNodes??0,saved);
-  const {maxBytes}=downloadLimits(maxNodes);
-  if(file.size>maxBytes)throw new Error(`This network file is ${(file.size/1e6).toFixed(1)} MB, over `
-    +`the ${(maxBytes/1e6).toFixed(1)} MB this upload accepts. Raise the graph limit on the Street `
-    +`network widget, or simplify the graph before uploading.`);const text=await file.text();let result:Network;
+  // NO SIZE REFUSAL (removed 2026-12-29, 0.238 item 13; the practitioner: "Remove both"). The file is already on this
+  // device, so its bytes spend nothing of any service's. What does stop a file is the browser: it is read whole as
+  // text, and a text longer than the browser's longest string comes back empty or throws -- 536,870,888 characters in
+  // Chromium, measured that day -- which JSON.parse then reported as "Unexpected end of JSON input". Said here, with the
+  // file's size, and not as a number of our own: another browser's limit is its own.
+  const tooLong=()=>new Error(`This network file is ${(file.size/1e6).toFixed(1)} MB, which is longer than this `
+    +`browser can hold as one piece of text, so it could not be read. Save the network in smaller areas, or read the `
+    +`area from a published .osm.pbf extract, which is read in pieces.`);
+  let text:string;
+  try{text=await file.text();}catch(error){if(error instanceof RangeError)throw tooLong();throw error;}
+  if(!text&&file.size>0)throw tooLong();
+  let result:Network;
   if(/\.graphml$/i.test(file.name))result=parseGraphML(text,file.name,maxNodes);
   else{const raw=JSON.parse(text);
     if(isRecord(raw)&&Array.isArray(raw.elements))result=networkFromOSM(raw,maxNodes);

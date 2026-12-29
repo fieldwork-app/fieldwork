@@ -1991,31 +1991,22 @@ fw:capValueInForce a owl:DatatypeProperty;
   fw:capLiftTest "Workflows move to the large store, at which point this governs nothing.".
 <urn:fieldwork:cap:graph-limit-default> a fw:Cap;
   rdfs:label "graph-limit-default";
-  fw:capKind "discovery";
+  fw:capKind "courtesy";
   fw:capValue 50000;
   fw:capUnit "junctions";
-  fw:capBasis "derived";
-  fw:capEvidence "Bunia normalizes to 42,796 junctions and Buvuma Island to 11,359, measured 2026-10-20; the default must not refuse a town.";
-  fw:capRefuses "Nothing by itself. It is the default value of a knob a practitioner sets.";
-  fw:capLiftTest "Not a cap to lift: a default to re-derive when a larger real area is measured.".
-<urn:fieldwork:cap:graph-limit-ceiling> a fw:Cap;
-  rdfs:label "graph-limit-ceiling";
-  fw:capKind "discovery";
-  fw:capValue 1000000;
-  fw:capUnit "junctions";
-  fw:capBasis "undderived";
-  fw:capEvidence "Chosen 2026-10-21 to sit past what a public Overpass instance will serve in one request. It was 50,000 -- the default itself -- so the knob could be lowered and never raised, and the byte cap derived from it could never be raised either. That is the cap that cost two days.";
-  fw:capRefuses "A graph limit a practitioner tries to set above it.";
-  fw:capLiftTest "A measured response size at which a browser actually fails, replacing a chosen number with a met one.".
+  fw:capBasis "decided";
+  fw:capEvidence "Bunia normalizes to 42,796 junctions and Buvuma Island to 11,359, measured 2026-10-20; the default must not refuse a town. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\".";
+  fw:capRefuses "Nothing by itself. It is the default of the graph limit, which sizes one request to a public Overpass instance; a larger area is asked for in tiles.";
+  fw:capLiftTest "Not a limit: the size of one request, set as a courtesy to a donated service.".
 <urn:fieldwork:cap:download-bytes-per-junction> a fw:Cap;
   rdfs:label "download-bytes-per-junction";
-  fw:capKind "discovery";
+  fw:capKind "courtesy";
   fw:capValue 600;
   fw:capUnit "bytes per junction";
-  fw:capBasis "derived";
-  fw:capEvidence "270 and 272 bytes per junction measured on two extents 2026-10-13, carried at roughly double as headroom. A province measured 163 on 2026-10-21, so the padding is nearly fourfold at that scale.";
-  fw:capRefuses "Nothing directly; it sizes the download byte cap from the graph limit.";
-  fw:capLiftTest "Re-derive from province-scale measurements rather than neighbourhood ones.".
+  fw:capBasis "decided";
+  fw:capEvidence "270 and 272 bytes per junction measured on two extents 2026-10-13, carried at roughly double as headroom. A province measured 163 on 2026-10-21, so the padding is nearly fourfold at that scale. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\".";
+  fw:capRefuses "Nothing directly; it sizes one request to a public service from the graph limit. It no longer sizes an upload (the upload refusal was removed 2026-12-29).";
+  fw:capLiftTest "Re-derive from province-scale Overpass responses if the size of a request is ever revisited.".
 <urn:fieldwork:cap:predicted-bytes-per-element> a fw:Cap;
   rdfs:label "predicted-bytes-per-element";
   fw:capKind "discovery";
@@ -2027,49 +2018,49 @@ fw:capValueInForce a owl:DatatypeProperty;
   fw:capLiftTest "Nothing to lift: it is a measurement used to refuse before bytes are spent, which is the cheap place to refuse.".
 <urn:fieldwork:cap:features-per-junction> a fw:Cap;
   rdfs:label "features-per-junction";
-  fw:capKind "discovery";
+  fw:capKind "courtesy";
   fw:capValue 4;
   fw:capUnit "features per junction";
-  fw:capBasis "derived";
-  fw:capEvidence "1.80 and 1.87 features per junction measured 2026-10-13, carried at roughly double.";
-  fw:capRefuses "Nothing directly; it sizes the feature cap from the graph limit.";
-  fw:capLiftTest "Re-derive at province scale.".
+  fw:capBasis "decided";
+  fw:capEvidence "1.80 and 1.87 features per junction measured 2026-10-13, carried at roughly double. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\".";
+  fw:capRefuses "Nothing directly; it sizes the features one request may carry, from the graph limit.";
+  fw:capLiftTest "Re-derive at province scale if the size of a request is ever revisited.".
 <urn:fieldwork:cap:segments-per-junction> a fw:Cap;
   rdfs:label "segments-per-junction";
-  fw:capKind "discovery";
+  fw:capKind "none";
   fw:capValue 2.5;
   fw:capUnit "directed segments per junction";
-  fw:capBasis "derived";
-  fw:capEvidence "2.19 measured on real street data (11,497 over 5,249); 2.04 measured on a province 2026-10-21.";
-  fw:capRefuses "Nothing now. It sized a graph refusal that was removed on 2026-10-21.";
-  fw:capLiftTest "Not a cap any more; kept because the pair is still reported.".
+  fw:capBasis "measured";
+  fw:capEvidence "2.19 directed segments a junction in Soho (11,497 over 5,249) and 2.06 on Ituri's driving network (2,376,576 over 1,152,974, experiment 129); 2.5 is above both.";
+  fw:capRefuses "Nothing. It sized a graph refusal removed on 2026-10-21, and the pair it gives is still reported.";
+  fw:capLiftTest "Not a limit.".
 <urn:fieldwork:cap:download-floor-bytes> a fw:Cap;
   rdfs:label "download-floor-bytes";
-  fw:capKind "discovery";
+  fw:capKind "none";
   fw:capValue 16000000;
   fw:capUnit "bytes";
   fw:capBasis "derived";
-  fw:capEvidence "Twice the largest extent this project had measured (7.39 MB), so the floor cannot refuse an example it ships.";
-  fw:capRefuses "Nothing: it is a floor under the byte cap, not a ceiling over it.";
-  fw:capLiftTest "Not applicable.".
+  fw:capEvidence "Twice the largest extent this project had measured (7.39 MB), so the floor cannot refuse an example it ships. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\", the floors as not limits.";
+  fw:capRefuses "Nothing: a floor under the bytes one request may carry. At the default graph limit it never applies (50,000 junctions give 30 MB); it applies only below about 26,700.";
+  fw:capLiftTest "Not a limit.".
 <urn:fieldwork:cap:download-floor-features> a fw:Cap;
   rdfs:label "download-floor-features";
-  fw:capKind "discovery";
+  fw:capKind "none";
   fw:capValue 120000;
   fw:capUnit "features";
   fw:capBasis "derived";
-  fw:capEvidence "Twice the 50,791 features of that same extent.";
-  fw:capRefuses "Nothing: a floor.";
-  fw:capLiftTest "Not applicable.".
+  fw:capEvidence "Twice the 50,791 features of that same extent. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Courtesy, not limits\", the floors as not limits.";
+  fw:capRefuses "Nothing: a floor under the features one request may carry. At the default graph limit it never applies (200,000 features).";
+  fw:capLiftTest "Not a limit.".
 <urn:fieldwork:cap:edge-length> a fw:Cap;
   rdfs:label "edge-length";
-  fw:capKind "discovery";
+  fw:capKind "none";
   fw:capValue 1000000;
   fw:capUnit "metres";
-  fw:capBasis "undderived";
-  fw:capEvidence "Raised from 100,000 on 2026-10-22, when 2 of 314,955 segments in a province's driving network were over it, the longest 100,723 m. A collapsed chain between junctions in rural Ituri is genuinely that long. 1,000 km is kept as a unit check: a length in degrees, or kilometres read as metres, lands orders of magnitude away.";
-  fw:capRefuses "A single street segment longer than 1,000 km.";
-  fw:capLiftTest "A unit declared on the field, at which point the magnitude check has nothing left to catch.".
+  fw:capBasis "decided";
+  fw:capEvidence "Raised from 100,000 on 2026-10-22, when 2 of 314,955 segments in a province's driving network were over it, the longest 100,723 m. A collapsed chain between junctions in rural Ituri is genuinely that long. 1,000 km is kept as a unit check: a length in degrees, or kilometres read as metres, lands orders of magnitude away. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Declare as decided\", 1,000 km as a unit check. The longest real segment met is 100,723 m, in Ituri.";
+  fw:capRefuses "A single street segment longer than 1,000 km, which is a length in the wrong unit (degrees, or kilometres read as metres), not a road.";
+  fw:capLiftTest "Not a limit: a unit check. A unit declared on the field would leave it nothing to catch.".
 <urn:fieldwork:cap:isochrone-measured-junctions> a fw:Cap;
   rdfs:label "isochrone-measured-junctions";
   fw:capKind "discovery";
@@ -2201,8 +2192,8 @@ fw:capValueInForce a owl:DatatypeProperty;
   fw:capKind "discovery";
   fw:capValue 180000;
   fw:capUnit "milliseconds";
-  fw:capBasis "derived";
-  fw:capEvidence "A RESPONSE budget, and only that since 2026-10-22. Raised 2026-10-19 from 20,000 after a one-line probe to overpass-api.de took 14.2, 27.3 and 26.3 seconds while answering 200 every time -- which showed 20 seconds was too short and nothing more. The replacement was borrowed from OSMnx, where 180 seconds is passed to Python requests, and there it is not a limit on a download at all: requests raises only when no bytes have arrived for that long. Imported here as a total elapsed deadline it meant something else, and aborted a transfer that was working.";
+  fw:capBasis "decided";
+  fw:capEvidence "A RESPONSE budget, and only that since 2026-10-22. Raised 2026-10-19 from 20,000 after a one-line probe to overpass-api.de took 14.2, 27.3 and 26.3 seconds while answering 200 every time -- which showed 20 seconds was too short and nothing more. The replacement was borrowed from OSMnx, where 180 seconds is passed to Python requests, and there it is not a limit on a download at all: requests raises only when no bytes have arrived for that long. Imported here as a total elapsed deadline it meant something else, and aborted a transfer that was working. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Declare as decided\". How fast a public service answers is not something a stub can measure; 180 s is OSMnx's request timeout.";
   fw:capRefuses "A service that has not begun to answer within three minutes. It no longer refuses a transfer that is arriving; STALL_MS governs that, which is what the borrowed number always meant.";
   fw:capLiftTest "A measured time at which a response of a given size actually arrives, so the budget follows the size rather than a borrowed default.".
 <urn:fieldwork:cap:stall-seconds> a fw:Cap;
@@ -2228,10 +2219,19 @@ fw:capValueInForce a owl:DatatypeProperty;
   fw:capKind "discovery";
   fw:capValue 300000;
   fw:capUnit "milliseconds";
-  fw:capBasis "derived";
-  fw:capEvidence "Five minutes across the probe, the count, the failover attempts and any wait for a free slot. It is consulted between attempts and to bound a wait, never during a transfer: a stream that is delivering is governed by STALL_MS alone.";
+  fw:capBasis "decided";
+  fw:capEvidence "Five minutes across the probe, the count, the failover attempts and any wait for a free slot. It is consulted between attempts and to bound a wait, never during a transfer: a stream that is delivering is governed by STALL_MS alone. Decided 2026-12-29 (0.238 item 13); the practitioner: \"Declare as decided\", with the attempt's 3 minutes. Without it, every instance tried twice could take 24 minutes before the download gives up.";
   fw:capRefuses "A download whose attempts together run past five minutes before a service begins to answer.";
   fw:capLiftTest "The same measurement: a budget derived from response size rather than chosen.".
+<urn:fieldwork:cap:overpass-query-timeout> a fw:Cap;
+  rdfs:label "overpass-query-timeout";
+  fw:capKind "discovery";
+  fw:capValue 180;
+  fw:capUnit "seconds";
+  fw:capBasis "decided";
+  fw:capEvidence "Overpass's own default and OSMnx's request timeout, and the same as ATTEMPT_MS. It was 25, written into both queries and declared nowhere (found 2026-12-29). Decided 2026-12-29 (0.238 item 13; the practitioner: \"180 s, as OSMnx\").";
+  fw:capRefuses "A query the server has not finished within 180 seconds, which the server ends.";
+  fw:capLiftTest "Not a measurement this application can make: how long a public service takes depends on its load.".
 <urn:fieldwork:cap:status-timeout> a fw:Cap;
   rdfs:label "status-timeout";
   fw:capKind "artefact";

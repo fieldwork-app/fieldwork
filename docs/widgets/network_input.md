@@ -67,8 +67,12 @@ Each street's length is measured on the WGS84 ellipsoid, as every distance in Fi
 the file gives them.
 
 **Graph limit.** The limit counts every point in the graph, including each bend a street was drawn
-with, not only the places two streets meet. The download size allowed follows this number, so
-raising it raises what can be fetched.
+with, not only the places two streets meet. It sets how much one request to OpenStreetMap may carry, and a larger
+area is downloaded in more requests. It has no upper bound, and it does not limit a file you choose.
+
+**A very large file.** A file is read whole, and a browser can hold only so much text at once: in Chromium, a file of
+up to 536,870,888 bytes. A larger file is not read, and the panel says so with its size. Save the network in smaller
+areas, or read the area from a published `.osm.pbf` extract, which is read in pieces.
 
 ## What you connect
 
@@ -173,6 +177,16 @@ driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri
 the border.
 
 ## History
+
+### 2026-12-29 · No upper bound on the graph limit or a file (0.20.0)
+
+**Changed:**
+
+- The graph limit has no upper bound. It stopped at 1,000,000 junctions.
+- A GraphML or JSON file is read whatever its size. It was refused when it was larger than the graph limit allowed.
+- OpenStreetMap is asked to spend up to 180 seconds on a query, where it was asked for 25.
+
+**Fixed:** a file too long for the browser to read says so, with its size. It failed as "Unexpected end of JSON input".
 
 ### 2026-12-27 · An edited network of any size is used (0.19.2)
 

@@ -94,7 +94,9 @@ problems.push(...treeProblems());
 // aborting a working province download, because `derived` was not counted here. The
 // practitioner: "That is the definition of an unreasonable cap, which I thought we know how to
 // classify already." We did. Classifying it was not the same as being held to it.
-const chosenDiscovery=ledger.caps.filter(c=>c.kind==='discovery'&&c.basis!=='measured');
+// A DECISION SETTLES IT (2026-12-29, 0.238 item 13): a number the practitioner set, with their words and date, is not one
+// nobody derived. What cannot be measured here -- how fast a public service answers -- is settled that way.
+const chosenDiscovery=ledger.caps.filter(c=>c.kind==='discovery'&&c.basis!=='measured'&&c.basis!=='decided');
 if(chosenDiscovery.length>ledger.chosenDiscoveryCeiling)
   problems.push(`${chosenDiscovery.length} discovery caps rest on a number nobody measured here, against a ceiling `
     +`of ${ledger.chosenDiscoveryCeiling}: ${chosenDiscovery.map(c=>c.id).join(', ')}. `
