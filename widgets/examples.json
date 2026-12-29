@@ -176,24 +176,25 @@
       "id": "urn:fieldwork:example:oswego-1940",
       "title": "The Oswego church supper, 1940",
       "repository": "https://github.com/digital-twin-ph/example-1940-oswego-church-supper",
-      "commit": "55d074c10d3181400b24d6db20719246d356c586",
+      "commit": "60c840c102d70cbf78d1b37fd1148cefb4075a65",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1940-oswego-church-supper",
       "licence": {
         "data": "Stated as unconfirmed public domain for the line list; geo/lycoming-church.geojson is ODbL-1.0; the arrangement is CC0-1.0",
         "source": "CDC Case Studies in Applied Epidemiology No. 401-303, which carries no copyright notice that was found.",
         "note": "No explicit public-domain statement was read for the CDC guide, so this is a reasonable reading and not a confirmed fact."
       },
-      "description": "A person-level line list of 75 people and 14 foods: attack rates by food; when they fell ill, by the hour; hours from the meal to onset; who fell ill, by age and sex; the vanilla ice cream on its own; and a locator map of Lycoming in New York State, whose church is placed by inference. No study design is declared.",
+      "description": "A person-level line list of 75 people and 14 foods: attack rates by food; when they fell ill, by the hour; hours from the meal to onset with descriptive summary; who fell ill, by age and sex; the vanilla ice cream on its own and stratified by sex; and a locator map of Lycoming in New York State, whose church is placed by inference, with a six-chapter Story Map and surveillance summary target. No study design is declared.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "No epidemic curve or incubation period: onset times are text here.",
+      "notYet": "No study design is declared; 24 ill people have unk meal time and 2 record 12:00 AM* for onset, so incubation hours rest on 21 cases.",
       "uses": [
         "apply_ruleset",
         "case_series",
         "chart_output",
+        "descriptive_statistics",
         "group_table",
         "map_output",
         "point_input",
@@ -206,8 +207,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "08ae6d529f8aa5be7065feda893f50bbb34d369de5f99f78184121d0ac90d273",
-          "bytes": 36451
+          "sha256": "cf170fcaba5ceb7c015748ee9681be6bb0862da3b98b896bcff37e2125a97601",
+          "bytes": 34308
         },
         {
           "path": "data/oswego-line-list.csv",
@@ -221,13 +222,13 @@
         },
         {
           "path": "provenance.json",
-          "sha256": "5419e537e457cba4fd270f68a815e4ba2cfe21507fc9c67ef4d0d3f25c2ae62a",
-          "bytes": 3550
+          "sha256": "f2d62a53c30f78a73e36df89ffe0ef5e865f2f5bce91e0b701bb23fa01300b66",
+          "bytes": 3522
         },
         {
           "path": "README.md",
-          "sha256": "f674ba29bfca477a844046941a6cf878d7224e352f6051c4ed71968fc17cf5ee",
-          "bytes": 7940
+          "sha256": "31884910afad291b0ed42cbaa6b78a2d158371ca029bbe2bc894ed3801fafe8b",
+          "bytes": 8457
         },
         {
           "path": "NOTICE.txt",

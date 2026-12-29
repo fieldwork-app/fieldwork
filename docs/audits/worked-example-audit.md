@@ -79,11 +79,11 @@ evidence about that example.
 | `two_by_two` | 8 | africa-hiv-drug-resistance-2025, los-angeles-endometrial-1976, mers-korea-2015, oswego-1940, salmonella-germany-2021, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
 | `append_rows` | 6 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, drc-street-networks, population-models-census, salmonella-germany-2021, snow-geoprivacy |
 | `measure_distance` | 6 | charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, sea-level-rise-philippines, snow-deaths, snow-geoprivacy |
+| `descriptive_statistics` | 5 | drc-ebola-2026, hagelloch-people, oswego-1940, snow-deaths, western-cape-dr-tb-2018 |
 | `line_input` | 5 | charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, south-london-1854, west-africa-ebola-genomics-2014 |
 | `network_output` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
 | `shape_table_as_network` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
 | `study_design` | 5 | charts-from-the-worked-examples, los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854, western-cape-dr-tb-2018 |
-| `descriptive_statistics` | 4 | drc-ebola-2026, hagelloch-people, snow-deaths, western-cape-dr-tb-2018 |
 | `network_input` | 4 | charts-from-the-worked-examples, drc-street-networks, snow-deaths, snow-isochrone |
 | `polygon_input` | 4 | charts-from-the-worked-examples, nigeria-immunization-2024, salmonella-germany-2021, south-london-1854 |
 | `sample_raster` | 4 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, population-models-census, sea-level-rise-philippines |
@@ -274,7 +274,7 @@ be read, selected and named inside the application, and claim B would hold for t
 ### The pinned examples
 
 - `urn:fieldwork:example:south-london-1854` declares 17 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
-- `urn:fieldwork:example:oswego-1940` declares 11 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:oswego-1940` declares 12 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:nigeria-immunization-2024` declares 6 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:salmonella-germany-2021` declares 12 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:nyc-asthma-ozone-2016-2025` declares 13 node types. Its inputs are files in its own repository.

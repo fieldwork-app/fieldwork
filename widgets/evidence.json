@@ -282,10 +282,11 @@
    "exampleUses": [
     "drc-ebola-2026",
     "hagelloch-people",
+    "oswego-1940",
     "snow-deaths",
     "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
