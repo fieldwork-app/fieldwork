@@ -1263,14 +1263,14 @@
       "id": "urn:fieldwork:example:open-access-epi-journals-2026",
       "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
       "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-      "commit": "90f7bc055fc9d4a72ac585cbe05be3c57178615e",
+      "commit": "5277512dc78f9014b8c3e7b057221882878ad6f3",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
       "licence": {
         "data": "mixed",
         "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); Natural Earth 1:50m countries",
         "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
       },
-      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries, with country and Eurosurveillance co-authorship networks, six appraised works with a PRISMA 2020 screening flow diagram, and a Bibliometric review target.",
+      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, contrasting where authors' institutions sit against countries named in titles (35-country ruleset and second world map), with country and Eurosurveillance co-authorship networks, six appraised works with a PRISMA 2020 screening flow diagram, a Bibliometric review target, and a 5-chapter Story Map.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1278,6 +1278,7 @@
       },
       "notYet": "Only six works have been read and decided, to show how; the rest are not screened. PubMed Central's last 2,628 works were not read (it gives at most 10,000 IDs).",
       "uses": [
+        "apply_ruleset",
         "appraise_works",
         "appraised_works_table",
         "chart_output",
@@ -1297,8 +1298,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "c6dc77f964ad66aa238d6e1cf2ba876a1af60604456df6cfc8f23618a80fc447",
-          "bytes": 11633824
+          "sha256": "d5fb9d0c07a6e45f05b702bebe9134c054add397dd8453fcbf157a3325c067ca",
+          "bytes": 11637956
         },
         {
           "path": "data/terms.csv",

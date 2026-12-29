@@ -97,6 +97,7 @@
     "hagelloch-chains",
     "mers-korea-2015",
     "nigeria-immunization-2024",
+    "open-access-epi-journals-2026",
     "oswego-1940",
     "population-models-census",
     "sea-level-rise-philippines",
@@ -107,7 +108,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 15,
+   "exampleUseCount": 16,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
