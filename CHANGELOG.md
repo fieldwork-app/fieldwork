@@ -3,7 +3,9 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.237.0 — In development
+## 0.238.0 — In development
+
+## 0.237.0 — 2026-12-29
 
 - **Survey figures with no degrees of freedom, or no stratum (Two-by-two 0.15.1, Regression 0.19.1, Rate 0.13.1, Descriptive statistics 0.4.1).** Where a design's clusters and strata leave no degrees of freedom, each measure says so, where Two-by-two blamed a risk of 0 or 1 and Regression wrote *t on -1 degrees of freedom*. A design with a cluster and no stratum is said as *The design has one cluster*, never as *undefined has one cluster*.
 - **Totalled rows are not each their own group (Total within groups 0.15.1).** Methods said *Each row was its own group* wherever no column was left out, even where 100 rows were totalled into 10 groups.

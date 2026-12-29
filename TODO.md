@@ -3476,7 +3476,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          reference lacked; it now borrows check 85's ln(1 - PAF) fit, 145 of 145 agree, and three planted faults are each
          caught. Revised after review: check 85's fits are quieted where they are made, so check 82 prints no warnings.
          `validate:parity`: no entry computation-changed (eleven before), 48 of 88 behind the current release (58 before).
-  - **0.237, open from 2026-12-24**, the batch in hand. Planned 2026-12-22, the multi-perspective audits' second half (the same words as 0.236's priorities).
+  - **0.237, merged 2026-12-29** as [PR #69](https://github.com/fieldwork-app/fieldwork/pull/69) (`06f7830c`), after its review was answered in `e0bce0df` and 30 checks re-run (validation-lab #49, parity in `c31fe6d9`); the gate on `c31fe6d9` passed 1,107 with one environmental failure (`population-by-age-and-sex`, a click timeout, which passed alone three times), check:fast green on `c31fe6d9`, Verify on WebKit green on its re-run of one shard (run 52383671664, whose first try timed out on `a-piled-workflow-is-laid-out-on-opening`). Opened 2026-12-24. Planned 2026-12-22, the multi-perspective audits' second half (the same words as 0.236's priorities).
     - **Done 2026-12-23, first (the practitioner: *"Yes, start 0.237 with the Notes tab redraw"*, then *"Agree, proceed with the in-place figure fix"*): Notes drawn whole for every figure that arrived.** Found by Verify on WebKit on 2026-12-22 and 2026-12-23, where the gallery readability test's click on Gallery waited 15 s on a tab bar replaced again and again. Each figure drawn for Notes now fills its tagged place (`src/notes-figures-in-place.ts`); a figure that could not be drawn, and an open draft, still draw again as before. `tests/notes-figures-arrive-in-place.browser.mjs` counts whole draws after a fresh South London run: 2 before, failing, 1 after. On the charts example (Chromium): 4 whole draws after its run and 7.7 s to open Gallery before (one run), 0 and 0.67 to 0.77 s after (two runs), 101 places filled. Whether WebKit's verify is green on it is for the next verify run to say. The same nights' Snow Map 2 failure (23 December only, "Running · 0 of 3 steps" for 90 s) is watched, not yet diagnosed.
     0.235's numbering, each entry under 0.235 above:
     - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
@@ -3807,8 +3807,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     Then its dependency group, the tooling and the types. Some of these are larger than one batch (`data-1` to `data-7`,
     `gis-1` and `gis-5`): what 0.237 does not finish is named at its close, not dropped. Built in 0.235 and not listed:
     `lab-3`, `lab-5`, `stat-9`, `stat-3` and `stat-5`, `gis-7`, item 31, item 40, item 41, item 43.
-  - **0.238, planned 2026-12-24** (the practitioner, of the clinical epidemiology audit's two examples: *"Should join
-    0.238"*). Two worked examples from
+  - **0.238, open from 2026-12-29**, the batch in hand. Planned 2026-12-24 (the practitioner, of the clinical epidemiology audit's two examples: *"Should join
+    0.238"*).
+    **Order of work, set 2026-12-29** (the practitioner: *"Yes to 13, then 10, 16, rest of statistics and limits, 3, 16,
+    worked examples and data"*): 13; 10; 16; the rest of statistics and limits, 9, 11 and 12; 3; then the worked
+    examples and data, 1, 2, 4 to 8, 14 and 15. The second 16 is read as a repeat. The numbering below is the plan's,
+    not this order. Two worked examples from
     [docs/audits/clinical_epidemiology_worked_examples_audit.md](docs/audits/clinical_epidemiology_worked_examples_audit.md),
     built through the interface, each with its from-scratch test and manual, in the audit's order:
     1. **Burkina Faso febrile illness and bacteremia** (Dryad `doi:10.5061/dryad.rjdfn2z9m`, CC0; downloaded to
