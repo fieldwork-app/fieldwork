@@ -67,3 +67,16 @@ export function differencePolygons(first:readonly PolygonRings[],second:readonly
   if(!first.length||!write(first,second))return [];
   return read(kernelHere().difference_run(),'difference');
 }
+
+/** OPEN PATHS WIDENED (0.238 item 13): by `halfWidth` either side, round joins and ends, each arc cut into segments of
+ *  at most `arcAngle` radians, as one union, in the kernel. Planar, in whatever units they are, as the union is. */
+export function strokeLines(lines:readonly Position[][],halfWidth:number,arcAngle:number):PolygonRings[]{
+  const k=kernelHere() as unknown as Record<string,(...a:number[])=>number>&{memory:WebAssembly.Memory};
+  let points=0;for(const l of lines)points+=l.length;
+  if(!lines.length)return [];
+  if(!k.union_prepare!(lines.length,points))throw new Error(`${points.toLocaleString('en')} points are more than the kernel's memory holds for widening lines.`);
+  const counts=new Uint32Array(k.memory.buffer,k.union_ptr!(0),lines.length),kinds=new Uint32Array(k.memory.buffer,k.union_ptr!(1),lines.length);
+  const xy=new Float64Array(k.memory.buffer,k.union_ptr!(2),2*points);
+  let q=0;lines.forEach((l,i)=>{counts[i]=l.length;kinds[i]=0;for(const p of l){xy[q++]=p[0]!;xy[q++]=p[1]!;}});
+  return read(k.stroke_run!(halfWidth,arcAngle),'stroke');
+}

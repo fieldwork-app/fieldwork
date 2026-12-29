@@ -49,6 +49,10 @@ else whose reach is the question.
 
 ## History
 
+### 2026-12-29 · Lines widened faster, their arcs finer (0.9.2)
+
+**Changed:** a line, or a shape reaching more than 100 km, is widened in the kernel, faster. Its rounded ends and corners are cut twice as finely, so the outline sits a little nearer the round shape it stands for.
+
 ### 2026-12-28 · Pieces recorded in the receipt (0.9.1)
 
 **Fixed:** where several features are buffered into one area, the receipt records how many separate pieces it made,

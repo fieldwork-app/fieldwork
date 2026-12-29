@@ -16,7 +16,7 @@ import jsts from '@turf/jsts';
 import {kernelHere} from './kernel-handle.js';
 import {destination} from './earth.js';
 import type {Position} from './types.js';
-import {unionPolygons,differencePolygons,intersectPolygons,type PolygonRings} from './polygon-union.js';
+import {unionPolygons,differencePolygons,intersectPolygons,strokeLines,type PolygonRings} from './polygon-union.js';
 
 type Geometry={type:string;coordinates:unknown};
 const {BufferOp,GeoJSONReader,GeoJSONWriter}=jsts as unknown as {BufferOp:{bufferOp(g:unknown,d:number,steps:number):unknown};
@@ -89,7 +89,14 @@ function ringOnGlobe(planar:readonly Position[],globe:readonly Position[],keep:n
 function bufferAbout(geometry:Geometry,about:Readonly<Position>,keep:number,metres:number,steps:number):Geometry|undefined{
   const projection=azimuthalEquidistant(about);
   const projected={type:geometry.type,coordinates:mapCoords(geometry.coordinates,p=>projection.forward(p))};
-  let written=new GeoJSONWriter().write(BufferOp.bufferOp(new GeoJSONReader().read(projected),metres,steps));
+  // LINES ARE WIDENED IN THE KERNEL (0.238 item 13, 2026-12-29), by i_overlay's stroke with round joins and ends, each
+  // arc cut at a quarter circle over `steps` as JSTS cut it. Measured in Node on the isochrone's corridor, 30 and 100
+  // sites over 40,000 junctions: 12 to 13 times faster than JSTS, the outlines within 0.02% of their area
+  // (docs/audits/efficiency-and-effectiveness-gains.md). An area and a point are still JSTS's.
+  const lineKinds=projected.type==='LineString'||projected.type==='MultiLineString';
+  let written=lineKinds&&metres>0
+    ?{type:'MultiPolygon',coordinates:strokeLines(projected.type==='LineString'?[projected.coordinates as Position[]]:projected.coordinates as Position[][],metres,Math.PI/(4*steps))} as never
+    :new GeoJSONWriter().write(BufferOp.bufferOp(new GeoJSONReader().read(projected),metres,steps));
   if(!written||!holdsPosition(written.coordinates))return undefined;
   // PAST THE ANTIPODE THE PLANE MEANS NOTHING: the projection reaches every point within half a meridian, so what the
   // plane holds beyond it is cut off at it.

@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.238.0 — In development
 
+- **Lines widened in the kernel (Network isochrone 0.10.3, Buffer point 0.9.2, Study area 0.20.2, Street network
+  0.20.1).** Widening a line, which JSTS did, was 80% of the isochrone's time. The kernel's i_overlay does it now:
+  30 sites over 40,000 junctions took 3.3 s where they took 23.5 s, and 10 sites in Chromium 0.9 s where they took
+  5.6 s. The rounded ends and corners are cut twice as finely, because at JSTS's fineness one real gap in the Snow
+  isochrone closed. The outlines are within 0.03% of what they were.
+
 - **Street network's limits settled (Street network 0.20.0).** Pushed in Chromium, 1,960,000 junctions were read, kept
   and reloaded, past the 1,000,000 the graph limit stopped at. What stopped a file was its length: a browser holds only
   so much text at once, 536,870,888 bytes in Chromium. So the graph limit has no upper bound, and a file is read

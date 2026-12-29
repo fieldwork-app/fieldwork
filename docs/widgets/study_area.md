@@ -165,6 +165,10 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-12-29 · Lines widened faster, their arcs finer (0.20.2)
+
+**Changed:** the margin around an area reaching more than 100 km, used to find the countries it meets, is widened in the kernel, faster, with its rounded ends cut twice as finely.
+
 ### 2026-12-28 · Short Shapefile records (0.20.1)
 
 **Fixed:** A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record.

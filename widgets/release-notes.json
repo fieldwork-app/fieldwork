@@ -148,12 +148,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.9.1",
-   "released": "2026-12-28",
+   "version": "0.9.2",
+   "released": "2026-12-29",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Where several features are buffered into one area, the receipt records how many separate pieces it made, as the sentence states."
+     "kind": "changed",
+     "description": "A line, or a shape reaching more than 100 km, is widened in the kernel, faster, with its arcs cut twice as finely, so the outline sits nearer the round shape it stands for."
     }
    ],
    "breaking": false,
@@ -520,20 +520,12 @@
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.10.2",
-   "released": "2026-12-11",
+   "version": "0.10.3",
+   "released": "2026-12-29",
    "changes": [
     {
      "kind": "changed",
-     "description": "The buffered streets are unioned in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time: the Snow example’s four bands in 454 ms, from 3,400, the same four areas to 0.1 m². Fill interior gaps unions the same way."
-    },
-    {
-     "kind": "fixed",
-     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "description": "The corridor is widened in the kernel: on 30 sites over 40,000 junctions it took 3.3 s where it took 23.5 s, its arcs cut twice as finely, the same gaps enclosed, and the outline within 0.03% of what it was."
     }
    ],
    "breaking": false,
@@ -655,24 +647,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.20.0",
+   "version": "0.20.1",
    "released": "2026-12-29",
    "changes": [
     {
      "kind": "changed",
-     "description": "The graph limit has no upper bound, where it stopped at 1,000,000 junctions; it sets how much one request to OpenStreetMap carries, and a larger area is downloaded in more requests."
-    },
-    {
-     "kind": "changed",
-     "description": "A GraphML or JSON file is read whatever its size, where it was refused when larger than the graph limit allowed (600 bytes a junction)."
-    },
-    {
-     "kind": "fixed",
-     "description": "A file longer than the browser can hold as one piece of text says so, with its size, where it failed as \"Unexpected end of JSON input\"; in Chromium that is a file over 536,870,888 bytes."
-    },
-    {
-     "kind": "changed",
-     "description": "OpenStreetMap is asked to spend up to 180 seconds on a query, where it was asked for 25; 180 is Overpass's own default and OSMnx's."
+     "description": "The margin around a study area reaching more than 100 km, which an extract is clipped to, is widened in the kernel, with its arcs cut twice as finely."
     }
    ],
    "breaking": false,
@@ -1092,12 +1072,12 @@
    ]
   },
   "study_area": {
-   "version": "0.20.1",
-   "released": "2026-12-28",
+   "version": "0.20.2",
+   "released": "2026-12-29",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record."
+     "kind": "changed",
+     "description": "The margin around an area reaching more than 100 km, used to find the countries it meets, is widened in the kernel, with its arcs cut twice as finely."
     }
    ],
    "breaking": false,

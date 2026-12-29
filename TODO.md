@@ -3933,7 +3933,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         - **Lift tests written and not run:** `table-rows` (250,000, the panel chart first); `series-periods`
           (150,000, a receipt that writes a long series compactly). The trend's 100,000 levels is item 12.
         - **Offered, not answered:** the exact computations in a worker, so a large table does not hold the tab.
-        - **On other hardware:** a 4 GB laptop, WebKit, a real iPad (the practitioner's hardware).
+        - **On other hardware:** a 4 GB laptop, WebKit, a real iPad (the practitioner's hardware). **Moved to 0.240
+          on 2026-12-29** (*"Other hardware can be deferred to later, perhaps 0.240"*).
         **The ten discovery caps, done 2026-12-29** (the practitioner, on four questions: *"Remove both"*, *"Courtesy,
         not limits"*, *"180 s, as OSMnx"*, *"Declare as decided"*). All ten were the street network's. Pushed in
         Chromium on a made-up grid ([the audit](docs/audits/limits-outside-the-ledger.md), The street network's limits,
@@ -3946,8 +3947,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         In the ledger: the default and the two per-junction rates are `courtesy`, the floors, `SEGMENTS_PER_NODE`
         and `MAX_EDGE_METRES` are `none`, and the two waits are `decided`. `chosenDiscoveryCeiling` is 0, and a
         decided number no longer counts against it. `tests/a-street-network-is-not-capped.test.mjs` failed first.
-        **Left in this item:** the five owed (with items 9 and 11), the isochrone's 10 sites, the two lift tests, the
-        exact computations in a worker, and other hardware.
+        **The isochrone's 10 sites, measured 2026-12-29.** Node, 40,000 junctions at 15 minutes: 0.53 to 0.81 s a
+        site, flat from 10 to 100, memory steady, 80% of it JSTS widening the corridor's lines. A second limit stands
+        behind it: `ISOCHRONE_TIMEOUT_MS`, 45 s for the whole run, outside the ledger's watched files, which would stop a
+        run near 85 sites. Three ways to make it faster were tried and compared (the practitioner: *"Try all options and
+        compare"*): one buffer call per width, 0.4 times as fast; eight workers, 3.5 to 4.3 times; the kernel's
+        i_overlay stroke, 12 to 13 times at JSTS's arcs. **Built** (*"Yes"*), its arcs cut twice as finely because at
+        JSTS's one real 73 m² gap in the Snow isochrone closed: 7 times faster in Node, 6 in Chromium (10 sites, 5.6 to
+        0.9 s), the outlines within 0.03%. Network isochrone 0.10.3, Buffer point 0.9.2, Study area 0.20.2, Street
+        network 0.20.1. **For the practitioner, with these numbers:** the 10 sites and the 45 s (about 500 sites at
+        0.09 s a site in Chromium), and whether a run shows the isochrone's progress and can be stopped. Workers are not
+        built: each holds its own copy of the network. **Owed at the batch's end:** the kernel was rebuilt, so every lab
+        check reaching it is behind.
+        **Left in this item:** the five owed (with items 9 and 11), the isochrone's limits above, the two lift tests,
+        the exact computations in a worker. Other hardware is 0.240 item 1.
     14. **`data-3` to `data-6`, moved from 0.237 on 2026-12-28** ([data_types_audit.md](docs/audits/data_types_audit.md),
         sections 2 to 4), in the audit's order of field value to new surface. **`data-6` first, with its source chosen:**
         no open file of rabies PEP or antivenom stock by facility was found (2026-12-27), and the practitioner accepted
@@ -4017,6 +4030,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
           surveillance; Los Angeles). They are drafts until the practitioner reviews them.
        **Not in it:** HIV's Phase B (Gemini's, for its paper); Sierra Leone's classification (waits on the FETP data
        dictionary).
+  - **0.240, planned 2026-12-29** (the practitioner: *"Other hardware can be deferred to later, perhaps 0.240"*).
+    1. **The limits on other hardware**, moved from 0.238 item 13: a 4 GB laptop, WebKit, and a real iPad (the
+       practitioner's hardware). The pushes so far ran in Chromium on this machine (and the isochrone's in Node).
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

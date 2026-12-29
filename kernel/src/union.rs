@@ -172,6 +172,37 @@ pub extern "C" fn difference_run() -> u32 {
     }
 }
 
+/// LINES WIDENED (0.238 item 13, 2026-12-29, in place of JSTS's BufferOp for every line): every ring written is
+/// read as an open path, kinds ignored, and widened by `half_width` on each side with round joins and round ends, each
+/// arc cut into segments of at most `arc_angle` radians; the widened paths come back as one union. As `union_run`
+/// otherwise.
+#[unsafe(no_mangle)]
+pub extern "C" fn stroke_run(half_width: f64, arc_angle: f64) -> u32 {
+    use i_overlay::mesh::float::stroke::offset::StrokeOffset;
+    use i_overlay::mesh::float::style::{LineCap, LineJoin, StrokeStyle};
+    unsafe {
+        bump::reset();
+        let (rings, points) = (RINGS, POINTS);
+        let base = (*core::ptr::addr_of!(INPUT)).base();
+        let counts = core::slice::from_raw_parts(base as *const u32, rings);
+        let xy = core::slice::from_raw_parts((base + rings * 8) as *const f64, points * 2);
+        let mut paths: Vec<Vec<[f64; 2]>> = Vec::with_capacity(rings);
+        let mut at = 0usize;
+        for r in 0..rings {
+            let n = counts[r] as usize;
+            let path: Vec<[f64; 2]> = (0..n).map(|i| [xy[2 * (at + i)], xy[2 * (at + i) + 1]]).collect();
+            at += n;
+            if path.len() >= 2 && path.iter().all(|p| p[0].is_finite() && p[1].is_finite()) { paths.push(path); }
+        }
+        if paths.is_empty() || !(half_width > 0.0) { return write_output(&Vec::new()); }
+        let style = StrokeStyle::new(2.0 * half_width)
+            .line_join(LineJoin::Round(arc_angle))
+            .start_cap(LineCap::Round(arc_angle))
+            .end_cap(LineCap::Round(arc_angle));
+        write_output(&paths.stroke(style, false))
+    }
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn union_result() -> usize { unsafe { (*core::ptr::addr_of!(OUTPUT)).base() } }
 
@@ -182,6 +213,28 @@ mod tests {
     fn square(x: f64, y: f64, side: f64) -> Vec<[f64; 2]> { vec![[x, y], [x + side, y], [x + side, y + side], [x, y + side]] }
     fn area(shapes: &[Vec<Vec<[f64; 2]>>]) -> f64 {
         shapes.iter().flat_map(|s| s.iter()).map(|r| signed_area(r) / 2.0).sum()
+    }
+    #[test]
+    fn a_line_widened_is_a_stadium() {
+        // 10 long, 1 either side, round ends: 20 plus a circle of radius 1, less what the arcs' chords cut off.
+        let path = vec![[0.0, 0.0], [10.0, 0.0]];
+        assert_eq!(union_prepare(1, 2), 1);
+        unsafe {
+            *(union_ptr(0) as *mut u32) = 2;
+            *(union_ptr(1) as *mut u32) = 0;
+            let xy = core::slice::from_raw_parts_mut(union_ptr(2) as *mut f64, 4);
+            for (i, p) in path.iter().enumerate() { xy[2 * i] = p[0]; xy[2 * i + 1] = p[1]; }
+        }
+        let rings = stroke_run(1.0, core::f64::consts::PI / 16.0);
+        assert_eq!(rings, 1);
+        unsafe {
+            let o = union_result();
+            let n = *((o + 8) as *const u32) as usize;
+            let pts = core::slice::from_raw_parts((o + 16) as *const f64, 2 * n);
+            let ring: Vec<[f64; 2]> = (0..n).map(|i| [pts[2 * i], pts[2 * i + 1]]).collect();
+            let a = signed_area(&ring).abs() / 2.0;
+            assert!((a - (20.0 + core::f64::consts::PI)).abs() < 0.05, "area {a}");
+        }
     }
     fn run(rings: &[(u32, Vec<[f64; 2]>)]) -> u32 {
         let points: usize = rings.iter().map(|r| r.1.len()).sum();

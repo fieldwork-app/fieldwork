@@ -1,6 +1,6 @@
 # Street network
 
-_Created 2026-10-19 · Updated 2026-12-27_
+_Created 2026-10-19 · Updated 2026-12-28_
 
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
@@ -177,6 +177,10 @@ driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri
 the border.
 
 ## History
+
+### 2026-12-29 · Lines widened faster, their arcs finer (0.20.1)
+
+**Changed:** the margin around a study area reaching more than 100 km, which an extract is clipped to, is widened in the kernel, faster, with its rounded ends cut twice as finely.
 
 ### 2026-12-29 · No upper bound on the graph limit or a file (0.20.0)
 

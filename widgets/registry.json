@@ -566,7 +566,7 @@
   {
    "id": "urn:fieldwork:widget:buffer_point",
    "nodeType": "buffer_point",
-   "currentVersion": "0.9.1",
+   "currentVersion": "0.9.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -637,6 +637,11 @@
      "version": "0.9.1",
      "path": "widgets/releases/buffer_point/0.9.1.json",
      "sha256": "27f0908b421272e51c4e50314065d9367fb592d6204a7ad6db7353d760d89be3"
+    },
+    {
+     "version": "0.9.2",
+     "path": "widgets/releases/buffer_point/0.9.2.json",
+     "sha256": "7313a4497d8fdb9881bd3895392274d03034feae7b390ca97d2a39c1d429ea62"
     }
    ]
   },
@@ -2119,7 +2124,7 @@
   {
    "id": "urn:fieldwork:widget:isochrone",
    "nodeType": "isochrone",
-   "currentVersion": "0.10.2",
+   "currentVersion": "0.10.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -2185,6 +2190,11 @@
      "version": "0.10.2",
      "path": "widgets/releases/isochrone/0.10.2.json",
      "sha256": "644687166072301b6e1ae5684f2aa709d057319fbfe3639d0a8f63592b925637"
+    },
+    {
+     "version": "0.10.3",
+     "path": "widgets/releases/isochrone/0.10.3.json",
+     "sha256": "12c8de20c4d427355dbb3844974201210b51899968119c4d6440733b676588c0"
     }
    ]
   },
@@ -3202,7 +3212,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.20.0",
+   "currentVersion": "0.20.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3333,6 +3343,11 @@
      "version": "0.20.0",
      "path": "widgets/releases/network_input/0.20.0.json",
      "sha256": "e72f1694d74bcb335b4e5ba1e48eb122ff552c6947078bf2d32fea9f43579243"
+    },
+    {
+     "version": "0.20.1",
+     "path": "widgets/releases/network_input/0.20.1.json",
+     "sha256": "78efe7590c40240556b10b7c40a4aa3ea4f6bbac6203defa594195f673ca3a30"
     }
    ]
   },
@@ -5232,7 +5247,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.20.1",
+   "currentVersion": "0.20.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -5418,6 +5433,11 @@
      "version": "0.20.1",
      "path": "widgets/releases/study_area/0.20.1.json",
      "sha256": "68eef3f4d08ba746d58cdc73dc803353f15c7e5b983dd2ceb6d284f5904d1499"
+    },
+    {
+     "version": "0.20.2",
+     "path": "widgets/releases/study_area/0.20.2.json",
+     "sha256": "404263673607d92872ad7333994e4fe6dc6fb975e2b39d5160c063d49afee046"
     }
    ],
    "previousNodeTypes": [

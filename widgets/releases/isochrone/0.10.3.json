@@ -1,0 +1,104 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:isochrone",
+ "nodeType": "isochrone",
+ "version": "0.10.3",
+ "title": "Network isochrone",
+ "released": "2026-12-29",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['isochrone']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "sites",
+    "type": "points"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   }
+  ],
+  "output": "polygons"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:NetworkIsochrone",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "GeoSPARQL geometry, PROV activity and QUDT buffer units. Also asserts fw:unconnectedSiteCount and fw:unconnectedSites for sites that reach nothing, fw:offNetworkSiteCount and fw:offNetworkSites for sites routed across unmapped ground, and fw:offNetworkMetres on each catchment that was. Configuration SHACL is future work. The emits list is computed per module, and src/catchments.ts also implements voronoi, clip_polygons and summarize_polygons, so it is the module's vocabulary rather than this widget's alone. The definition moved from src/core.ts#TYPES, where the widget is declared, to src/catchments.ts, where it computes and emits.",
+  "emits": {
+   "classes": [],
+   "properties": [
+    "caveats",
+    "hullAreaSquareMetres",
+    "member",
+    "method",
+    "metricCRS",
+    "missingValueCount",
+    "networkEdgeCount",
+    "networkMetadata",
+    "networkNodeCount",
+    "networkSnaps",
+    "numericTotal",
+    "offNetworkMetres",
+    "offNetworkSiteCount",
+    "offNetworkSites",
+    "parameters",
+    "passedOverSiteCount",
+    "passedOverSites",
+    "recordCount",
+    "siteId",
+    "sourceDescription",
+    "summary",
+    "travelMode",
+    "travelTimeMinutes",
+    "unconnectedSiteCount",
+    "unconnectedSites"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/catchments.ts",
+   "src/street-network.ts",
+   "src/core.ts",
+   "src/metric-steps-ui.ts",
+   "src/area-steps-ui.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/table-walkthrough.ts",
+   "src/catchment-executor.ts",
+   "src/network-measures.ts",
+   "src/geodesic-buffer.ts",
+   "kernel/src/union.rs",
+   "src/polygon-union.ts"
+  ],
+  "definition": "src/catchments.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "The corridor is widened in the kernel: on 30 sites over 40,000 junctions it took 3.3 s where it took 23.5 s, its arcs cut twice as finely, the same gaps enclosed, and the outline within 0.03% of what it was."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Synthetic numerical contracts and pinned source regression cases; no independent scientific certification. 0.6.0: tests/spatial-walkthroughs.browser.mjs, Show me how stepped to its last sentence; Chromium, 2026-11-23.\n\nTHE WALKED STREETS (2026-11-25). Browser tested on Chromium.\n\nTHE PREVIEW DRAWS (2026-11-27). tests/snow-previews.browser.mjs, on the John Snow isochrone example: four bands and one site, keyed 1, 5, 10 and 15 minutes; a change of times redraws two bands, and blocks the page under 500 ms. Measured the same day: computed in place it held the page 3.4 s on opening and on each change; through the worker, the dialog opened in 63 ms and the drawing came in about 4 s. Chromium only. NOT established: WebKit, which CI runs; a network kept outside the page, which still says so rather than drawing. 0.8.1: tests/isochrone-preview-one-worker.browser.mjs failed first (4 workers alive, now 1); Chromium, 2026-12-04. 0.9.0: tests/a-site-on-a-detached-piece-is-named.test.mjs; Goma's three-source run in Chromium, 2026-12-04. 0.10.0: tests/a-site-joins-the-largest-part.test.mjs failed first on the old code (4 of 5) and passes: a site 5 m from a stub of two joins the street 61 m off, the stub said; with bands, from the widest; the largest part the one with the most junctions, not the longest. Chromium, 2026-12-05. 0.10.1 (earth-8, 2026-12-11): the widening is geodesic-buffer.ts, held by tests/buffer-point.test.mjs's 60° north line; tests/catchments.test.mjs passes unchanged. Not browser tested for this change.\n\nLINES WIDENED IN THE KERNEL (0.238 item 13, 2026-12-29; the practitioner: \"Try all options and compare\", then \"Yes\" to widening in the kernel). Every line Fieldwork widens on the ellipsoid (geodesic-buffer.ts bufferAbout) is widened by i_overlay 9.3.0's stroke in the kernel (stroke_run, kernel/src/union.rs), round joins and ends, arcs cut at a quarter circle over 4 x steps, where JSTS's BufferOp cut them at a quarter over steps. Compared on the isochrone's corridor: in Node, 30 sites over a 40,000-junction grid at 15 minutes, 23.5 s before and 3.3 s after, the outlines within 0.027% of their area and the same 9,404 holes; in Chromium, 10 sites, 5.6 s before and 0.9 s after. On the Snow isochrone the enclosed gaps are 0, 6, 54 and 81 at 1, 5, 10 and 15 minutes, as before; arcs as coarse as JSTS's closed one real 73 m2 gap at 15 minutes, so they are cut twice as finely. tests/a-widened-line-is-the-kernels.test.mjs failed first: JSTS left a 100 m line widened by 10 m 0.087% short of its true area, where the test asks 0.04%. Kernel test a_line_widened_is_a_stadium. Widgets that widen lines: Network isochrone's corridor, Buffer point on a line, and any shape reaching more than 100 km, whose outline is widened in pieces (Study area's countries of an area, Street network's clip of an extract). Neither WebKit nor a lab check was run on this change."
+ }
+}

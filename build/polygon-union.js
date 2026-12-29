@@ -1,2 +1,2 @@
-import{a,b,c}from"./chunks/chunk-ZHIHWY5W.js";import"./chunks/chunk-DPNDA2EW.js";import"./chunks/chunk-KVMUXFPB.js";export{c as differencePolygons,b as intersectPolygons,a as unionPolygons};
+import{a,b,c,d}from"./chunks/chunk-CT5THJF4.js";import"./chunks/chunk-KL6DYUSQ.js";import"./chunks/chunk-KVMUXFPB.js";export{c as differencePolygons,b as intersectPolygons,d as strokeLines,a as unionPolygons};
 //# sourceMappingURL=polygon-union.js.map

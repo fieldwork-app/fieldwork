@@ -102,6 +102,10 @@ network, and check how far each site had to go to reach a street.
 
 ## History
 
+### 2026-12-29 · Lines widened faster, their arcs finer (0.10.3)
+
+**Changed:** the corridor is widened in the kernel. On 30 sites over 40,000 junctions it took 3.3 s where it took 23.5 s. Its rounded ends and corners are cut twice as finely, so the outline sits a little nearer the round shape it stands for: within 0.03% of what it was, with the same gaps enclosed.
+
 ### 2026-12-11 · The corridor unioned in the kernel (0.10.2)
 
 **Changed:** the buffered streets are unioned in the kernel, all at once, where polyclip-ts joined them two at a time.
