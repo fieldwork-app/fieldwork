@@ -1263,14 +1263,14 @@
       "id": "urn:fieldwork:example:open-access-epi-journals-2026",
       "title": "Open-access field epidemiology, 2020 to 2025: which journals, how many a year, and where",
       "repository": "https://github.com/digital-twin-ph/example-2026-open-access-epi-journals",
-      "commit": "2a3240db6e3f5d68b298395e8acdb079f00bb832",
+      "commit": "90f7bc055fc9d4a72ac585cbe05be3c57178615e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-open-access-epi-journals",
       "licence": {
         "data": "mixed",
         "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); Natural Earth 1:50m countries",
         "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The world's countries are Natural Earth's, public domain, but Gibraltar, geoBoundaries', CC BY 4.0. Scripts and text CC BY 4.0."
       },
-      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries. Six works decided on their title and abstract and given one literature type each, to show how.",
+      "description": "25,749 open-access works on field epidemiology, outbreak investigation and field epidemiology training, 2020 to 2025, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue (its type, and a journal by ISSN) and by year, and by the countries of their authors' institutions mapped on the world's countries, with country and Eurosurveillance co-authorship networks, six appraised works with a PRISMA 2020 screening flow diagram, and a Bibliometric review target.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1297,8 +1297,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "5f4f63458bb7e751714d04a7e3402b3c72b9cac599cd87257cc18442c8fc113e",
-          "bytes": 11633273
+          "sha256": "c6dc77f964ad66aa238d6e1cf2ba876a1af60604456df6cfc8f23618a80fc447",
+          "bytes": 11633824
         },
         {
           "path": "data/terms.csv",
